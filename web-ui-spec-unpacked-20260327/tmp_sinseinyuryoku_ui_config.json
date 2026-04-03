@@ -1,0 +1,572 @@
+{
+  "cover": {
+    "company": "株式会社エフエム",
+    "project": "SociaX",
+    "system": "Socia2026",
+    "function_name": "「申請入力」",
+    "function_id": "sinseinyuryoku",
+    "author": "${username}",
+    "create_date": "2026-03-28",
+    "update_date": "2026-03-28",
+    "update_author": "${username}"
+  },
+  "overview": {
+    "description": "「申請入力」 の UI 設計書。 「申請入力」 に関する front/back の指定 scope だけを対象にコード解析した。 連携 API は 56 件を検出した。",
+    "screens": [
+      {
+        "name": "「申請入力」",
+        "descriptions": [
+          "「申請入力」 の UI 要素、表示制御、連携 API を scope 内コードから抽出した。"
+        ]
+      }
+    ],
+    "flow_description": "画面初期表示または操作時に API を呼び出し、取得結果を画面項目へ反映する。対象 API: sinseinyuryoku/desc/show, aplAprList/get/temp, aplAprList/detail/referenceValues"
+  },
+  "screen_layouts": [
+    {
+      "template_sheet": "外部-画面レイアウト-現職エリア",
+      "output_name": "外部-画面レイアウト-「申請入力」"
+    }
+  ],
+  "screens": [
+    {
+      "name": "「申請入力」",
+      "target_sheet": "外部-画面レイアウト-「申請入力」",
+      "screen_id": "sinseinyuryoku",
+      "screen_name": "「申請入力」",
+      "initial_display": {
+        "actions": [
+          "「申請入力」 を初期表示する。",
+          "指定された front コンポーネントを起点に表示内容を構築する。"
+        ],
+        "api": [
+          "表示API(id：sinseinyuryoku/desc/show)を呼出す。",
+          "表示API(id：aplAprList/get/temp)を呼出す。"
+        ]
+      },
+      "objects": [
+        {
+          "no": 1,
+          "name": "グループ名",
+          "type": "エリア",
+          "attributes": [
+            "class: sscy-application-from-data-source"
+          ],
+          "actions": [],
+          "display_controls": [],
+          "api": "",
+          "error_definitions": []
+        },
+        {
+          "no": 2,
+          "name": "申請名",
+          "type": "エリア",
+          "attributes": [
+            "class: sscy-application-from-data-category"
+          ],
+          "actions": [],
+          "display_controls": [],
+          "api": "",
+          "error_definitions": []
+        },
+        {
+          "no": 3,
+          "name": "社員申請ID",
+          "type": "エリア",
+          "attributes": [
+            "class: sscy-application-from-apr-num"
+          ],
+          "actions": [],
+          "display_controls": [],
+          "api": "",
+          "error_definitions": []
+        },
+        {
+          "no": 4,
+          "name": "拡大表示しています。元に戻すには下部右端にある",
+          "type": "エリア",
+          "attributes": [
+            "class: sscy-blue-text"
+          ],
+          "actions": [],
+          "display_controls": [],
+          "api": "",
+          "error_definitions": []
+        },
+        {
+          "no": 5,
+          "name": "をクリックしてください。",
+          "type": "エリア",
+          "attributes": [
+            "class: sscy-blue-text"
+          ],
+          "actions": [],
+          "display_controls": [],
+          "api": "",
+          "error_definitions": []
+        },
+        {
+          "no": 6,
+          "name": "申請ヘッダ（sscy-from-info-block）",
+          "type": "エリア",
+          "attributes": [
+            "class: sscy-from-info-block"
+          ],
+          "actions": [],
+          "display_controls": [],
+          "api": "",
+          "error_definitions": []
+        },
+        {
+          "no": 7,
+          "name": "1 ? 'sscy-icon-vector' : 'sscy-icon-unio",
+          "type": "エリア",
+          "attributes": [
+            "class: class"
+          ],
+          "actions": [],
+          "display_controls": [],
+          "api": "",
+          "error_definitions": []
+        }
+      ]
+    }
+  ],
+  "processing": {
+    "component_name": "「申請入力」（sinseinyuryoku）",
+    "apis": [
+      {
+        "name": "「申請入力」-表示",
+        "id": "sinseinyuryoku/desc/show",
+        "action_type": "初期表示",
+        "action_number": null,
+        "request_params": [
+          {
+            "name": "applicationid",
+            "description": "申請ID（applicationid）をリクエストに設定する。"
+          },
+          {
+            "name": "groupid",
+            "description": "申請グループID（groupid）をリクエストに設定する。"
+          },
+          {
+            "name": "fromymd",
+            "description": "開始年月日（fromymd）をリクエストに設定する。"
+          }
+        ],
+        "response_description": "「申請入力」 に必要なデータを取得し、画面へ反映する。",
+        "display_mode": "■ブロック表示",
+        "response_params": [
+          {
+            "screen_item": "概要",
+            "response_param": "overview",
+            "note": ""
+          },
+          {
+            "screen_item": "overviewItems",
+            "response_param": "overviewItems",
+            "note": ""
+          },
+          {
+            "screen_item": "説明",
+            "response_param": "description",
+            "note": ""
+          },
+          {
+            "screen_item": "説明項目",
+            "response_param": "descriptionItems",
+            "note": ""
+          },
+          {
+            "screen_item": "fileGourpid",
+            "response_param": "fileGourpid",
+            "note": ""
+          },
+          {
+            "screen_item": "files",
+            "response_param": "files",
+            "note": ""
+          },
+          {
+            "screen_item": "applicationGroupName",
+            "response_param": "applicationGroupName",
+            "note": ""
+          },
+          {
+            "screen_item": "applicationName",
+            "response_param": "applicationName",
+            "note": ""
+          },
+          {
+            "screen_item": "applicationShortName",
+            "response_param": "applicationShortName",
+            "note": ""
+          }
+        ],
+        "notes": []
+      },
+      {
+        "name": "「申請入力」-temp",
+        "id": "aplAprList/get/temp",
+        "action_type": "temp",
+        "action_number": 1,
+        "request_params": [
+          {
+            "name": "syainSeq",
+            "description": "パラメーター（syainSeq）をリクエストに設定する。"
+          },
+          {
+            "name": "applicationId",
+            "description": "申請ID（applicationId）をリクエストに設定する。"
+          },
+          {
+            "name": "groupId",
+            "description": "申請グループID（groupId）をリクエストに設定する。"
+          },
+          {
+            "name": "baseDate",
+            "description": "パラメーター（baseDate）をリクエストに設定する。"
+          }
+        ],
+        "response_description": "「申請入力」 に必要なデータを取得し、画面へ反映する。",
+        "display_mode": "■一覧表示",
+        "response_params": [
+          {
+            "screen_item": "社員申請ID",
+            "response_param": "syainApplicationid",
+            "note": ""
+          },
+          {
+            "screen_item": "申請日時",
+            "response_param": "applicationDatetime",
+            "note": ""
+          },
+          {
+            "screen_item": "申請理由",
+            "response_param": "applicationReason",
+            "note": ""
+          },
+          {
+            "screen_item": "実行タイプ",
+            "response_param": "execType",
+            "note": ""
+          },
+          {
+            "screen_item": "実績予定区分",
+            "response_param": "resultsReserveType",
+            "note": ""
+          },
+          {
+            "screen_item": "申請者アカウントID",
+            "response_param": "applicantAccountid",
+            "note": ""
+          },
+          {
+            "screen_item": "申請者社員連番",
+            "response_param": "applicantSyainSeq",
+            "note": ""
+          },
+          {
+            "screen_item": "applicantSyainCd",
+            "response_param": "applicantSyainCd",
+            "note": ""
+          },
+          {
+            "screen_item": "申請者社員名",
+            "response_param": "applicantSyainName",
+            "note": ""
+          },
+          {
+            "screen_item": "申請者所属",
+            "response_param": "applicantSyozoku",
+            "note": ""
+          },
+          {
+            "screen_item": "社員申請ID",
+            "response_param": "applicationid",
+            "note": ""
+          },
+          {
+            "screen_item": "開始年月日",
+            "response_param": "fromymd",
+            "note": ""
+          },
+          {
+            "screen_item": "終了年月日",
+            "response_param": "toymd",
+            "note": ""
+          },
+          {
+            "screen_item": "申請名",
+            "response_param": "name",
+            "note": ""
+          },
+          {
+            "screen_item": "グループ名",
+            "response_param": "groupName",
+            "note": ""
+          },
+          {
+            "screen_item": "非表示フラグ",
+            "response_param": "hidden",
+            "note": ""
+          },
+          {
+            "screen_item": "概要",
+            "response_param": "overview",
+            "note": ""
+          },
+          {
+            "screen_item": "申請グループID",
+            "response_param": "groupid",
+            "note": ""
+          },
+          {
+            "screen_item": "グループタイプ",
+            "response_param": "groupType",
+            "note": ""
+          },
+          {
+            "screen_item": "説明項目",
+            "response_param": "descriptionItems",
+            "note": ""
+          }
+        ],
+        "notes": []
+      },
+      {
+        "name": "「申請入力」-referenceValues",
+        "id": "aplAprList/detail/referenceValues",
+        "action_type": "referenceValues",
+        "action_number": 2,
+        "request_params": [
+          {
+            "name": "resultsReserveType",
+            "description": "実績予定区分（resultsReserveType）をリクエストに設定する。"
+          },
+          {
+            "name": "syainApplicationid",
+            "description": "社員申請ID（syainApplicationid）をリクエストに設定する。"
+          },
+          {
+            "name": "applicationDate",
+            "description": "日次申請対象日（applicationDate）をリクエストに設定する。"
+          },
+          {
+            "name": "applicationDatetime",
+            "description": "申請日時（applicationDatetime）をリクエストに設定する。"
+          },
+          {
+            "name": "targetSyainSeq",
+            "description": "対象者社員連番（targetSyainSeq）をリクエストに設定する。"
+          },
+          {
+            "name": "applicationId",
+            "description": "申請ID（applicationId）をリクエストに設定する。"
+          },
+          {
+            "name": "groupId",
+            "description": "申請グループID（groupId）をリクエストに設定する。"
+          },
+          {
+            "name": "templateIds",
+            "description": "パラメーター（templateIds）をリクエストに設定する。"
+          }
+        ],
+        "response_description": "「申請入力」 に必要なデータを取得し、画面へ反映する。",
+        "display_mode": "■一覧表示",
+        "response_params": [
+          {
+            "screen_item": "テンプレートID",
+            "response_param": "templateid",
+            "note": ""
+          },
+          {
+            "screen_item": "詳細ID",
+            "response_param": "detailid",
+            "note": ""
+          },
+          {
+            "screen_item": "ブロックID",
+            "response_param": "blockid",
+            "note": ""
+          },
+          {
+            "screen_item": "行番号",
+            "response_param": "row_no",
+            "note": ""
+          },
+          {
+            "screen_item": "列番号",
+            "response_param": "col_no",
+            "note": ""
+          },
+          {
+            "screen_item": "日次申請対象日",
+            "response_param": "application_date",
+            "note": ""
+          },
+          {
+            "screen_item": "社員項目ID",
+            "response_param": "syain_itemid",
+            "note": ""
+          },
+          {
+            "screen_item": "code_itemid",
+            "response_param": "code_itemid",
+            "note": ""
+          },
+          {
+            "screen_item": "体系コード",
+            "response_param": "taikei_code",
+            "note": ""
+          },
+          {
+            "screen_item": "体系項目コード",
+            "response_param": "taikei_item_code",
+            "note": ""
+          },
+          {
+            "screen_item": "体系集計項目コード",
+            "response_param": "taikei_total_item_code",
+            "note": ""
+          },
+          {
+            "screen_item": "体系参照実績予定区分 (0:実績, 1:予定)",
+            "response_param": "taikei_reserve_type",
+            "note": ""
+          },
+          {
+            "screen_item": "参照項目値",
+            "response_param": "item_ref_value",
+            "note": ""
+          },
+          {
+            "screen_item": "item_ref_code_name",
+            "response_param": "item_ref_code_name",
+            "note": ""
+          }
+        ],
+        "notes": []
+      },
+      {
+        "name": "「申請入力」-referenceValuesByDates",
+        "id": "aplAprList/detail/referenceValuesByDates",
+        "action_type": "referenceValuesByDates",
+        "action_number": 3,
+        "request_params": [
+          {
+            "name": "resultsReserveType",
+            "description": "実績予定区分（resultsReserveType）をリクエストに設定する。"
+          },
+          {
+            "name": "syainApplicationid",
+            "description": "社員申請ID（syainApplicationid）をリクエストに設定する。"
+          },
+          {
+            "name": "targetSyainSeq",
+            "description": "対象者社員連番（targetSyainSeq）をリクエストに設定する。"
+          },
+          {
+            "name": "applicationId",
+            "description": "申請ID（applicationId）をリクエストに設定する。"
+          },
+          {
+            "name": "groupId",
+            "description": "申請グループID（groupId）をリクエストに設定する。"
+          },
+          {
+            "name": "applicationDates",
+            "description": "パラメーター（applicationDates）をリクエストに設定する。"
+          },
+          {
+            "name": "templateId",
+            "description": "テンプレートID（templateId）をリクエストに設定する。"
+          }
+        ],
+        "response_description": "「申請入力」 に必要なデータを取得し、画面へ反映する。",
+        "display_mode": "■一覧表示",
+        "response_params": [
+          {
+            "screen_item": "日次申請対象日",
+            "response_param": "application_date",
+            "note": ""
+          },
+          {
+            "screen_item": "テンプレートID",
+            "response_param": "templateid",
+            "note": ""
+          },
+          {
+            "screen_item": "詳細ID",
+            "response_param": "detailid",
+            "note": ""
+          },
+          {
+            "screen_item": "社員項目ID",
+            "response_param": "syain_itemid",
+            "note": ""
+          },
+          {
+            "screen_item": "code_itemid",
+            "response_param": "code_itemid",
+            "note": ""
+          },
+          {
+            "screen_item": "体系コード",
+            "response_param": "taikei_code",
+            "note": ""
+          },
+          {
+            "screen_item": "体系項目コード",
+            "response_param": "taikei_item_code",
+            "note": ""
+          },
+          {
+            "screen_item": "体系集計項目コード",
+            "response_param": "taikei_total_item_code",
+            "note": ""
+          },
+          {
+            "screen_item": "体系参照実績予定区分 (0:実績, 1:予定)",
+            "response_param": "taikei_reserve_type",
+            "note": ""
+          },
+          {
+            "screen_item": "参照項目値",
+            "response_param": "item_ref_value",
+            "note": ""
+          },
+          {
+            "screen_item": "item_ref_code_name",
+            "response_param": "item_ref_code_name",
+            "note": ""
+          }
+        ],
+        "notes": []
+      },
+      {
+        "name": "「申請入力」-itemStyleJson",
+        "id": "sinseinyuryoku/get/itemStyleJson",
+        "action_type": "itemStyleJson",
+        "action_number": 4,
+        "request_params": [],
+        "response_description": "「申請入力」 に必要なデータを取得し、画面へ反映する。",
+        "display_mode": "■ブロック表示",
+        "response_params": [
+          {
+            "screen_item": "calendarItemStyleJson",
+            "response_param": "calendarItemStyleJson",
+            "note": ""
+          },
+          {
+            "screen_item": "timeItemStyleJson",
+            "response_param": "timeItemStyleJson",
+            "note": ""
+          }
+        ],
+        "notes": []
+      }
+    ]
+  }
+}

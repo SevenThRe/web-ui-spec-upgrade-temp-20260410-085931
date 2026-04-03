@@ -1,0 +1,1144 @@
+{
+  "feature": "gensyokuarea",
+  "project_root": "E:\\WorkSpace\\socia2026",
+  "scope": {
+    "feature": "gensyokuarea",
+    "url": "",
+    "files": [],
+    "front_root": "E:\\WorkSpace\\socia2026\\front\\front",
+    "back_root": "E:\\WorkSpace\\socia2026\\back\\back",
+    "mode": "code-first"
+  },
+  "discovered_files": {
+    "mappers": [
+      "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\mapper\\GensyokuAreaMapper.java"
+    ],
+    "services": [
+      "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\service\\GensyokuAreaService.java"
+    ],
+    "controllers": [
+      "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\controller\\GensyokuAreaController.java"
+    ],
+    "vue_components": [],
+    "api_services": [],
+    "mybatis_xml": []
+  },
+  "api_calls": [],
+  "request_params": [
+    {
+      "name": "syainImage",
+      "source": "java_map_get:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "ueOf(syainSeq));       if (resultMap != null) {         if (resultMap.get(\"syainImage\") != null) {           gensyokuareaModal.setSyainImage(SociaU"
+    },
+    {
+      "name": "savedExtention",
+      "source": "java_map_get:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "tNull(resultMap.get(\"syainImage\")));         }          if (resultMap.get(\"savedExtention\") != null) {           gensyokuareaModal.setSavedExtention(re"
+    },
+    {
+      "name": "imageName",
+      "source": "java_map_get:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "String());         }         gensyokuareaModal.setImageName(resultMap.get(\"imageName\").toString());       }     }      //社員連番が存在する場合     if (syain"
+    },
+    {
+      "name": "functionid",
+      "source": "java_map_get:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "!= null && jsonNode.containsKey(\"functionid\") && !\"\".equals(jsonNode.getString(\"functionid\"))) {           String[] functionidArr = jsonNode.getString(\""
+    },
+    {
+      "name": "hatsureiItemRefDate",
+      "source": "java_map_get:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "Object> hatsureiItemRefDate = (Map<String, Object>) settingData.get(\"hatsureiItemRefDate\");         if (hatsureiItemRefDate != null) {           param"
+    },
+    {
+      "name": "withTableList",
+      "source": "java_map_get:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "withTableList = (List<Map<String, String>>) getSyainDateSqlMap.get(\"withTableList\");       if (withTableList != null && withTableList.size() >"
+    },
+    {
+      "name": "withTableName",
+      "source": "java_map_get:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "g, String> map : withTableList) {           withTableName = map.get(\"withTableName\");           withTableColumn = map.get(\"withTableColumn\");"
+    },
+    {
+      "name": "withTableColumn",
+      "source": "java_map_get:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "ame = map.get(\"withTableName\");           withTableColumn = map.get(\"withTableColumn\");           tableSelect = map.get(\"tableSelect\");"
+    },
+    {
+      "name": "tableSelect",
+      "source": "java_map_get:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "olumn = map.get(\"withTableColumn\");           tableSelect = map.get(\"tableSelect\");           tableInfo = map.get(\"tableInfo\");           tabl"
+    },
+    {
+      "name": "tableInfo",
+      "source": "java_map_get:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "tableSelect = map.get(\"tableSelect\");           tableInfo = map.get(\"tableInfo\");           tableStr = new StringBuffer();           tableSt"
+    },
+    {
+      "name": "value",
+      "source": "java_map_get:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "filter.eq(Files::getFileid, SociaUtil.cvtLongNumber(itemMap.get(\"value\")));         Files file = s3FileMapper.selectOne(filter);"
+    },
+    {
+      "name": "dataTypeStore",
+      "source": "java_map_get:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "p != null) {         jsonMap = SociaUtil.parseJson(syainItemMap.get(\"dataTypeStore\").toString(),\"input\");         if (jsonMap != null) {"
+    },
+    {
+      "name": "file_extentions",
+      "source": "java_map_get:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": ";         if (jsonMap != null) {           savedExtention = jsonMap.get(\"file_extentions\").toString();         }       }       result.put(\"savedExtent"
+    },
+    {
+      "name": "columnName",
+      "source": "java_map_get:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "ItemInfoList.get(i);         columnName = SociaUtil.cvtNull(map.get(\"columnName\"));         permisionType = SociaUtil.cvtNull(SociaUtil.cvtNu"
+    },
+    {
+      "name": "permisionType",
+      "source": "java_map_get:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "permisionType = SociaUtil.cvtNull(SociaUtil.cvtNumber(map.get(\"permisionType\")));         syaingensyokuList = gensyokuareaModalList;"
+    },
+    {
+      "name": "syainseq",
+      "source": "java_map_get:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "mMap.containsKey(\"syainseq\") && SociaUtil.cvtLongNumber(itemMap.get(\"syainseq\")).equals(seq))                       .collect(Collectors.toL"
+    },
+    {
+      "name": "syainSeq",
+      "source": "java_map_get:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "temIdMap(reservedSyainItemIds);     dataMap.put(\"syainSeq\", paramMap.get(\"syainSeq\"));     dataMap.put(\"baseDate\", loginHeaderInfo.getDtYmdKijyu"
+    },
+    {
+      "name": "datImageBytes",
+      "source": "java_map_get:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "Id = s3FileService.generateS3Files(files, (byte[])fileHandleResult.get(\"datImageBytes\"), String.valueOf(paramMap.get(\"syainSeq\")));              //"
+    },
+    {
+      "name": "datThumbImageBytes",
+      "source": "java_map_get:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": ";       s3FileService.uploadS3File(files, (byte[])fileHandleResult.get(\"datThumbImageBytes\"), String.valueOf(paramMap.get(\"syainSeq\")));        //社員項目値"
+    },
+    {
+      "name": "syainImageThumb",
+      "source": "java_map_get:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "syainImage\"));     resultMap.put(\"syainImageThumb\", syainImgMap.get(\"syainImageThumb\"));     return resultMap;   }    /**    * 画像処理    * @param pa"
+    },
+    {
+      "name": "imageBase64",
+      "source": "java_map_get:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "ring syainSeq) throws Exception {     String base64String = paramMap.get(\"imageBase64\").toString();     //Base64文字列からバイト配列にデコードする     byte[] imageB"
+    },
+    {
+      "name": "fileId",
+      "source": "java_map_get:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "ID.SYAINDAITYO.getCode());       dataMap.put(\"valueBefore\", dataMap.get(\"fileId\"));       dataMap.put(\"createdBy\", loginHeaderInfo.getAccount"
+    },
+    {
+      "name": "multiId",
+      "source": "java_map_get:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "inSeq, baseDate,RedisUtil.getLoginHeaderInfo().getAccount(),paramMap.get(\"multiId\").toString());      if (hatsureiCareerList != null && hatsure"
+    },
+    {
+      "name": "fromYmd",
+      "source": "java_map_get:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": ".get(i);          fromYmd = SociaUtil.cvtNull(hatsureiCareerMap.get(\"fromYmd\")).replaceAll(\"-\", \"/\");         toYmd = SociaUtil.cvtNull(ha"
+    },
+    {
+      "name": "toYmd",
+      "source": "java_map_get:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "(\"-\", \"/\");         toYmd = SociaUtil.cvtNull(hatsureiCareerMap.get(\"toYmd\")).replaceAll(\"-\", \"/\");         kaisyaCd = SociaUtil.cvtNull"
+    },
+    {
+      "name": "kaisyaCd",
+      "source": "java_map_get:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "\", \"/\");         kaisyaCd = SociaUtil.cvtNull(hatsureiCareerMap.get(\"kaisyaCd\"));         kaisyaName = SociaUtil.cvtNull(hatsureiCareerMap."
+    },
+    {
+      "name": "kaisyaName",
+      "source": "java_map_get:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "Cd\"));         kaisyaName = SociaUtil.cvtNull(hatsureiCareerMap.get(\"kaisyaName\"));         syainCd = SociaUtil.cvtNull(hatsureiCareerMap.get"
+    },
+    {
+      "name": "syainCd",
+      "source": "java_map_get:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "aName\"));         syainCd = SociaUtil.cvtNull(hatsureiCareerMap.get(\"syainCd\"));         syainStatuses = SociaUtil.cvtNumber(SociaUtil.cvt"
+    },
+    {
+      "name": "syainStatuses",
+      "source": "java_map_get:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "tuses = SociaUtil.cvtNumber(SociaUtil.cvtNull(hatsureiCareerMap.get(\"syainStatuses\")));         syainStatusesName = SociaUtil.cvtNull(hatsureiCa"
+    },
+    {
+      "name": "syainStatusesName",
+      "source": "java_map_get:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "syainStatusesName = SociaUtil.cvtNull(hatsureiCareerMap.get(\"syainStatusesName\"));         multiId = SociaUtil.cvtNull(hatsureiCareerMap.get"
+    },
+    {
+      "name": "syainItemName",
+      "source": "java_map_get:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "));         syainItemName = SociaUtil.cvtNull(hatsureiCareerMap.get(\"syainItemName\"));         itemId = SociaUtil.cvtLongNumber(SociaUtil.cvtNul"
+    },
+    {
+      "name": "itemId",
+      "source": "java_map_get:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "d = SociaUtil.cvtLongNumber(SociaUtil.cvtNull(hatsureiCareerMap.get(\"itemId\")));         codeName = SociaUtil.cvtNull(hatsureiCareerMap.g"
+    },
+    {
+      "name": "codeName",
+      "source": "java_map_get:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "mId\")));         codeName = SociaUtil.cvtNull(hatsureiCareerMap.get(\"codeName\"));         hatsureiOrderId = SociaUtil.cvtNull(hatsureiCaree"
+    },
+    {
+      "name": "hatsureiOrderTypeId",
+      "source": "java_map_get:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": ";         hatsureiOrderId = SociaUtil.cvtNull(hatsureiCareerMap.get(\"hatsureiOrderTypeId\"));         hatsureiOrderName = SociaUtil.cvtNull(hatsureiCar"
+    },
+    {
+      "name": "hatsureiOrderName",
+      "source": "java_map_get:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "hatsureiOrderName = SociaUtil.cvtNull(hatsureiCareerMap.get(\"hatsureiOrderName\"));         imFromYmd = SociaUtil.cvtNull(hatsureiCareerMap.g"
+    },
+    {
+      "name": "imFromYmd",
+      "source": "java_map_get:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "ame\"));         imFromYmd = SociaUtil.cvtNull(hatsureiCareerMap.get(\"imFromYmd\")).replaceAll(\"-\", \"/\");         deleted = SociaUtil.cvtNumbe"
+    },
+    {
+      "name": "deleted",
+      "source": "java_map_get:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "leted = SociaUtil.cvtNumber(SociaUtil.cvtNull(hatsureiCareerMap.get(\"deleted\")));         deleteDate = SociaUtil.cvtNull(hatsureiCareerMap"
+    },
+    {
+      "name": "deleteDate",
+      "source": "java_map_get:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "d\")));         deleteDate = SociaUtil.cvtNull(hatsureiCareerMap.get(\"deleteDate\"));         multiHatsureiOrderId = SociaUtil.cvtNull(hatsurei"
+    },
+    {
+      "name": "multiHatsureiOrderTypeId",
+      "source": "java_map_get:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "multiHatsureiOrderId = SociaUtil.cvtNull(hatsureiCareerMap.get(\"multiHatsureiOrderTypeId\"));         multiHatsureiOrderName = SociaUtil.cvtNull(hatsur"
+    },
+    {
+      "name": "multiHatsureiOrderName",
+      "source": "java_map_get:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "multiHatsureiOrderName = SociaUtil.cvtNull(hatsureiCareerMap.get(\"multiHatsureiOrderName\"));         permisionType = SociaUtil.cvtNumber(SociaUtil.cvt"
+    },
+    {
+      "name": "syainInfo",
+      "source": "java_map_get:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "multiList = (List<Map<String, Object>>) deleteMultiInfo.get(\"syainInfo\");                   multiList.add(syainInfo);"
+    },
+    {
+      "name": "functionId",
+      "source": "java_map_get:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "String,Object>();     String functionId = SociaUtil.cvtNull(paramMap.get(\"functionId\"));     if (CodeConstant.FUNCTION_ID.SYAINDAITYO.getCode().eq"
+    }
+  ],
+  "response_params": [
+    {
+      "name": "baseDate",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "ect> dbParamMap = new HashMap<String, Object>();     dbParamMap.put(\"baseDate\", baseDate);     dbParamMap.put(\"accountId\", RedisUtil.getLog"
+    },
+    {
+      "name": "accountId",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "ct>();     dbParamMap.put(\"baseDate\", baseDate);     dbParamMap.put(\"accountId\", RedisUtil.getLoginHeaderInfo().getAccountId());      //パラメー"
+    },
+    {
+      "name": "functionId",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "eq,activeFunctionId,settingData);      //機能権限の取得     dbParamMap.put(\"functionId\", activeFunctionId);     Map<String, Object> kinoPermissionMa"
+    },
+    {
+      "name": "kaisyacd",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "\", RedisUtil.getLoginHeaderInfo().getAccountId());     paramMap.put(\"kaisyacd\", kaisyaCd);     paramMap.put(\"baseDate\", baseDate);     List"
+    },
+    {
+      "name": "code",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "Map<String, Object> errorMap = new HashMap<>();       errorMap.put(\"code\", \"P_110_001_4WR_0001\");       errorMap.put(\"message\", messag"
+    },
+    {
+      "name": "message",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "errorMap.put(\"code\", \"P_110_001_4WR_0001\");       errorMap.put(\"message\", messages.getMessage(\"MSG_00089\", null, Locale.JAPAN).replac"
+    },
+    {
+      "name": "msgType",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "APAN).replace(\"{0}\", SociaUtil.getSyainName()));       errorMap.put(\"msgType\", CodeConstant.MSG_DISLAY_LOCATION.MSGBOX.getKey());       me"
+    },
+    {
+      "name": "syainItemId",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "を取得         mapTemp = new HashMap<String,Object>();         mapTemp.put(\"syainItemId\", syainItemid);         mapTemp.put(\"codeItemId\", codeItemId)"
+    },
+    {
+      "name": "codeItemId",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": ");         mapTemp.put(\"syainItemId\", syainItemid);         mapTemp.put(\"codeItemId\", codeItemId);         mapTemp.put(\"dataType\", dataType);"
+    },
+    {
+      "name": "dataType",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "id);         mapTemp.put(\"codeItemId\", codeItemId);         mapTemp.put(\"dataType\", dataType);         mapTemp.put(\"itemTileType\", itemTileType"
+    },
+    {
+      "name": "itemTileType",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "ItemId);         mapTemp.put(\"dataType\", dataType);         mapTemp.put(\"itemTileType\", itemTileType);         mapTemp.put(\"itemType\", itemType);"
+    },
+    {
+      "name": "itemType",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "mapTemp.put(\"itemTileType\", itemTileType);         mapTemp.put(\"itemType\", itemType);         mapTemp.put(\"targetItemType\", targetItem"
+    },
+    {
+      "name": "targetItemType",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "leType);         mapTemp.put(\"itemType\", itemType);         mapTemp.put(\"targetItemType\", targetItemType);         mapTemp.put(\"syainItemExtendId\", s"
+    },
+    {
+      "name": "syainItemExtendId",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "mapTemp.put(\"targetItemType\", targetItemType);         mapTemp.put(\"syainItemExtendId\", syainItemExtendId);         mapTemp.put(\"isSortKey\", 0);"
+    },
+    {
+      "name": "isSortKey",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "apTemp.put(\"syainItemExtendId\", syainItemExtendId);         mapTemp.put(\"isSortKey\", 0);         mapTemp.put(\"sortKeyNumber\", 0);         mapTem"
+    },
+    {
+      "name": "sortKeyNumber",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "ItemExtendId);         mapTemp.put(\"isSortKey\", 0);         mapTemp.put(\"sortKeyNumber\", 0);         mapTemp.put(\"orderBy\", 0);         mapTemp.put("
+    },
+    {
+      "name": "orderBy",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "tKey\", 0);         mapTemp.put(\"sortKeyNumber\", 0);         mapTemp.put(\"orderBy\", 0);         mapTemp.put(\"dataTypeStore\", dataTypeStore);"
+    },
+    {
+      "name": "dataTypeStore",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "tKeyNumber\", 0);         mapTemp.put(\"orderBy\", 0);         mapTemp.put(\"dataTypeStore\", dataTypeStore);         mapTemp.put(\"syainItemExtentionsTab"
+    },
+    {
+      "name": "syainItemExtentionsTableName",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "mapTemp.put(\"dataTypeStore\", dataTypeStore);         mapTemp.put(\"syainItemExtentionsTableName\", syainItemExtentionsTableName);         mapTemp.put(\"syainIt"
+    },
+    {
+      "name": "syainItemExtentionsColumnName",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "xtentionsTableName\", syainItemExtentionsTableName);         mapTemp.put(\"syainItemExtentionsColumnName\", syainItemExtentionsColumnName);         //値のテーブルの別名"
+    },
+    {
+      "name": "valueTableName",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "umn_\" + syainItemid +  \"_\" + gensyokuareaDataIndex;         mapTemp.put(\"valueTableName\", valueTableName);         mapTemp.put(\"itemTableName\", itemT"
+    },
+    {
+      "name": "itemTableName",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "mapTemp.put(\"valueTableName\", valueTableName);         mapTemp.put(\"itemTableName\", itemTableName);         mapTemp.put(\"codeTableName\", codeTa"
+    },
+    {
+      "name": "codeTableName",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "mapTemp.put(\"itemTableName\", itemTableName);         mapTemp.put(\"codeTableName\", codeTableName);         mapTemp.put(\"extendTableName\", exte"
+    },
+    {
+      "name": "extendTableName",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "mapTemp.put(\"codeTableName\", codeTableName);         mapTemp.put(\"extendTableName\", extendTableName);         mapTemp.put(\"columnName\", columnN"
+    },
+    {
+      "name": "columnName",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "mapTemp.put(\"extendTableName\", extendTableName);         mapTemp.put(\"columnName\", columnName);         mapTemp.put(\"permisionType\", permision"
+    },
+    {
+      "name": "permisionType",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "me);         mapTemp.put(\"columnName\", columnName);         mapTemp.put(\"permisionType\", permisionType);         mapTemp.put(\"parentItemId\", parentI"
+    },
+    {
+      "name": "parentItemId",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "mapTemp.put(\"permisionType\", permisionType);         mapTemp.put(\"parentItemId\", parentItemId);         mapTemp.put(\"parentCodeItemId\", pare"
+    },
+    {
+      "name": "parentCodeItemId",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "mapTemp.put(\"parentItemId\", parentItemId);         mapTemp.put(\"parentCodeItemId\", parentCodeItemId);         syainItemInfoList.add(mapTemp);"
+    },
+    {
+      "name": "sql",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "ME.BASEDATE.getName(), baseDate.toString());         dbParamMap.put(\"sql\", sql);         //SQL文の実行         syainBlockDataList = dbComm"
+    },
+    {
+      "name": "withTableName",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "olumn += withTableColumn;           // //一時テーブル情報           map.put(\"withTableName\", withTableName);           sqlTmp.append(\",\" + tableStr.toSt"
+    },
+    {
+      "name": "name",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "systemMap = new HashMap<String,Object>();           systemMap.put(\"name\", SociaUtil.cvtNull(productContracts.get(i).get(\"product_shor"
+    },
+    {
+      "name": "buttonType",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "ntracts.get(i).get(\"product_short_name\")));           systemMap.put(\"buttonType\", SociaUtil.cvtNull(productContracts.get(i).get(\"product_type"
+    },
+    {
+      "name": "syainSeq",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "del loginHeaderInfo = RedisUtil.getLoginHeaderInfo();       dataMap.put(\"syainSeq\", syainSeq);       dataMap.put(\"baseDate\", loginHeaderInfo.ge"
+    },
+    {
+      "name": "itemId",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": ".put(\"baseDate\", loginHeaderInfo.getDtYmdKijyunbi());       dataMap.put(\"itemId\", syainItemIdMap.get(CodeConstant.RESERVED_SYAIN_ITEMS.POHOTO"
+    },
+    {
+      "name": "itemClassType",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "CodeConstant.RESERVED_SYAIN_ITEMS.POHOTO.getCode()));       dataMap.put(\"itemClassType\", SystemConstant.SS0006.SYAIN_SINGLE.getCode());       Map<St"
+    },
+    {
+      "name": "savedExtention",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": ".get(\"file_extentions\").toString();         }       }       result.put(\"savedExtention\", savedExtention);       result.put(\"imageName\", fileName);"
+    },
+    {
+      "name": "imageName",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "}       result.put(\"savedExtention\", savedExtention);       result.put(\"imageName\", fileName);       result.put(\"syainImage\", datUrl);       re"
+    },
+    {
+      "name": "syainImage",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "dExtention);       result.put(\"imageName\", fileName);       result.put(\"syainImage\", datUrl);       result.put(\"syainImageThumb\", datThumbUrl);"
+    },
+    {
+      "name": "syainImageThumb",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "\", fileName);       result.put(\"syainImage\", datUrl);       result.put(\"syainImageThumb\", datThumbUrl);       return result;     } catch (Exception e"
+    },
+    {
+      "name": "resignedRefDateKbn",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "nSeq);       paramMap.put(\"baseDate\", baseDate);       paramMap.put(\"resignedRefDateKbn\", resignedRefDateKbn);       paramMap.put(\"suspendRefDateKbn\""
+    },
+    {
+      "name": "suspendRefDateKbn",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "p.put(\"resignedRefDateKbn\", resignedRefDateKbn);       paramMap.put(\"suspendRefDateKbn\", suspendRefDateKbn);       //発令項目の参照日付を取得       LocalDate hi"
+    },
+    {
+      "name": "itemIdList",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "paramMap.put(\"baseDate\", hiRefDate);               paramMap.put(\"itemIdList\", itemIdList);               syainMultiInfoSize = 0;"
+    },
+    {
+      "name": "syainItemExtendid",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "nstant.SS0024.ITEM_VALUES.getCode());           }           mapTemp.put(\"syainItemExtendid\", 0);           mapTemp.put(\"isSortkey\", 0);           mapTem"
+    },
+    {
+      "name": "isSortkey",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "}           mapTemp.put(\"syainItemExtendid\", 0);           mapTemp.put(\"isSortkey\", 0);           mapTemp.put(\"sortKeyNumber\", 0);           ma"
+    },
+    {
+      "name": "usedKenmu",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "mapTemp.put(\"permisionType\", permisionType);           mapTemp.put(\"usedKenmu\", usedKenmu);           syainItemInfoList.add(mapTemp);"
+    },
+    {
+      "name": "content",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "uColMap.get(\"columnName\"))) {               syaingensyokuColMap.put(\"content\", content);               syaingensyokuColMap.put(\"permisionT"
+    },
+    {
+      "name": "createdBy",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "ssType\", SystemConstant.SS0006.SYAIN_SINGLE.getCode());     dataMap.put(\"createdBy\", loginHeaderInfo.getAccountId());     dataMap.put(\"updatedBy"
+    },
+    {
+      "name": "updatedBy",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "taMap.put(\"createdBy\", loginHeaderInfo.getAccountId());     dataMap.put(\"updatedBy\", loginHeaderInfo.getAccountId());     Map<String,Object> ite"
+    },
+    {
+      "name": "toYmd",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "ng.valueOf(paramMap.get(\"syainSeq\")));        //社員項目値       dataMap.put(\"toYmd\", SociaUtil.getInitYukosyuryobi());       dataMap.put(\"value\""
+    },
+    {
+      "name": "value",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "ataMap.put(\"toYmd\", SociaUtil.getInitYukosyuryobi());       dataMap.put(\"value\", fileId);       gensyokuAreaMapper.insertItemValue(dataMap);"
+    },
+    {
+      "name": "updateDate",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "String formattedDate = sdf.format(currentDate);        dataMap.put(\"updateDate\", formattedDate);       dataMap.put(\"historyId\", gensyokuArea"
+    },
+    {
+      "name": "historyId",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "te);        dataMap.put(\"updateDate\", formattedDate);       dataMap.put(\"historyId\", gensyokuAreaMapper.countItemHistories() + 1);       dataMap"
+    },
+    {
+      "name": "fromymdAfter",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "oryId\", gensyokuAreaMapper.countItemHistories() + 1);       dataMap.put(\"fromymdAfter\", formattedDate);       dataMap.put(\"toymdAfter\", SociaUtil.g"
+    },
+    {
+      "name": "toymdAfter",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "1);       dataMap.put(\"fromymdAfter\", formattedDate);       dataMap.put(\"toymdAfter\", SociaUtil.getInitYukosyuryobi());       dataMap.put(\"functi"
+    },
+    {
+      "name": "valueAfter",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "Id\", CodeConstant.FUNCTION_ID.SYAINDAITYO.getCode());       dataMap.put(\"valueAfter\", fileId);       gensyokuAreaMapper.insertItemHistories(dataM"
+    },
+    {
+      "name": "fileId",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "leId = SociaUtil.cvtLongNumber(itemMap.get(\"value\"));       dataMap.put(\"fileId\", fileId);        // ファイル情報を取得する       LambdaQueryWrapper<Fil"
+    },
+    {
+      "name": "datImageBytes",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "Name);     Map<String,Object> result = new HashMap<>();     result.put(\"datImageBytes\", datImageBytes);     result.put(\"datThumbImageBytes\", datThu"
+    },
+    {
+      "name": "datThumbImageBytes",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "ap<>();     result.put(\"datImageBytes\", datImageBytes);     result.put(\"datThumbImageBytes\", datThumbImageBytes);     return result;   }    /**    * Buf"
+    },
+    {
+      "name": "fromymdBefore",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "oryId\", gensyokuAreaMapper.countItemHistories() + 1);       dataMap.put(\"fromymdBefore\", formattedDate);       dataMap.put(\"toymdBefore\", SociaUtil."
+    },
+    {
+      "name": "toymdBefore",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": ");       dataMap.put(\"fromymdBefore\", formattedDate);       dataMap.put(\"toymdBefore\", SociaUtil.getInitYukosyuryobi());       dataMap.put(\"functi"
+    },
+    {
+      "name": "valueBefore",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "Id\", CodeConstant.FUNCTION_ID.SYAINDAITYO.getCode());       dataMap.put(\"valueBefore\", dataMap.get(\"fileId\"));       dataMap.put(\"createdBy\", logi"
+    },
+    {
+      "name": "item",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "hatCareerMap = new HashMap<>();             hatCareerMap.put(\"item\", kenmuText +  (multiIdList.indexOf(multiId) == -1 ? 1 : mult"
+    },
+    {
+      "name": "status",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": ": multiIdList.indexOf(multiId) + 1));             hatCareerMap.put(\"status\", kaizyoText);             hatCareerMap.put(\"values\", \"\");"
+    },
+    {
+      "name": "values",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "atCareerMap.put(\"status\", kaizyoText);             hatCareerMap.put(\"values\", \"\");             hatCareerMap.put(\"multiTitle\", true);"
+    },
+    {
+      "name": "multiTitle",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "hatCareerMap.put(\"values\", \"\");             hatCareerMap.put(\"multiTitle\", true);             hatCareerMap.put(\"multiItem\", 0);"
+    },
+    {
+      "name": "multiItem",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "hatCareerMap.put(\"multiTitle\", true);             hatCareerMap.put(\"multiItem\", 0);             hatCareerMap.put(\"multiIdItemId\", (\"\".equal"
+    },
+    {
+      "name": "multiIdItemId",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "hatCareerMap.put(\"multiItem\", 0);             hatCareerMap.put(\"multiIdItemId\", (\"\".equals(multiId) ? \"0\" + \"_\" + multiIdIndex : multiId +"
+    },
+    {
+      "name": "fromYmd",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "ultiMap = new HashMap<String, Object>();               multiMap.put(\"fromYmd\", imFromYmd);               multiMap.put(\"rowspan\", delHatCar"
+    },
+    {
+      "name": "rowspan",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "multiMap.put(\"fromYmd\", imFromYmd);               multiMap.put(\"rowspan\", delHatCareerList.size());               multiMap.put(\"syain"
+    },
+    {
+      "name": "syainInfo",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "put(\"rowspan\", delHatCareerList.size());               multiMap.put(\"syainInfo\", delHatCareerList);               deleteMultiInfoList.add(mu"
+    },
+    {
+      "name": "hatsureiCareerInfo",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "hatsureiCareerInfoList.add(multiMap);       }     }      resultMap.put(\"hatsureiCareerInfo\", hatsureiCareerInfoList);     return resultMap;   }    /**"
+    },
+    {
+      "name": "permissionIdList",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "t.add(CodeConstant.PERMISSIONID.READ.getCode());       paramMap.put(\"permissionIdList\",permissionIdList);       paramMap.put(\"permissionType\",CodeC"
+    },
+    {
+      "name": "permissionType",
+      "source": "java_map_put:GensyokuAreaService.java",
+      "confidence": "HIGH",
+      "context_hint": "ramMap.put(\"permissionIdList\",permissionIdList);       paramMap.put(\"permissionType\",CodeConstant.PERMISSION_TYPE.KINO_ROLE.getCode());     }"
+    }
+  ],
+  "uncertain": [
+    "front 側の候補が見つかりませんでした。front のファイルパスか画面名を追加してください。"
+  ],
+  "llm_context_files": [
+    {
+      "priority": 2,
+      "type": "gitnexus_back",
+      "path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\controller\\GensyokuAreaController.java"
+    },
+    {
+      "priority": 2,
+      "type": "gitnexus_back",
+      "path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\service\\GensyokuAreaService.java"
+    },
+    {
+      "priority": 2,
+      "type": "gitnexus_back",
+      "path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\model\\GensyokuAreaQueryModel.java"
+    },
+    {
+      "priority": 2,
+      "type": "gitnexus_back",
+      "path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\mapper\\GensyokuAreaMapper.java"
+    },
+    {
+      "priority": 2,
+      "type": "gitnexus_back",
+      "path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\model\\GensyokuAreaDetailModel.java"
+    },
+    {
+      "priority": 2,
+      "type": "gitnexus_back",
+      "path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\model\\GensyokuAreaModel.java"
+    },
+    {
+      "priority": 1,
+      "type": "direct",
+      "path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\controller\\GensyokuAreaController.java"
+    },
+    {
+      "priority": 1,
+      "type": "direct",
+      "path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\service\\GensyokuAreaService.java"
+    },
+    {
+      "priority": 1,
+      "type": "direct",
+      "path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\mapper\\GensyokuAreaMapper.java"
+    }
+  ],
+  "front_sources": [],
+  "back_sources": [
+    "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\controller\\GensyokuAreaController.java",
+    "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\service\\GensyokuAreaService.java",
+    "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\model\\GensyokuAreaQueryModel.java",
+    "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\mapper\\GensyokuAreaMapper.java",
+    "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\model\\GensyokuAreaDetailModel.java",
+    "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\model\\GensyokuAreaModel.java"
+  ],
+  "graph_evidence": [
+    {
+      "repo": "back",
+      "scope_term": "gensyokuarea",
+      "kind": "method",
+      "name": "showGensyokuAreaBlock",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/controller/GensyokuAreaController.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\controller\\GensyokuAreaController.java",
+      "start_line": 42,
+      "end_line": 55
+    },
+    {
+      "repo": "back",
+      "scope_term": "gensyokuarea",
+      "kind": "file",
+      "name": "GensyokuAreaController.java",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/controller/GensyokuAreaController.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\controller\\GensyokuAreaController.java",
+      "start_line": null,
+      "end_line": null
+    },
+    {
+      "repo": "back",
+      "scope_term": "gensyokuarea",
+      "kind": "class",
+      "name": "GensyokuAreaController",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/controller/GensyokuAreaController.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\controller\\GensyokuAreaController.java",
+      "start_line": 26,
+      "end_line": 134
+    },
+    {
+      "repo": "back",
+      "scope_term": "gensyokuarea",
+      "kind": "method",
+      "name": "search",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/service/GensyokuAreaService.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\service\\GensyokuAreaService.java",
+      "start_line": 126,
+      "end_line": 201
+    },
+    {
+      "repo": "back",
+      "scope_term": "gensyokuarea",
+      "kind": "file",
+      "name": "GensyokuAreaService.java",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/service/GensyokuAreaService.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\service\\GensyokuAreaService.java",
+      "start_line": null,
+      "end_line": null
+    },
+    {
+      "repo": "back",
+      "scope_term": "gensyokuarea",
+      "kind": "class",
+      "name": "GensyokuAreaService",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/service/GensyokuAreaService.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\service\\GensyokuAreaService.java",
+      "start_line": 76,
+      "end_line": 1880
+    },
+    {
+      "repo": "back",
+      "scope_term": "gensyokuarea",
+      "kind": "property",
+      "name": "syainCdList",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/model/GensyokuAreaQueryModel.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\model\\GensyokuAreaQueryModel.java",
+      "start_line": 19,
+      "end_line": 19
+    },
+    {
+      "repo": "back",
+      "scope_term": "gensyokuarea",
+      "kind": "file",
+      "name": "GensyokuAreaQueryModel.java",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/model/GensyokuAreaQueryModel.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\model\\GensyokuAreaQueryModel.java",
+      "start_line": null,
+      "end_line": null
+    },
+    {
+      "repo": "back",
+      "scope_term": "gensyokuarea",
+      "kind": "class",
+      "name": "GensyokuAreaQueryModel",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/model/GensyokuAreaQueryModel.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\model\\GensyokuAreaQueryModel.java",
+      "start_line": 15,
+      "end_line": 29
+    },
+    {
+      "repo": "back",
+      "scope_term": "gensyokuarea",
+      "kind": "method",
+      "name": "selectSyainseq",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/mapper/GensyokuAreaMapper.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\mapper\\GensyokuAreaMapper.java",
+      "start_line": 29,
+      "end_line": 29
+    },
+    {
+      "repo": "back",
+      "scope_term": "gensyokuarea",
+      "kind": "file",
+      "name": "GensyokuAreaMapper.java",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/mapper/GensyokuAreaMapper.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\mapper\\GensyokuAreaMapper.java",
+      "start_line": null,
+      "end_line": null
+    },
+    {
+      "repo": "back",
+      "scope_term": "gensyokuarea",
+      "kind": "interface",
+      "name": "GensyokuAreaMapper",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/mapper/GensyokuAreaMapper.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\mapper\\GensyokuAreaMapper.java",
+      "start_line": 19,
+      "end_line": 221
+    },
+    {
+      "repo": "back",
+      "scope_term": "gensyokuarea",
+      "kind": "property",
+      "name": "groupId",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/model/GensyokuAreaDetailModel.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\model\\GensyokuAreaDetailModel.java",
+      "start_line": 15,
+      "end_line": 15
+    },
+    {
+      "repo": "back",
+      "scope_term": "gensyokuarea",
+      "kind": "file",
+      "name": "GensyokuAreaDetailModel.java",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/model/GensyokuAreaDetailModel.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\model\\GensyokuAreaDetailModel.java",
+      "start_line": null,
+      "end_line": null
+    },
+    {
+      "repo": "back",
+      "scope_term": "gensyokuarea",
+      "kind": "class",
+      "name": "GensyokuAreaDetailModel",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/model/GensyokuAreaDetailModel.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\model\\GensyokuAreaDetailModel.java",
+      "start_line": 11,
+      "end_line": 82
+    },
+    {
+      "repo": "back",
+      "scope_term": "gensyokuarea",
+      "kind": "property",
+      "name": "functionIdFlag",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/model/GensyokuAreaModel.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\model\\GensyokuAreaModel.java",
+      "start_line": 28,
+      "end_line": 28
+    },
+    {
+      "repo": "back",
+      "scope_term": "gensyokuarea",
+      "kind": "file",
+      "name": "GensyokuAreaModel.java",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/model/GensyokuAreaModel.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\model\\GensyokuAreaModel.java",
+      "start_line": null,
+      "end_line": null
+    },
+    {
+      "repo": "back",
+      "scope_term": "gensyokuarea",
+      "kind": "class",
+      "name": "GensyokuAreaModel",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/model/GensyokuAreaModel.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\model\\GensyokuAreaModel.java",
+      "start_line": 24,
+      "end_line": 86
+    },
+    {
+      "repo": "back",
+      "scope_term": "gensyokuarea",
+      "kind": "context",
+      "name": "gensyokuarea",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea",
+      "start_line": null,
+      "end_line": null
+    }
+  ],
+  "excluded_candidates": [
+    {
+      "repo": "socia2026",
+      "query": "gensyokuarea",
+      "file_path": "commit2backAPI/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/controller/GensyokuAreaController.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "gensyokuarea",
+      "file_path": "commit2backAPI/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/controller/GensyokuAreaController.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "gensyokuarea",
+      "file_path": "commit2backAPI/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/controller/GensyokuAreaController.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "gensyokuarea",
+      "file_path": "back/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/controller/GensyokuAreaController.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "gensyokuarea",
+      "file_path": "back/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/controller/GensyokuAreaController.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "gensyokuarea",
+      "file_path": "back/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/controller/GensyokuAreaController.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "gensyokuarea",
+      "file_path": "commit2backAPI/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/service/GensyokuAreaService.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "gensyokuarea",
+      "file_path": "commit2backAPI/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/service/GensyokuAreaService.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "gensyokuarea",
+      "file_path": "commit2backAPI/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/service/GensyokuAreaService.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "gensyokuarea",
+      "file_path": "back/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/service/GensyokuAreaService.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "gensyokuarea",
+      "file_path": "back/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/service/GensyokuAreaService.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "gensyokuarea",
+      "file_path": "back/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/service/GensyokuAreaService.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "gensyokuarea",
+      "file_path": "commit2backAPI/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/mapper/GensyokuAreaMapper.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "gensyokuarea",
+      "file_path": "commit2backAPI/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/mapper/GensyokuAreaMapper.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "gensyokuarea",
+      "file_path": "commit2backAPI/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/mapper/GensyokuAreaMapper.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "gensyokuarea",
+      "file_path": "back/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/mapper/GensyokuAreaMapper.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "gensyokuarea",
+      "file_path": "back/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/mapper/GensyokuAreaMapper.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "gensyokuarea",
+      "file_path": "back/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/mapper/GensyokuAreaMapper.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "gensyokuarea",
+      "file_path": "front/front/src/view/dev/todolist/data/component-index.json",
+      "reason": "out_of_scope"
+    },
+    {
+      "repo": "socia2026",
+      "query": "gensyokuarea",
+      "file_path": "commit2backAPI/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/model/GensyokuAreaQueryModel.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "back",
+      "query": "gensyokuarea",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/syainkanri/hatsurei/service/HatsureiService.java",
+      "reason": "out_of_scope"
+    },
+    {
+      "repo": "back",
+      "query": "gensyokuarea",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/syainkanri/hatsurei/service/HatsureiService.java",
+      "reason": "out_of_scope"
+    }
+  ],
+  "endpoints": [
+    {
+      "path": "/api/gensyokuArea/showBlock",
+      "method": "POST",
+      "path_variables": [],
+      "server_injected_params": []
+    },
+    {
+      "path": "/api/gensyokuArea/showLine",
+      "method": "POST",
+      "path_variables": [],
+      "server_injected_params": []
+    },
+    {
+      "path": "/api/gensyokuArea/upload",
+      "method": "POST",
+      "path_variables": [],
+      "server_injected_params": []
+    },
+    {
+      "path": "/api/gensyokuArea/delete",
+      "method": "POST",
+      "path_variables": [],
+      "server_injected_params": []
+    },
+    {
+      "path": "/api/gensyokuArea/download",
+      "method": "POST",
+      "path_variables": [],
+      "server_injected_params": []
+    },
+    {
+      "path": "/api/gensyokuArea/careers",
+      "method": "POST",
+      "path_variables": [],
+      "server_injected_params": []
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "web-ui-spec",
+  "version": "0.2.0",
+  "description": "日本SIer向けUI設計書・API設計書のExcel自動生成プラグイン。JSONコンフィグからテンプレートベースで設計書を出力します。",
+  "author": {
+    "name": "株式会社エフエム"
+  },
+  "keywords": ["設計書", "UI設計", "API設計", "Excel", "SIer", "日本語"]
+}

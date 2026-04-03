@@ -1,0 +1,741 @@
+{
+  "feature": "/api/gensyokuarea/showBlock",
+  "project_root": "E:\\WorkSpace\\socia2026",
+  "scope": {
+    "feature": "",
+    "url": "/api/gensyokuarea/showBlock",
+    "files": [],
+    "front_root": "E:\\WorkSpace\\socia2026\\front\\front",
+    "back_root": "E:\\WorkSpace\\socia2026\\back\\back",
+    "mode": "code-first"
+  },
+  "discovered_files": {
+    "vue_components": [],
+    "api_services": [],
+    "controllers": [
+      "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\controller\\GensyokuAreaController.java"
+    ],
+    "services": [
+      "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\service\\GensyokuAreaService.java"
+    ],
+    "mappers": [
+      "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\mapper\\GensyokuAreaMapper.java"
+    ],
+    "mybatis_xml": []
+  },
+  "api_calls": [],
+  "request_params": [],
+  "response_params": [],
+  "uncertain": [],
+  "llm_context_files": [
+    {
+      "priority": 2,
+      "type": "gitnexus_back",
+      "path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\controller\\GensyokuAreaController.java"
+    },
+    {
+      "priority": 2,
+      "type": "gitnexus_back",
+      "path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\service\\GensyokuAreaService.java"
+    },
+    {
+      "priority": 2,
+      "type": "gitnexus_back",
+      "path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\model\\GensyokuAreaQueryModel.java"
+    },
+    {
+      "priority": 2,
+      "type": "gitnexus_back",
+      "path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\mapper\\GensyokuAreaMapper.java"
+    },
+    {
+      "priority": 2,
+      "type": "gitnexus_back",
+      "path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\model\\GensyokuAreaDetailModel.java"
+    },
+    {
+      "priority": 2,
+      "type": "gitnexus_back",
+      "path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\model\\GensyokuAreaModel.java"
+    }
+  ],
+  "front_sources": [],
+  "back_sources": [
+    "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\controller\\GensyokuAreaController.java",
+    "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\service\\GensyokuAreaService.java",
+    "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\model\\GensyokuAreaQueryModel.java",
+    "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\mapper\\GensyokuAreaMapper.java",
+    "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\model\\GensyokuAreaDetailModel.java",
+    "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\model\\GensyokuAreaModel.java"
+  ],
+  "graph_evidence": [
+    {
+      "repo": "back",
+      "scope_term": "/api/gensyokuarea/showBlock",
+      "kind": "method",
+      "name": "showGensyokuAreaBlock",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/controller/GensyokuAreaController.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\controller\\GensyokuAreaController.java",
+      "start_line": 42,
+      "end_line": 55
+    },
+    {
+      "repo": "back",
+      "scope_term": "/api/gensyokuarea/showBlock",
+      "kind": "file",
+      "name": "GensyokuAreaController.java",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/controller/GensyokuAreaController.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\controller\\GensyokuAreaController.java",
+      "start_line": null,
+      "end_line": null
+    },
+    {
+      "repo": "back",
+      "scope_term": "/api/gensyokuarea/showBlock",
+      "kind": "class",
+      "name": "GensyokuAreaController",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/controller/GensyokuAreaController.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\controller\\GensyokuAreaController.java",
+      "start_line": 26,
+      "end_line": 134
+    },
+    {
+      "repo": "back",
+      "scope_term": "/api/gensyokuarea/showBlock",
+      "kind": "method",
+      "name": "search",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/service/GensyokuAreaService.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\service\\GensyokuAreaService.java",
+      "start_line": 126,
+      "end_line": 201
+    },
+    {
+      "repo": "back",
+      "scope_term": "/api/gensyokuarea/showBlock",
+      "kind": "file",
+      "name": "GensyokuAreaService.java",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/service/GensyokuAreaService.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\service\\GensyokuAreaService.java",
+      "start_line": null,
+      "end_line": null
+    },
+    {
+      "repo": "back",
+      "scope_term": "gensyokuarea",
+      "kind": "method",
+      "name": "showGensyokuAreaBlock",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/controller/GensyokuAreaController.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\controller\\GensyokuAreaController.java",
+      "start_line": 42,
+      "end_line": 55
+    },
+    {
+      "repo": "back",
+      "scope_term": "gensyokuarea",
+      "kind": "file",
+      "name": "GensyokuAreaController.java",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/controller/GensyokuAreaController.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\controller\\GensyokuAreaController.java",
+      "start_line": null,
+      "end_line": null
+    },
+    {
+      "repo": "back",
+      "scope_term": "gensyokuarea",
+      "kind": "class",
+      "name": "GensyokuAreaController",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/controller/GensyokuAreaController.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\controller\\GensyokuAreaController.java",
+      "start_line": 26,
+      "end_line": 134
+    },
+    {
+      "repo": "back",
+      "scope_term": "gensyokuarea",
+      "kind": "method",
+      "name": "search",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/service/GensyokuAreaService.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\service\\GensyokuAreaService.java",
+      "start_line": 126,
+      "end_line": 201
+    },
+    {
+      "repo": "back",
+      "scope_term": "gensyokuarea",
+      "kind": "file",
+      "name": "GensyokuAreaService.java",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/service/GensyokuAreaService.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\service\\GensyokuAreaService.java",
+      "start_line": null,
+      "end_line": null
+    },
+    {
+      "repo": "back",
+      "scope_term": "gensyokuarea",
+      "kind": "class",
+      "name": "GensyokuAreaService",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/service/GensyokuAreaService.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\service\\GensyokuAreaService.java",
+      "start_line": 76,
+      "end_line": 1880
+    },
+    {
+      "repo": "back",
+      "scope_term": "gensyokuarea",
+      "kind": "property",
+      "name": "syainCdList",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/model/GensyokuAreaQueryModel.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\model\\GensyokuAreaQueryModel.java",
+      "start_line": 19,
+      "end_line": 19
+    },
+    {
+      "repo": "back",
+      "scope_term": "gensyokuarea",
+      "kind": "file",
+      "name": "GensyokuAreaQueryModel.java",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/model/GensyokuAreaQueryModel.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\model\\GensyokuAreaQueryModel.java",
+      "start_line": null,
+      "end_line": null
+    },
+    {
+      "repo": "back",
+      "scope_term": "gensyokuarea",
+      "kind": "class",
+      "name": "GensyokuAreaQueryModel",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/model/GensyokuAreaQueryModel.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\model\\GensyokuAreaQueryModel.java",
+      "start_line": 15,
+      "end_line": 29
+    },
+    {
+      "repo": "back",
+      "scope_term": "gensyokuarea",
+      "kind": "method",
+      "name": "selectSyainseq",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/mapper/GensyokuAreaMapper.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\mapper\\GensyokuAreaMapper.java",
+      "start_line": 29,
+      "end_line": 29
+    },
+    {
+      "repo": "back",
+      "scope_term": "gensyokuarea",
+      "kind": "file",
+      "name": "GensyokuAreaMapper.java",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/mapper/GensyokuAreaMapper.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\mapper\\GensyokuAreaMapper.java",
+      "start_line": null,
+      "end_line": null
+    },
+    {
+      "repo": "back",
+      "scope_term": "gensyokuarea",
+      "kind": "interface",
+      "name": "GensyokuAreaMapper",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/mapper/GensyokuAreaMapper.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\mapper\\GensyokuAreaMapper.java",
+      "start_line": 19,
+      "end_line": 221
+    },
+    {
+      "repo": "back",
+      "scope_term": "gensyokuarea",
+      "kind": "property",
+      "name": "groupId",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/model/GensyokuAreaDetailModel.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\model\\GensyokuAreaDetailModel.java",
+      "start_line": 15,
+      "end_line": 15
+    },
+    {
+      "repo": "back",
+      "scope_term": "gensyokuarea",
+      "kind": "file",
+      "name": "GensyokuAreaDetailModel.java",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/model/GensyokuAreaDetailModel.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\model\\GensyokuAreaDetailModel.java",
+      "start_line": null,
+      "end_line": null
+    },
+    {
+      "repo": "back",
+      "scope_term": "gensyokuarea",
+      "kind": "class",
+      "name": "GensyokuAreaDetailModel",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/model/GensyokuAreaDetailModel.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\model\\GensyokuAreaDetailModel.java",
+      "start_line": 11,
+      "end_line": 82
+    },
+    {
+      "repo": "back",
+      "scope_term": "gensyokuarea",
+      "kind": "property",
+      "name": "functionIdFlag",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/model/GensyokuAreaModel.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\model\\GensyokuAreaModel.java",
+      "start_line": 28,
+      "end_line": 28
+    },
+    {
+      "repo": "back",
+      "scope_term": "gensyokuarea",
+      "kind": "file",
+      "name": "GensyokuAreaModel.java",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/model/GensyokuAreaModel.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\model\\GensyokuAreaModel.java",
+      "start_line": null,
+      "end_line": null
+    },
+    {
+      "repo": "back",
+      "scope_term": "gensyokuarea",
+      "kind": "class",
+      "name": "GensyokuAreaModel",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/model/GensyokuAreaModel.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\model\\GensyokuAreaModel.java",
+      "start_line": 24,
+      "end_line": 86
+    },
+    {
+      "repo": "back",
+      "scope_term": "gensyokuarea",
+      "kind": "context",
+      "name": "gensyokuarea",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea",
+      "start_line": null,
+      "end_line": null
+    },
+    {
+      "repo": "back",
+      "scope_term": "showBlock",
+      "kind": "method",
+      "name": "showGensyokuAreaBlock",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/controller/GensyokuAreaController.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\controller\\GensyokuAreaController.java",
+      "start_line": 42,
+      "end_line": 55
+    },
+    {
+      "repo": "back",
+      "scope_term": "showBlock",
+      "kind": "file",
+      "name": "GensyokuAreaController.java",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/controller/GensyokuAreaController.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\controller\\GensyokuAreaController.java",
+      "start_line": null,
+      "end_line": null
+    },
+    {
+      "repo": "back",
+      "scope_term": "showBlock",
+      "kind": "class",
+      "name": "GensyokuAreaController",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/controller/GensyokuAreaController.java",
+      "absolute_path": "E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java\\jp\\co\\fminc\\socia\\components\\gensyokuarea\\controller\\GensyokuAreaController.java",
+      "start_line": 26,
+      "end_line": 134
+    }
+  ],
+  "excluded_candidates": [
+    {
+      "repo": "socia2026",
+      "query": "/api/gensyokuarea/showBlock",
+      "file_path": "back/back/src/test/java/jp/co/fminc/socia/kyuyo/gaibudatatorikomi/controller/GaiBuDataTorikomiControllerIT.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "/api/gensyokuarea/showBlock",
+      "file_path": "back/back/src/test/java/jp/co/fminc/socia/kyuyo/gaibudatatorikomi/controller/GaiBuDataTorikomiControllerIT.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "/api/gensyokuarea/showBlock",
+      "file_path": "back/back/src/test/java/jp/co/fminc/socia/kyuyo/gaibudatatorikomi/controller/GaiBuDataTorikomiControllerIT.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "/api/gensyokuarea/showBlock",
+      "file_path": "back/back/src/test/java/jp/co/fminc/socia/kyuyo/gaibudatatorikomi/service/GaiBuDataTorikomiServiceStartTorikomiTest.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "/api/gensyokuarea/showBlock",
+      "file_path": "back/back/src/test/java/jp/co/fminc/socia/kyuyo/gaibudatatorikomi/service/GaiBuDataTorikomiServiceStartTorikomiTest.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "/api/gensyokuarea/showBlock",
+      "file_path": "back/back/src/test/java/jp/co/fminc/socia/kyuyo/gaibudatatorikomi/service/GaiBuDataTorikomiServiceStartTorikomiTest.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "/api/gensyokuarea/showBlock",
+      "file_path": "commit2backAPI/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/controller/GensyokuAreaController.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "/api/gensyokuarea/showBlock",
+      "file_path": "commit2backAPI/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/controller/GensyokuAreaController.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "/api/gensyokuarea/showBlock",
+      "file_path": "commit2backAPI/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/controller/GensyokuAreaController.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "/api/gensyokuarea/showBlock",
+      "file_path": "back/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/controller/GensyokuAreaController.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "/api/gensyokuarea/showBlock",
+      "file_path": "back/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/controller/GensyokuAreaController.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "/api/gensyokuarea/showBlock",
+      "file_path": "back/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/controller/GensyokuAreaController.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "/api/gensyokuarea/showBlock",
+      "file_path": "front/front/playwright-local/helpers/local-login.ts",
+      "reason": "out_of_scope"
+    },
+    {
+      "repo": "socia2026",
+      "query": "/api/gensyokuarea/showBlock",
+      "file_path": "front/front/playwright-local/helpers/local-login.ts",
+      "reason": "out_of_scope"
+    },
+    {
+      "repo": "socia2026",
+      "query": "/api/gensyokuarea/showBlock",
+      "file_path": "front/front/playwright-local/helpers/local-login.ts",
+      "reason": "out_of_scope"
+    },
+    {
+      "repo": "socia2026",
+      "query": "/api/gensyokuarea/showBlock",
+      "file_path": "commit2backAPI/back/src/main/java/jp/co/fminc/socia/kyuyo/syaho/applicationprocessing/service/ApplicationProcessingService.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "/api/gensyokuarea/showBlock",
+      "file_path": "commit2backAPI/back/src/main/java/jp/co/fminc/socia/kyuyo/syaho/applicationprocessing/service/ApplicationProcessingService.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "/api/gensyokuarea/showBlock",
+      "file_path": "commit2backAPI/back/src/main/java/jp/co/fminc/socia/kyuyo/syaho/applicationprocessing/service/ApplicationProcessingService.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "/api/gensyokuarea/showBlock",
+      "file_path": "back/back/src/main/java/jp/co/fminc/socia/kyuyo/syaho/applicationprocessing/service/ApplicationProcessingService.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "/api/gensyokuarea/showBlock",
+      "file_path": "back/back/src/main/java/jp/co/fminc/socia/kyuyo/syaho/applicationprocessing/service/ApplicationProcessingService.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "gensyokuarea",
+      "file_path": "commit2backAPI/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/controller/GensyokuAreaController.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "gensyokuarea",
+      "file_path": "commit2backAPI/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/controller/GensyokuAreaController.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "gensyokuarea",
+      "file_path": "commit2backAPI/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/controller/GensyokuAreaController.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "gensyokuarea",
+      "file_path": "back/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/controller/GensyokuAreaController.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "gensyokuarea",
+      "file_path": "back/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/controller/GensyokuAreaController.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "gensyokuarea",
+      "file_path": "back/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/controller/GensyokuAreaController.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "gensyokuarea",
+      "file_path": "commit2backAPI/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/service/GensyokuAreaService.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "gensyokuarea",
+      "file_path": "commit2backAPI/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/service/GensyokuAreaService.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "gensyokuarea",
+      "file_path": "commit2backAPI/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/service/GensyokuAreaService.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "gensyokuarea",
+      "file_path": "back/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/service/GensyokuAreaService.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "gensyokuarea",
+      "file_path": "back/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/service/GensyokuAreaService.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "gensyokuarea",
+      "file_path": "back/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/service/GensyokuAreaService.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "gensyokuarea",
+      "file_path": "commit2backAPI/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/mapper/GensyokuAreaMapper.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "gensyokuarea",
+      "file_path": "commit2backAPI/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/mapper/GensyokuAreaMapper.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "gensyokuarea",
+      "file_path": "commit2backAPI/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/mapper/GensyokuAreaMapper.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "gensyokuarea",
+      "file_path": "back/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/mapper/GensyokuAreaMapper.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "gensyokuarea",
+      "file_path": "back/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/mapper/GensyokuAreaMapper.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "gensyokuarea",
+      "file_path": "back/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/mapper/GensyokuAreaMapper.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "gensyokuarea",
+      "file_path": "front/front/src/view/dev/todolist/data/component-index.json",
+      "reason": "out_of_scope"
+    },
+    {
+      "repo": "socia2026",
+      "query": "gensyokuarea",
+      "file_path": "commit2backAPI/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/model/GensyokuAreaQueryModel.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "showBlock",
+      "file_path": "commit2backAPI/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/controller/GensyokuAreaController.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "showBlock",
+      "file_path": "commit2backAPI/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/controller/GensyokuAreaController.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "showBlock",
+      "file_path": "commit2backAPI/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/controller/GensyokuAreaController.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "showBlock",
+      "file_path": "back/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/controller/GensyokuAreaController.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "showBlock",
+      "file_path": "back/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/controller/GensyokuAreaController.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "showBlock",
+      "file_path": "back/back/src/main/java/jp/co/fminc/socia/components/gensyokuarea/controller/GensyokuAreaController.java",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "showBlock",
+      "file_path": "front/front-condition-unify/front/src/view/components/sinseinyuryoku/sinseinyuryoku.vue",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "socia2026",
+      "query": "showBlock",
+      "file_path": "front/front/src/view/components/sinseinyuryoku/sinseinyuryoku.vue",
+      "reason": "out_of_scope"
+    },
+    {
+      "repo": "socia2026",
+      "query": "showBlock",
+      "file_path": "cloud2front/front/src/view/components/sinseinyuryoku/sinseinyuryoku.vue",
+      "reason": "file_missing_on_disk"
+    },
+    {
+      "repo": "back",
+      "query": "/api/gensyokuarea/showBlock",
+      "file_path": "back/src/test/java/jp/co/fminc/socia/kyuyo/gaibudatatorikomi/controller/GaiBuDataTorikomiControllerIT.java",
+      "reason": "out_of_scope"
+    },
+    {
+      "repo": "back",
+      "query": "/api/gensyokuarea/showBlock",
+      "file_path": "back/src/test/java/jp/co/fminc/socia/kyuyo/gaibudatatorikomi/controller/GaiBuDataTorikomiControllerIT.java",
+      "reason": "out_of_scope"
+    },
+    {
+      "repo": "back",
+      "query": "/api/gensyokuarea/showBlock",
+      "file_path": "back/src/test/java/jp/co/fminc/socia/kyuyo/gaibudatatorikomi/controller/GaiBuDataTorikomiControllerIT.java",
+      "reason": "out_of_scope"
+    },
+    {
+      "repo": "back",
+      "query": "/api/gensyokuarea/showBlock",
+      "file_path": "back/src/test/java/jp/co/fminc/socia/kyuyo/gaibudatatorikomi/service/GaiBuDataTorikomiServiceStartTorikomiTest.java",
+      "reason": "out_of_scope"
+    },
+    {
+      "repo": "back",
+      "query": "/api/gensyokuarea/showBlock",
+      "file_path": "back/src/test/java/jp/co/fminc/socia/kyuyo/gaibudatatorikomi/service/GaiBuDataTorikomiServiceStartTorikomiTest.java",
+      "reason": "out_of_scope"
+    },
+    {
+      "repo": "back",
+      "query": "/api/gensyokuarea/showBlock",
+      "file_path": "back/src/test/java/jp/co/fminc/socia/kyuyo/gaibudatatorikomi/service/GaiBuDataTorikomiServiceStartTorikomiTest.java",
+      "reason": "out_of_scope"
+    },
+    {
+      "repo": "back",
+      "query": "/api/gensyokuarea/showBlock",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/kyuyo/syaho/applicationprocessing/service/ApplicationProcessingService.java",
+      "reason": "out_of_scope"
+    },
+    {
+      "repo": "back",
+      "query": "/api/gensyokuarea/showBlock",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/kyuyo/syaho/applicationprocessing/service/ApplicationProcessingService.java",
+      "reason": "out_of_scope"
+    },
+    {
+      "repo": "back",
+      "query": "/api/gensyokuarea/showBlock",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/kyuyo/syaho/applicationprocessing/service/ApplicationProcessingService.java",
+      "reason": "out_of_scope"
+    },
+    {
+      "repo": "back",
+      "query": "/api/gensyokuarea/showBlock",
+      "file_path": "back/src/main/java/jp/co/fminc/base/config/FilterConfig.java",
+      "reason": "out_of_scope"
+    },
+    {
+      "repo": "back",
+      "query": "/api/gensyokuarea/showBlock",
+      "file_path": "back/src/main/java/jp/co/fminc/base/config/FilterConfig.java",
+      "reason": "out_of_scope"
+    },
+    {
+      "repo": "back",
+      "query": "/api/gensyokuarea/showBlock",
+      "file_path": "back/src/main/java/jp/co/fminc/base/config/FilterConfig.java",
+      "reason": "out_of_scope"
+    },
+    {
+      "repo": "back",
+      "query": "/api/gensyokuarea/showBlock",
+      "file_path": "back/src/test/java/jp/co/fminc/socia/kyuyo/gaibudatatorikomi/service/StartSyainKoumokuKihonTest.java",
+      "reason": "out_of_scope"
+    },
+    {
+      "repo": "back",
+      "query": "/api/gensyokuarea/showBlock",
+      "file_path": "back/src/test/java/jp/co/fminc/socia/kyuyo/gaibudatatorikomi/service/StartSyainKoumokuKihonTest.java",
+      "reason": "out_of_scope"
+    },
+    {
+      "repo": "back",
+      "query": "/api/gensyokuarea/showBlock",
+      "file_path": "back/src/test/java/jp/co/fminc/socia/kyuyo/gaibudatatorikomi/service/StartSyainKoumokuKihonTest.java",
+      "reason": "out_of_scope"
+    },
+    {
+      "repo": "back",
+      "query": "gensyokuarea",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/syainkanri/hatsurei/service/HatsureiService.java",
+      "reason": "out_of_scope"
+    },
+    {
+      "repo": "back",
+      "query": "gensyokuarea",
+      "file_path": "back/src/main/java/jp/co/fminc/socia/syainkanri/hatsurei/service/HatsureiService.java",
+      "reason": "out_of_scope"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "skill_name": "web-ui-spec",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "ユーザー検索機能のUI設計書を作ってください。画面にはテキスト入力（社員コード）と検索ボタンがあり、検索APIを呼び出して結果をテーブルに表示します。エラーとして「該当社員なし」と「通信エラー」の2パターンがあります。会社名は「テスト株式会社」、プロジェクト名は「人事管理システム」、機能IDは「empSearch」でお願いします。",
+      "expected_output": "A complete .xlsx UI design specification with: cover sheet, function overview, screen layout sheet with 3+ objects (input, button, result table) each having type/action/display-control/error definitions, processing detail sheet with search API request/response mapping, and revision history. Should pass validate_spec.py with 0 errors.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "以下の要件でUI設計書を新規作成してください：機能名「お知らせ管理」、機能ID「noticeManage」。画面は2つあります。1つ目は「お知らせ一覧」で、一覧テーブル（ページング付き）と新規作成ボタンがあります。2つ目は「お知らせ編集モーダル」で、タイトル入力、本文入力（リッチテキスト）、公開日時選択、保存ボタン、キャンセルボタンがあります。保存時にバリデーションエラーと確認ダイアログを表示します。会社名は「ABCソリューションズ」です。",
+      "expected_output": "A complete .xlsx with TWO screen layout sheets (お知らせ一覧 and お知らせ編集モーダル), proper object definitions including pagination controls and modal dialog elements, confirmation dialog definition for save, validation error definitions, and processing details for list/create/update APIs.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "UI設計書の品質をチェックして、構造検証レポートを出力してください。検証対象は ${CLAUDE_PLUGIN_ROOT}/evals/fixtures/sample_ui_spec.xlsx です。",
+      "expected_output": "A structured quality validation report showing: (1) structural compliance check against Excel template, (2) required sheet presence (cover, overview, screens, processing, revision), (3) object definition completeness (type, action, display-control, error fields), (4) error categorization (ERROR/WARNING/INFO), (5) improvement suggestions aligned with writing guide standards. Should identify any missing required fields or structural issues.",
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "socia2026 の現職エリアについて、機能名 `gensyokuarea`、front ファイル `E:/WorkSpace/socia2026/front/front/src/view/components/gensyokuarea/gensyokuarea.vue`、API URL `/api/gensyokuArea/showBlock` を scope にして UI設計書を作成してください。指定範囲外の画面や API は含めないでください。",
+      "expected_output": "The workflow should run in scope-first code-first mode, analyze only the specified front/back evidence through hybrid extraction, summarize the selected evidence, and generate a UI spec limited to the given component and API chain.",
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "JSON設定ファイルから単体モードでAPI設計書を生成してください。${CLAUDE_PLUGIN_ROOT}/skills/web-ui-spec/samples/api_sample_minimal.json を使用してください。",
+      "expected_output": "A complete .xlsx API design specification with: (1) cover sheet with API name and ID, (2) request parameters sheet with parameter definitions (item_name, required, data_type, data_length, description), (3) response parameters sheet including nested array structures with proper depth values, (4) overview sheet with summary and process flow steps, (5) sequence diagram sheet showing frontend/backend/response interactions, (6) processing detail sheet. Output should be a single valid .xlsx file.",
+      "files": []
+    },
+    {
+      "id": 6,
+      "prompt": "API設計書をヒアリングモードで作成してください。以下の情報を使用してください。API名: 「社員情報取得」、APIID: 「api/employee/show」、メソッド: GET、URL: /api/employee/show、リクエスト: employeeId (String/必須/社員ID)、pageNo (Integer/任意/ページ番号)、レスポンス: employee (Object/必須/社員情報), employeeName (String/必須/社員名 depth:1), department (String/必須/部門 depth:1), totalCount (Integer/必須/総件数), 処理内容: 「社員IDを受け取り、DBから社員情報を取得してレスポンス返却する」",
+      "expected_output": "A complete .xlsx API design specification generated from hearing-mode questionnaire data with: proper parameter hierarchy (depth values for nested objects), appropriate request/response field mapping, overview section with processing summary and flow steps, sequence diagram showing API interaction flow, processing details with clear step descriptions. Output should validate against API spec template.",
+      "files": []
+    },
+    {
+      "id": 7,
+      "prompt": "バッチモードでAPI設計書を複数生成してください。ディレクトリ kaisyasettei/ に以下の設定ファイルがあります：showCompany.json (会社設定取得), updateCompany.json (会社設定更新), getHolidayList.json (休日一覧取得)。",
+      "expected_output": "Batch processing execution should: (1) scan the target directory and report X detected API config files, (2) execute Phase 2 with parallel worker tasks for each config, (3) generate X .xlsx API specification files, (4) produce a batch summary report showing success/failure count and output folder location. Each generated .xlsx should follow the standard API spec template with proper sheet structure.",
+      "files": []
+    },
+    {
+      "id": 8,
+      "prompt": "会社名、プロジェクト名、機能IDだけを持つ最小限のUI設計書を作成してください。必須フィールド以外の要素（詳細説明、複雑なオブジェクト定義、複数APIなど）は含めません。会社: 「ミニマル会社」、プロジェクト: 「テストPJ」、機能ID: 「minimal_func」、機能名: 「最小機能」",
+      "expected_output": "A minimal but valid .xlsx UI design specification containing: (1) cover sheet with only required metadata (company, project, function_name, function_id, author, dates), (2) at least one screen definition with minimal object(s) and action(s), (3) basic processing section with single API reference, (4) all required sheets present but content stripped to essentials. Should pass validate_spec.py with 0 errors, demonstrating that the tool handles edge case of minimal config correctly.",
+      "files": []
+    },
+    {
+      "id": 9,
+      "prompt": "複雑なネストされたオブジェクト定義を含むUI設計書を作成してください。画面には1つの「ユーザーフォーム」エリアがあり、その中に「基本情報」セクション、「アドレス情報」セクション（住所、郵便番号、国、都道府県の階層構造）、「スキル一覧」テーブル（各スキルにサブスキルが含まれる）があります。保存時に複数段階のバリデーション（必須チェック、メール形式、郵便番号形式、スキル数チェック）とそれぞれのエラー定義を含めてください。機能ID: 「userFormComplex」",
+      "expected_output": "A comprehensive .xlsx UI specification with: (1) complex nested object hierarchy properly defined with type/actions/display-controls for parent and child elements, (2) 5+ error definitions with distinct error IDs, conditions, and error messages, (3) proper sub_items structure showing nested relationships (アドレス情報 containing multiple address fields, スキル一覧 with child skill objects), (4) processing details mapping complex form data to multiple API endpoints or batch processing, (5) should demonstrate the tool's ability to handle deeply nested configurations and multi-level error scenarios.",
+      "files": []
+    }
+  ]
+}

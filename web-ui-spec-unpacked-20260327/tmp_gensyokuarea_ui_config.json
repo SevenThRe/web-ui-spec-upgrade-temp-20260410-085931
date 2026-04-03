@@ -1,0 +1,756 @@
+{
+  "cover": {
+    "company": "株式会社エフエム",
+    "project": "SociaX",
+    "system": "Socia2026",
+    "function_name": "(共通)現職エリア",
+    "function_id": "gensyokuArea",
+    "author": "${username}",
+    "create_date": "2026-03-27",
+    "update_date": "2026-03-27",
+    "update_author": "${username}"
+  },
+  "overview": {
+    "description": "(共通)現職エリア の UI 設計書。 現職エリア に関する front/back の指定 scope だけを対象にコード解析した。 連携 API は 3 件を検出した。",
+    "screens": [
+      {
+        "name": "現職エリア",
+        "descriptions": [
+          "現職エリア の UI 要素、表示制御、連携 API を scope 内コードから抽出した。"
+        ]
+      }
+    ],
+    "flow_description": "画面初期表示または操作時に API を呼び出し、取得結果を画面項目へ反映する。対象 API: gensyokuArea/showBlock, gensyokuArea/careers, gensyokuArea/showLine"
+  },
+  "screen_layouts": [
+    {
+      "template_sheet": "外部-画面レイアウト-現職エリア",
+      "output_name": "外部-画面レイアウト-現職エリア"
+    }
+  ],
+  "screens": [
+    {
+      "name": "現職エリア",
+      "target_sheet": "外部-画面レイアウト-現職エリア",
+      "screen_id": "gensyokuArea",
+      "screen_name": "(共通)現職エリア",
+      "initial_display": {
+        "actions": [
+          "現職エリア を初期表示する。",
+          "指定された front コンポーネントを起点に表示内容を構築する。"
+        ],
+        "api": [
+          "表示API(id：gensyokuArea/showBlock)を呼出す。",
+          "表示API(id：gensyokuArea/careers)を呼出す。"
+        ]
+      },
+      "objects": [
+        {
+          "no": 1,
+          "name": "ga-area",
+          "type": "エリア",
+          "attributes": [
+            "class: ga-area"
+          ],
+          "actions": [],
+          "display_controls": [
+            "gensyokuAreaShow の場合に表示する。"
+          ],
+          "api": "",
+          "error_definitions": []
+        },
+        {
+          "no": 2,
+          "name": "ga-block",
+          "type": "エリア",
+          "attributes": [
+            "class: ga-block"
+          ],
+          "actions": [],
+          "display_controls": [],
+          "api": "",
+          "error_definitions": []
+        },
+        {
+          "no": 3,
+          "name": "ga-leftbtn-block",
+          "type": "エリア",
+          "attributes": [
+            "class: ga-leftbtn-block"
+          ],
+          "actions": [],
+          "display_controls": [],
+          "api": "",
+          "error_definitions": []
+        },
+        {
+          "no": 4,
+          "name": "社員を切り替える（ga-updown-block）",
+          "type": "エリア",
+          "attributes": [
+            "id: ga-updown-block",
+            "class: ga-updown-block"
+          ],
+          "actions": [],
+          "display_controls": [
+            "disabled の場合に非活性とする。",
+            "条件に応じて活性/非活性を切り替える。"
+          ],
+          "api": "",
+          "error_definitions": []
+        },
+        {
+          "no": 5,
+          "name": "ga-up-icon",
+          "type": "アイコン",
+          "attributes": [
+            "class: ga-up-icon"
+          ],
+          "actions": [
+            "クリック時、syainCdSwitch('up') を実行する。"
+          ],
+          "display_controls": [],
+          "api": "",
+          "error_definitions": []
+        },
+        {
+          "no": 6,
+          "name": "ga-down-icon",
+          "type": "アイコン",
+          "attributes": [
+            "class: ga-down-icon"
+          ],
+          "actions": [
+            "クリック時、syainCdSwitch('down') を実行する。"
+          ],
+          "display_controls": [],
+          "api": "",
+          "error_definitions": []
+        },
+        {
+          "no": 7,
+          "name": "検索（ga-search-block）",
+          "type": "エリア",
+          "attributes": [
+            "class: ga-search-block"
+          ],
+          "actions": [],
+          "display_controls": [
+            "disabled の場合に非活性とする。",
+            "条件に応じて活性/非活性を切り替える。"
+          ],
+          "api": "",
+          "error_definitions": []
+        },
+        {
+          "no": 8,
+          "name": "searchSyainCd",
+          "type": "テキスト入力",
+          "attributes": [
+            "id: searchSyainCd",
+            "class: ga-search-text",
+            "type: text",
+            "value: searchValue.syainCd",
+            "テキスト入力"
+          ],
+          "actions": [
+            "入力値を保持する。"
+          ],
+          "display_controls": [
+            "complexChkFlag の場合に非活性とする。"
+          ],
+          "api": "",
+          "error_definitions": []
+        },
+        {
+          "no": 9,
+          "name": "ga-search-icon",
+          "type": "アイコン",
+          "attributes": [
+            "class: ga-search-icon"
+          ],
+          "actions": [
+            "クリック時、searchClick() を実行する。"
+          ],
+          "display_controls": [],
+          "api": "",
+          "error_definitions": []
+        },
+        {
+          "no": 10,
+          "name": "経歴、帳票...",
+          "type": "エリア",
+          "attributes": [],
+          "actions": [],
+          "display_controls": [
+            "displayMode == 1 || (displayMode == 2 && !hatsDateNone) の場合に表示する。"
+          ],
+          "api": "",
+          "error_definitions": []
+        },
+        {
+          "no": 11,
+          "name": "ga-leftbtn1-block",
+          "type": "エリア",
+          "attributes": [
+            "class: ga-leftbtn1-block"
+          ],
+          "actions": [],
+          "display_controls": [],
+          "api": "",
+          "error_definitions": []
+        },
+        {
+          "no": 12,
+          "name": "ga-leftbtn-icon",
+          "type": "アイコン",
+          "attributes": [
+            "class: ga-leftbtn-icon"
+          ],
+          "actions": [
+            "クリック時、searchHatsureiCareer() を実行する。"
+          ],
+          "display_controls": [],
+          "api": "",
+          "error_definitions": []
+        },
+        {
+          "no": 13,
+          "name": "ga-leftbtn2-block",
+          "type": "エリア",
+          "attributes": [
+            "class: ga-leftbtn2-block"
+          ],
+          "actions": [],
+          "display_controls": [],
+          "api": "",
+          "error_definitions": []
+        }
+      ]
+    }
+  ],
+  "processing": {
+    "component_name": "現職エリア（gensyokuArea）",
+    "apis": [
+      {
+        "name": "現職エリア-表示",
+        "id": "gensyokuArea/showBlock",
+        "action_type": "初期表示",
+        "action_number": null,
+        "request_params": [
+          {
+            "name": "syainImage",
+            "description": "syainImage をリクエストに設定する。"
+          },
+          {
+            "name": "savedExtention",
+            "description": "savedExtention をリクエストに設定する。"
+          },
+          {
+            "name": "imageName",
+            "description": "imageName をリクエストに設定する。"
+          },
+          {
+            "name": "functionid",
+            "description": "functionid をリクエストに設定する。"
+          },
+          {
+            "name": "hatsureiItemRefDate",
+            "description": "hatsureiItemRefDate をリクエストに設定する。"
+          },
+          {
+            "name": "withTableList",
+            "description": "withTableList をリクエストに設定する。"
+          },
+          {
+            "name": "withTableName",
+            "description": "withTableName をリクエストに設定する。"
+          },
+          {
+            "name": "withTableColumn",
+            "description": "withTableColumn をリクエストに設定する。"
+          },
+          {
+            "name": "tableSelect",
+            "description": "tableSelect をリクエストに設定する。"
+          },
+          {
+            "name": "tableInfo",
+            "description": "tableInfo をリクエストに設定する。"
+          },
+          {
+            "name": "value",
+            "description": "value をリクエストに設定する。"
+          },
+          {
+            "name": "dataTypeStore",
+            "description": "dataTypeStore をリクエストに設定する。"
+          },
+          {
+            "name": "file_extentions",
+            "description": "file_extentions をリクエストに設定する。"
+          },
+          {
+            "name": "columnName",
+            "description": "columnName をリクエストに設定する。"
+          },
+          {
+            "name": "permisionType",
+            "description": "permisionType をリクエストに設定する。"
+          }
+        ],
+        "response_description": "現職エリア に必要なデータを取得し、画面へ反映する。",
+        "display_mode": "■ブロック表示",
+        "response_params": [
+          {
+            "screen_item": "ga-area",
+            "response_param": "complexChkFlag",
+            "note": ""
+          },
+          {
+            "screen_item": "searchSyainCd",
+            "response_param": "syainCd",
+            "note": ""
+          },
+          {
+            "screen_item": "ga-block",
+            "response_param": "baseDate",
+            "note": ""
+          },
+          {
+            "screen_item": "ga-leftbtn-block",
+            "response_param": "accountId",
+            "note": ""
+          },
+          {
+            "screen_item": "社員を切り替える（ga-updown-block）",
+            "response_param": "functionId",
+            "note": ""
+          },
+          {
+            "screen_item": "ga-up-icon",
+            "response_param": "kaisyacd",
+            "note": ""
+          },
+          {
+            "screen_item": "ga-down-icon",
+            "response_param": "code",
+            "note": ""
+          },
+          {
+            "screen_item": "検索（ga-search-block）",
+            "response_param": "message",
+            "note": ""
+          },
+          {
+            "screen_item": "ga-search-icon",
+            "response_param": "msgType",
+            "note": ""
+          },
+          {
+            "screen_item": "経歴、帳票...",
+            "response_param": "syainItemId",
+            "note": ""
+          },
+          {
+            "screen_item": "ga-leftbtn1-block",
+            "response_param": "codeItemId",
+            "note": ""
+          },
+          {
+            "screen_item": "ga-leftbtn-icon",
+            "response_param": "dataType",
+            "note": ""
+          },
+          {
+            "screen_item": "ga-leftbtn2-block",
+            "response_param": "itemTileType",
+            "note": ""
+          },
+          {
+            "screen_item": "itemType",
+            "response_param": "itemType",
+            "note": ""
+          },
+          {
+            "screen_item": "targetItemType",
+            "response_param": "targetItemType",
+            "note": ""
+          },
+          {
+            "screen_item": "syainItemExtendId",
+            "response_param": "syainItemExtendId",
+            "note": ""
+          },
+          {
+            "screen_item": "isSortKey",
+            "response_param": "isSortKey",
+            "note": ""
+          },
+          {
+            "screen_item": "sortKeyNumber",
+            "response_param": "sortKeyNumber",
+            "note": ""
+          },
+          {
+            "screen_item": "orderBy",
+            "response_param": "orderBy",
+            "note": ""
+          },
+          {
+            "screen_item": "dataTypeStore",
+            "response_param": "dataTypeStore",
+            "note": ""
+          }
+        ],
+        "notes": []
+      },
+      {
+        "name": "現職エリア-careers",
+        "id": "gensyokuArea/careers",
+        "action_type": "careers",
+        "action_number": 1,
+        "request_params": [
+          {
+            "name": "syainImage",
+            "description": "syainImage をリクエストに設定する。"
+          },
+          {
+            "name": "savedExtention",
+            "description": "savedExtention をリクエストに設定する。"
+          },
+          {
+            "name": "imageName",
+            "description": "imageName をリクエストに設定する。"
+          },
+          {
+            "name": "functionid",
+            "description": "functionid をリクエストに設定する。"
+          },
+          {
+            "name": "hatsureiItemRefDate",
+            "description": "hatsureiItemRefDate をリクエストに設定する。"
+          },
+          {
+            "name": "withTableList",
+            "description": "withTableList をリクエストに設定する。"
+          },
+          {
+            "name": "withTableName",
+            "description": "withTableName をリクエストに設定する。"
+          },
+          {
+            "name": "withTableColumn",
+            "description": "withTableColumn をリクエストに設定する。"
+          },
+          {
+            "name": "tableSelect",
+            "description": "tableSelect をリクエストに設定する。"
+          },
+          {
+            "name": "tableInfo",
+            "description": "tableInfo をリクエストに設定する。"
+          },
+          {
+            "name": "value",
+            "description": "value をリクエストに設定する。"
+          },
+          {
+            "name": "dataTypeStore",
+            "description": "dataTypeStore をリクエストに設定する。"
+          },
+          {
+            "name": "file_extentions",
+            "description": "file_extentions をリクエストに設定する。"
+          },
+          {
+            "name": "columnName",
+            "description": "columnName をリクエストに設定する。"
+          },
+          {
+            "name": "permisionType",
+            "description": "permisionType をリクエストに設定する。"
+          }
+        ],
+        "response_description": "現職エリア に必要なデータを取得し、画面へ反映する。",
+        "display_mode": "■ブロック表示",
+        "response_params": [
+          {
+            "screen_item": "ga-area",
+            "response_param": "complexChkFlag",
+            "note": ""
+          },
+          {
+            "screen_item": "searchSyainCd",
+            "response_param": "syainCd",
+            "note": ""
+          },
+          {
+            "screen_item": "ga-block",
+            "response_param": "baseDate",
+            "note": ""
+          },
+          {
+            "screen_item": "ga-leftbtn-block",
+            "response_param": "accountId",
+            "note": ""
+          },
+          {
+            "screen_item": "社員を切り替える（ga-updown-block）",
+            "response_param": "functionId",
+            "note": ""
+          },
+          {
+            "screen_item": "ga-up-icon",
+            "response_param": "kaisyacd",
+            "note": ""
+          },
+          {
+            "screen_item": "ga-down-icon",
+            "response_param": "code",
+            "note": ""
+          },
+          {
+            "screen_item": "検索（ga-search-block）",
+            "response_param": "message",
+            "note": ""
+          },
+          {
+            "screen_item": "ga-search-icon",
+            "response_param": "msgType",
+            "note": ""
+          },
+          {
+            "screen_item": "経歴、帳票...",
+            "response_param": "syainItemId",
+            "note": ""
+          },
+          {
+            "screen_item": "ga-leftbtn1-block",
+            "response_param": "codeItemId",
+            "note": ""
+          },
+          {
+            "screen_item": "ga-leftbtn-icon",
+            "response_param": "dataType",
+            "note": ""
+          },
+          {
+            "screen_item": "ga-leftbtn2-block",
+            "response_param": "itemTileType",
+            "note": ""
+          },
+          {
+            "screen_item": "itemType",
+            "response_param": "itemType",
+            "note": ""
+          },
+          {
+            "screen_item": "targetItemType",
+            "response_param": "targetItemType",
+            "note": ""
+          },
+          {
+            "screen_item": "syainItemExtendId",
+            "response_param": "syainItemExtendId",
+            "note": ""
+          },
+          {
+            "screen_item": "isSortKey",
+            "response_param": "isSortKey",
+            "note": ""
+          },
+          {
+            "screen_item": "sortKeyNumber",
+            "response_param": "sortKeyNumber",
+            "note": ""
+          },
+          {
+            "screen_item": "orderBy",
+            "response_param": "orderBy",
+            "note": ""
+          },
+          {
+            "screen_item": "dataTypeStore",
+            "response_param": "dataTypeStore",
+            "note": ""
+          }
+        ],
+        "notes": []
+      },
+      {
+        "name": "現職エリア-表示",
+        "id": "gensyokuArea/showLine",
+        "action_type": "表示",
+        "action_number": 2,
+        "request_params": [
+          {
+            "name": "syainImage",
+            "description": "syainImage をリクエストに設定する。"
+          },
+          {
+            "name": "savedExtention",
+            "description": "savedExtention をリクエストに設定する。"
+          },
+          {
+            "name": "imageName",
+            "description": "imageName をリクエストに設定する。"
+          },
+          {
+            "name": "functionid",
+            "description": "functionid をリクエストに設定する。"
+          },
+          {
+            "name": "hatsureiItemRefDate",
+            "description": "hatsureiItemRefDate をリクエストに設定する。"
+          },
+          {
+            "name": "withTableList",
+            "description": "withTableList をリクエストに設定する。"
+          },
+          {
+            "name": "withTableName",
+            "description": "withTableName をリクエストに設定する。"
+          },
+          {
+            "name": "withTableColumn",
+            "description": "withTableColumn をリクエストに設定する。"
+          },
+          {
+            "name": "tableSelect",
+            "description": "tableSelect をリクエストに設定する。"
+          },
+          {
+            "name": "tableInfo",
+            "description": "tableInfo をリクエストに設定する。"
+          },
+          {
+            "name": "value",
+            "description": "value をリクエストに設定する。"
+          },
+          {
+            "name": "dataTypeStore",
+            "description": "dataTypeStore をリクエストに設定する。"
+          },
+          {
+            "name": "file_extentions",
+            "description": "file_extentions をリクエストに設定する。"
+          },
+          {
+            "name": "columnName",
+            "description": "columnName をリクエストに設定する。"
+          },
+          {
+            "name": "permisionType",
+            "description": "permisionType をリクエストに設定する。"
+          }
+        ],
+        "response_description": "現職エリア に必要なデータを取得し、画面へ反映する。",
+        "display_mode": "■一覧表示",
+        "response_params": [
+          {
+            "screen_item": "ga-area",
+            "response_param": "complexChkFlag",
+            "note": ""
+          },
+          {
+            "screen_item": "searchSyainCd",
+            "response_param": "syainCd",
+            "note": ""
+          },
+          {
+            "screen_item": "ga-block",
+            "response_param": "baseDate",
+            "note": ""
+          },
+          {
+            "screen_item": "ga-leftbtn-block",
+            "response_param": "accountId",
+            "note": ""
+          },
+          {
+            "screen_item": "社員を切り替える（ga-updown-block）",
+            "response_param": "functionId",
+            "note": ""
+          },
+          {
+            "screen_item": "ga-up-icon",
+            "response_param": "kaisyacd",
+            "note": ""
+          },
+          {
+            "screen_item": "ga-down-icon",
+            "response_param": "code",
+            "note": ""
+          },
+          {
+            "screen_item": "検索（ga-search-block）",
+            "response_param": "message",
+            "note": ""
+          },
+          {
+            "screen_item": "ga-search-icon",
+            "response_param": "msgType",
+            "note": ""
+          },
+          {
+            "screen_item": "経歴、帳票...",
+            "response_param": "syainItemId",
+            "note": ""
+          },
+          {
+            "screen_item": "ga-leftbtn1-block",
+            "response_param": "codeItemId",
+            "note": ""
+          },
+          {
+            "screen_item": "ga-leftbtn-icon",
+            "response_param": "dataType",
+            "note": ""
+          },
+          {
+            "screen_item": "ga-leftbtn2-block",
+            "response_param": "itemTileType",
+            "note": ""
+          },
+          {
+            "screen_item": "itemType",
+            "response_param": "itemType",
+            "note": ""
+          },
+          {
+            "screen_item": "targetItemType",
+            "response_param": "targetItemType",
+            "note": ""
+          },
+          {
+            "screen_item": "syainItemExtendId",
+            "response_param": "syainItemExtendId",
+            "note": ""
+          },
+          {
+            "screen_item": "isSortKey",
+            "response_param": "isSortKey",
+            "note": ""
+          },
+          {
+            "screen_item": "sortKeyNumber",
+            "response_param": "sortKeyNumber",
+            "note": ""
+          },
+          {
+            "screen_item": "orderBy",
+            "response_param": "orderBy",
+            "note": ""
+          },
+          {
+            "screen_item": "dataTypeStore",
+            "response_param": "dataTypeStore",
+            "note": ""
+          }
+        ],
+        "notes": []
+      }
+    ]
+  }
+}

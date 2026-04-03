@@ -1,0 +1,255 @@
+{
+  "cover": {
+    "company": "テスト会社",
+    "project": "テストプロジェクト",
+    "system": "テストシステム",
+    "function_name": "現職エリア",
+    "function_id": "gensyokuarea",
+    "author": "${username}",
+    "create_date": "2026-01-01",
+    "update_date": "2026-02-25",
+    "update_author": "${username}"
+  },
+  "overview": {
+    "description": "呼出先機能により、現職エリアの表示モードを確定し、現職エリアに表示する各項目情報を設定されたレイアウトより表示する\n・社員台帳、または勤務表(1人のみ)の場合、ブロックモードで表示する\n・発令、または勤務表(複数人)の場合、一覧モードで表示する",
+    "screens": [
+      {
+        "name": "現職エリア（gensyokuarea）",
+        "descriptions": [
+          "ブロックモードの場合、現職エリア項目を取得して、画面に表示する。顔写真表示区分により顔写真の表示・非表示を制御する",
+          "一覧モードの場合、1人・複数人を切替して、社員コード、氏名及び発令項目を表示する"
+        ]
+      },
+      {
+        "name": "経歴モーダル（history）",
+        "descriptions": [
+          "履歴が切れている単位ごとにデータを表示する"
+        ]
+      }
+    ],
+    "flow_description": "・社員コード検索の流れを以下に示す。\n1. 呼出元から社員コードリスト・機能ID・設定データを受け取る\n2. APIを呼び出して現職エリア表示用データを取得する\n3. 表示モードに応じてブロック/一覧表示を切り替える"
+  },
+  "screen_layouts": [
+    {
+      "template_sheet": "外部-画面レイアウト-現職エリア",
+      "output_name": "外部-画面レイアウト-現職エリア"
+    },
+    {
+      "template_sheet": "外部-画面レイアウト-経歴モーダル",
+      "output_name": "外部-画面レイアウト-経歴モーダル"
+    }
+  ],
+  "screens": [
+    {
+      "name": "ユーザー一覧",
+      "objects": [
+        {
+          "no": 1,
+          "name": "検索フィルター",
+          "type": "パネル",
+          "attributes": [
+            "背景色: F5F5F5",
+            "パディング: 16px"
+          ],
+          "actions": [
+            "画面初期表示時に表示される"
+          ],
+          "display_controls": [
+            "常時表示する"
+          ],
+          "error_definitions": []
+        },
+        {
+          "no": 2,
+          "name": "ユーザーコード検索",
+          "type": "テキスト入力",
+          "attributes": [
+            "プレースホルダー: ユーザーコードを入力",
+            "最大入力文字数: 20"
+          ],
+          "actions": [
+            "ユーザーがテキストを入力する時、リアルタイムで入力値を保持する",
+            "Enterキーを押下する時、検索を実行する"
+          ],
+          "display_controls": [
+            "常時表示する"
+          ],
+          "error_definitions": [
+            {
+              "condition": "入力文字数が20文字を超えた場合",
+              "message_id": "MSG_00101",
+              "object_no": "2"
+            },
+            {
+              "condition": "入力値に半角英数字以外を含む場合",
+              "message_id": "MSG_00102",
+              "object_no": "2"
+            }
+          ]
+        },
+        {
+          "no": 3,
+          "name": "検索ボタン",
+          "type": "ボタン",
+          "attributes": [
+            "色: #2196F3",
+            "テキスト: 検索"
+          ],
+          "actions": [
+            "押下すると、検索を実行する",
+            "検索中はローディングスピナーを表示する"
+          ],
+          "display_controls": [
+            "常時表示する",
+            "検索中の場合、非活性にする"
+          ],
+          "error_definitions": []
+        },
+        {
+          "no": 4,
+          "name": "ユーザー一覧テーブル",
+          "type": "テーブル",
+          "attributes": [
+            "カラム: ユーザーコード、名前、メール、ステータス、操作"
+          ],
+          "actions": [
+            "APIから取得したユーザー一覧を表示する",
+            "行をクリックすると、ユーザー詳細画面へ遷移する"
+          ],
+          "display_controls": [
+            "常時表示する",
+            "データが0件の場合、「ユーザーが見つかりません」と表示する"
+          ],
+          "error_definitions": [
+            {
+              "condition": "API呼び出しでエラーが発生した場合",
+              "message_id": "MSG_00103",
+              "object_no": "4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ユーザー詳細",
+      "objects": [
+        {
+          "no": 1,
+          "name": "ユーザーコード",
+          "type": "ラベル",
+          "attributes": [],
+          "actions": [
+            "ユーザーコード(userCode)を表示する"
+          ],
+          "display_controls": [
+            "常時表示する"
+          ],
+          "error_definitions": []
+        },
+        {
+          "no": 2,
+          "name": "ユーザー名入力",
+          "type": "テキスト入力",
+          "attributes": [
+            "最大入力文字数: 100",
+            "必須フィールド: はい"
+          ],
+          "actions": [
+            "ユーザーコード変更を入力する",
+            "リアルタイムで入力値を保持する"
+          ],
+          "display_controls": [
+            "常時表示する",
+            "読み取り専用モードの場合、非活性にする"
+          ],
+          "error_definitions": [
+            {
+              "condition": "入力値が空である場合",
+              "message_id": "MSG_00201",
+              "object_no": "2"
+            },
+            {
+              "condition": "入力文字数が100文字を超える場合",
+              "message_id": "MSG_00202",
+              "object_no": "2"
+            }
+          ]
+        },
+        {
+          "no": 3,
+          "name": "保存ボタン",
+          "type": "ボタン",
+          "attributes": [
+            "色: #4CAF50",
+            "テキスト: 保存"
+          ],
+          "actions": [
+            "押下すると、ユーザー情報を更新するAPIを呼び出す",
+            "保存処理中はローディング表示する",
+            "保存完了後、確認メッセージを表示し、一覧画面へ戻る"
+          ],
+          "display_controls": [
+            "読み取り専用モードの場合、非表示にする"
+          ],
+          "error_definitions": [
+            {
+              "condition": "API呼び出しが失敗した場合",
+              "message_id": "MSG_00203",
+              "object_no": "3"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "processing": {
+    "component_name": "現職エリア（gensyokuarea）",
+    "apis": [
+      {
+        "action_type": "初期表示",
+        "action_number": null,
+        "name": "(共通)現職エリア-表示",
+        "request_params": [
+          { "name": "社員コードリスト", "description": "表示対象社員の社員コードリスト" },
+          { "name": "機能ID", "description": "アクティブメニューの機能ID" },
+          { "name": "設定データ", "description": "サイドバーの設定メニュー内容" }
+        ],
+        "response_description": "レスポンスデータを画面に表示する",
+        "display_mode": "■ブロック表示",
+        "response_params": [
+          { "screen_item": "項目名", "response_param": "現職エリアのタイトル", "note": "※現職エリアの空白フラグが「1」の場合、表示しない" },
+          { "screen_item": "項目値", "response_param": "現職エリアの項目値", "note": "※現職エリアの空白フラグが「1」の場合、表示しない" },
+          { "screen_item": "表示システム", "response_param": "システム情報の製品名" },
+          { "screen_item": "顔写真", "response_param": "顔写真表示区分=systemConstant.SS0022.FACE_PHOTOの場合、社員顔写真表示" },
+          { "screen_item": "社員存在しないMsg", "response_param": "「datanone」がnullではない場合のみ表示" }
+        ],
+        "notes": [
+          "※レスポンスパラメーター「機能利用フラグ」がnoneの場合、現職エリアを表示しない",
+          "※対象社員自分の顔写真がない場合、デフォルト画像を表示する",
+          "※社員存在しないMsgが表示される場合、現職エリア、メイン画面の内容が検索前へ戻る"
+        ]
+      },
+      {
+        "action_type": "社員切替",
+        "action_number": 1,
+        "name": "(共通)現職エリア-表示",
+        "request_params": [
+          { "name": "社員コードリスト", "description": "表示対象社員の社員コードリスト" },
+          { "name": "機能ID", "description": "アクティブメニューの機能ID" },
+          { "name": "設定データ", "description": "サイドバーの設定メニュー内容" }
+        ],
+        "response_description": "レスポンスデータを画面に表示する",
+        "display_mode": "■ブロック表示",
+        "response_params": [
+          { "screen_item": "項目名", "response_param": "現職エリアのタイトル", "note": "※現職エリアの空白フラグが「1」の場合、表示しない" },
+          { "screen_item": "項目値", "response_param": "現職エリアの項目値", "note": "※現職エリアの空白フラグが「1」の場合、表示しない" },
+          { "screen_item": "表示システム", "response_param": "システム情報の製品名" },
+          { "screen_item": "顔写真", "response_param": "顔写真表示区分=systemConstant.SS0022.FACE_PHOTOの場合、社員顔写真表示" }
+        ],
+        "notes": [
+          "※レスポンスパラメーター「機能利用フラグ」がnoneの場合、現職エリアを表示しない"
+        ]
+      }
+    ]
+  }
+}

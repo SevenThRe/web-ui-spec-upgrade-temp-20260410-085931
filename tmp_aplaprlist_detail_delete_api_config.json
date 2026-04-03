@@ -1,0 +1,171 @@
+ {
+  "cover": {
+    "api_name": "申請を一括削除する",
+    "api_id": "api/aplAprList/detail/delete",
+    "author": "isi",
+    "create_date": "2026-04-03"
+  },
+  "api_info": {
+    "method": "POST",
+    "url": "/api/aplAprList/detail/delete",
+    "description": "承認一覧画面で選択した申請を一括削除し、成功・失敗の件数とID一覧を返却する"
+  },
+  "request_params": [
+    {
+      "name": "delList",
+      "item_name": "削除対象申請一覧",
+      "required": "○",
+      "data_type": "Array",
+      "data_length": "-",
+      "description": "削除対象申請一覧",
+      "example": "",
+      "depth": 0
+    },
+    {
+      "name": "syainApplicationId",
+      "item_name": "社員申請ID",
+      "required": "○",
+      "data_type": "Long",
+      "data_length": "-",
+      "description": "削除対象の社員申請ID",
+      "example": "12345",
+      "depth": 1
+    },
+    {
+      "name": "strongAuthority",
+      "item_name": "強権限フラグ",
+      "required": "△",
+      "data_type": "Boolean",
+      "data_length": "-",
+      "description": "強権限モードで削除するかどうか",
+      "example": "true",
+      "depth": 0
+    }
+  ],
+  "response_params": [
+    {
+      "name": "success",
+      "item_name": "削除成功ID一覧",
+      "required": "○",
+      "data_type": "Array",
+      "data_length": "-",
+      "description": "削除成功した社員申請ID一覧",
+      "example": "",
+      "depth": 0
+    },
+    {
+      "name": "syainApplicationId",
+      "item_name": "社員申請ID",
+      "required": "○",
+      "data_type": "Long",
+      "data_length": "-",
+      "description": "削除成功した社員申請ID",
+      "example": "12345",
+      "depth": 1
+    },
+    {
+      "name": "failed",
+      "item_name": "削除失敗ID一覧",
+      "required": "○",
+      "data_type": "Array",
+      "data_length": "-",
+      "description": "削除失敗した社員申請ID一覧",
+      "example": "",
+      "depth": 0
+    },
+    {
+      "name": "syainApplicationId",
+      "item_name": "社員申請ID",
+      "required": "○",
+      "data_type": "Long",
+      "data_length": "-",
+      "description": "削除失敗した社員申請ID",
+      "example": "67890",
+      "depth": 1
+    },
+    {
+      "name": "totalCount",
+      "item_name": "削除対象総件数",
+      "required": "○",
+      "data_type": "Integer",
+      "data_length": "-",
+      "description": "削除対象総件数",
+      "example": "2",
+      "depth": 0
+    },
+    {
+      "name": "successCount",
+      "item_name": "削除成功件数",
+      "required": "○",
+      "data_type": "Integer",
+      "data_length": "-",
+      "description": "削除成功件数",
+      "example": "1",
+      "depth": 0
+    },
+    {
+      "name": "failedCount",
+      "item_name": "削除失敗件数",
+      "required": "○",
+      "data_type": "Integer",
+      "data_length": "-",
+      "description": "削除失敗件数",
+      "example": "1",
+      "depth": 0
+    }
+  ],
+  "overview": {
+    "summary": "承認一覧画面から選択された申請ID一覧を受け取り、申請ごとに個別トランザクションで削除処理を実行し、成功・失敗結果を集計して返却する。",
+    "flow_steps": [
+      {
+        "label": "開始",
+        "type": "terminal"
+      },
+      {
+        "label": "削除対象一覧を受け取る",
+        "type": "process"
+      },
+      {
+        "label": "対象ごとに削除処理を実行",
+        "type": "process"
+      },
+      {
+        "label": "成功・失敗IDを集計",
+        "type": "process"
+      },
+      {
+        "label": "件数とID一覧を返却",
+        "type": "process"
+      },
+      {
+        "label": "終了",
+        "type": "terminal"
+      }
+    ]
+  },
+  "sequence": {
+    "client_component": "承認一覧画面",
+    "api_title": "申請一括削除API",
+    "request_trigger": "削除実行",
+    "request_communication": "detail/delete",
+    "backend_summary": "選択された申請ID一覧を受け取り、各申請を個別トランザクションで削除し、成功・失敗結果を集計する",
+    "request_details": [
+      "delList を順次処理する",
+      "kaisyaCd をセッションから補完する",
+      "REQUIRES_NEW で個別削除を実行する"
+    ],
+    "db_accesses": [
+      {
+        "op": "r",
+        "table": "Redisセッション(kaisyaCd)"
+      },
+      {
+        "op": "w",
+        "table": "社員申請関連データ"
+      }
+    ],
+    "response_trigger": "一覧再表示",
+    "response_status": "httpレスポンス:200",
+    "response_description": "削除結果を返却し、画面の一覧を再読込する"
+  }
+}
