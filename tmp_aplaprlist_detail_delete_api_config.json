@@ -1,14 +1,63 @@
  {
   "cover": {
+    "spec_no": "40",
     "api_name": "申請を一括削除する",
     "api_id": "api/aplAprList/detail/delete",
     "author": "isi",
     "create_date": "2026-04-03"
   },
+  "progress_lookup": {
+    "workbook": "SociaX_ドキュメント進捗.xlsx",
+    "feature_id": "AplAprList",
+    "detail_title": "申請を一括削除"
+  },
+  "mapper_xml": "E:/WorkSpace/socia2026/back/back/src/main/java/jp/co/fminc/socia/components/sinseinyuryoku/mapper/SinseiNyuryokuMapper.xml",
+  "sql_translation": {
+    "tables": {
+      "syain_application_item_multiple_histories": "社員申請項目マルチ詳細",
+      "syain_application_item_multiples": "社員申請項目マルチ",
+      "syain_application_item_histories": "社員申請項目変更履歴",
+      "syain_application_item_values": "社員申請項目値",
+      "syain_application_fix_item_values": "社員申請固定項目値",
+      "syain_application_approvals": "社員申請承認詳細",
+      "syain_application_templates": "社員申請テンプレート",
+      "syain_applications": "社員申請",
+      "applications": "申請",
+      "application_groups": "申請グループ",
+      "syain_items": "社員項目",
+      "taikei_item_master": "体系項目",
+      "taikei_total_item_master": "体系合計項目"
+    },
+    "columns": {
+      "syain_applicationid": "社員申請ID",
+      "applicationid": "申請ID",
+      "exec_type": "処理区分",
+      "kaisyacd": "会社コード",
+      "groupid": "グループID",
+      "syain_itemid": "社員項目ID",
+      "taikei_code": "体系コード",
+      "taikei_item_code": "体系項目コード",
+      "taikei_total_item_code": "体系合計項目コード",
+      "total_unit": "集計単位",
+      "value": "値",
+      "itemid": "項目ID",
+      "fileid": "ファイルID",
+      "syainseq": "社員連番",
+      "data_type": "データ型",
+      "fromymd": "有効開始日",
+      "toymd": "有効終了日"
+    },
+    "constants": {
+      "${@jp.co.fminc.socia.common.constant.SystemConstant$SRS0007@SHIMEBI.getCode()}": "システム定数.締日",
+      "${@jp.co.fminc.socia.common.constant.SystemConstant$SRS0040@FILE.getCode()}": "システム定数.ファイル",
+      "${@jp.co.fminc.socia.common.constant.SystemConstant$SS0007@FILE.getCode()}": "システム定数.ファイル"
+    }
+  },
   "api_info": {
     "method": "POST",
     "url": "/api/aplAprList/detail/delete",
-    "description": "承認一覧画面で選択した申請を一括削除し、成功・失敗の件数とID一覧を返却する"
+    "description": "承認一覧画面で選択した申請を一括削除し、成功・失敗の件数とID一覧を返却する",
+    "response_label": "削除結果"
   },
   "request_params": [
     {
@@ -28,7 +77,7 @@
       "data_type": "Long",
       "data_length": "-",
       "description": "削除対象の社員申請ID",
-      "example": "12345",
+      "example": "",
       "depth": 1
     },
     {
@@ -38,7 +87,7 @@
       "data_type": "Boolean",
       "data_length": "-",
       "description": "強権限モードで削除するかどうか",
-      "example": "true",
+      "example": "",
       "depth": 0
     }
   ],
@@ -60,7 +109,7 @@
       "data_type": "Long",
       "data_length": "-",
       "description": "削除成功した社員申請ID",
-      "example": "12345",
+      "example": "",
       "depth": 1
     },
     {
@@ -80,7 +129,7 @@
       "data_type": "Long",
       "data_length": "-",
       "description": "削除失敗した社員申請ID",
-      "example": "67890",
+      "example": "",
       "depth": 1
     },
     {
@@ -90,7 +139,7 @@
       "data_type": "Integer",
       "data_length": "-",
       "description": "削除対象総件数",
-      "example": "2",
+      "example": "",
       "depth": 0
     },
     {
@@ -100,7 +149,7 @@
       "data_type": "Integer",
       "data_length": "-",
       "description": "削除成功件数",
-      "example": "1",
+      "example": "",
       "depth": 0
     },
     {
@@ -110,7 +159,7 @@
       "data_type": "Integer",
       "data_length": "-",
       "description": "削除失敗件数",
-      "example": "1",
+      "example": "",
       "depth": 0
     }
   ],
@@ -167,5 +216,289 @@
     "response_trigger": "一覧再表示",
     "response_status": "httpレスポンス:200",
     "response_description": "削除結果を返却し、画面の一覧を再読込する"
+  },
+  "processing_detail": {
+    "steps": [
+      {
+        "number": "1",
+        "title": "申請一括削除APIを実行する",
+        "content": [
+          {
+            "type": "text",
+            "text": "承認一覧画面から申請一括削除APIのリクエストを受け付ける"
+          },
+          {
+            "type": "data",
+            "assignments": [
+              {
+                "param": "delList",
+                "source": "request.delList"
+              },
+              {
+                "param": "strongAuthority",
+                "source": "request.strongAuthority（現実装では未使用）"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "削除対象一覧を受け取り、一括削除処理を開始する"
+          }
+        ],
+        "children": [
+          {
+            "number": "1.1",
+            "title": "削除対象一覧を評価する",
+            "content": [
+              {
+                "type": "branch",
+                "condition": "delList == null",
+                "action": "空の削除結果を返却する",
+                "content": [
+                  {
+                    "type": "data",
+                    "assignments": [
+                      {
+                        "param": "success",
+                        "source": "Collections.emptyList()"
+                      },
+                      {
+                        "param": "failed",
+                        "source": "Collections.emptyList()"
+                      },
+                      {
+                        "param": "totalCount",
+                        "source": "0"
+                      },
+                      {
+                        "param": "successCount",
+                        "source": "0"
+                      },
+                      {
+                        "param": "failedCount",
+                        "source": "0"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "branch",
+                "condition": "delList != null",
+                "action": "対象件数分の削除処理へ進む"
+              }
+            ]
+          },
+          {
+            "number": "1.2",
+            "title": "会社コードを補完して申請ごとに個別削除する",
+            "content": [
+              {
+                "type": "data",
+                "assignments": [
+                  {
+                    "param": "kaisyaCd",
+                    "source": "RedisUtil.getSelectKaisyacd()"
+                  }
+                ]
+              },
+              {
+                "type": "branch",
+                "condition": "for each item in delList",
+                "action": "self.deleteSyainApplicationTx(item) を REQUIRES_NEW で実行する",
+                "content": [
+                  {
+                    "type": "data",
+                    "assignments": [
+                      {
+                        "param": "item.syainApplicationId",
+                        "source": "item.syainApplicationId"
+                      },
+                      {
+                        "param": "item.execType",
+                        "source": "item.execType"
+                      },
+                      {
+                        "param": "item.kaisyaCd",
+                        "source": "kaisyaCd"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "branch",
+                    "condition": "削除成功",
+                    "action": "successIds に syainApplicationId を追加する"
+                  },
+                  {
+                    "type": "branch",
+                    "condition": "例外発生",
+                    "action": "failedIds に syainApplicationId を追加して次の申請へ進む"
+                  }
+                ]
+              }
+            ],
+            "children": [
+              {
+                "number": "1.2.1",
+                "title": "添付ファイルIDを取得してS3ファイルを削除する",
+                "content": [
+                  {
+                    "type": "data",
+                    "assignments": [
+                      {
+                        "param": "syainApplicationId",
+                        "source": "item.syainApplicationId"
+                      },
+                      {
+                        "param": "execType",
+                        "source": "item.execType"
+                      },
+                      {
+                        "param": "kaisyaCd",
+                        "source": "RedisUtil.getSelectKaisyacd()"
+                      },
+                      {
+                        "param": "baseDate",
+                        "source": "RedisUtil.getKijyunbi()"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": "添付ファイル情報取得SQL（getFileIds）を実行する"
+                  },
+                  {
+                    "type": "mybatis_sql",
+                    "statement_id": "getFileIds",
+                    "param_labels": {
+                      "syainApplicationId": "「1.2」で設定した社員申請ID",
+                      "baseDate": "[Redis.基準日]"
+                    }
+                  },
+                  {
+                    "type": "branch",
+                    "condition": "fileid が数値",
+                    "action": "s3FileService.deleteS3Files(fileid, syainseq, itemid) を実行する"
+                  },
+                  {
+                    "type": "branch",
+                    "condition": "fileid が数値でない",
+                    "action": "添付ファイル削除をスキップする"
+                  }
+                ]
+              },
+              {
+                "number": "1.2.2",
+                "title": "子テーブルを外部キー順に削除する",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "社員申請項目マルチ詳細削除SQLを実行する"
+                  },
+                  {
+                    "type": "text",
+                    "text": "社員申請項目マルチ削除SQLを実行する"
+                  },
+                  {
+                    "type": "text",
+                    "text": "社員申請項目変更履歴削除SQLを実行する"
+                  },
+                  {
+                    "type": "text",
+                    "text": "社員申請項目値削除SQLを実行する"
+                  },
+                  {
+                    "type": "text",
+                    "text": "社員申請固定項目値削除SQLを実行する"
+                  },
+                  {
+                    "type": "text",
+                    "text": "社員申請承認詳細削除SQLを実行する"
+                  },
+                  {
+                    "type": "text",
+                    "text": "社員申請テンプレート削除SQLを実行する"
+                  },
+                  {
+                    "type": "mybatis_sql",
+                    "statement_ids": [
+                      "deleteSyainApplicationItemMultipleDetails",
+                      "deleteSyainApplicationItemMultiples",
+                      "deleteSyainApplicationItemHistories",
+                      "deleteSyainApplicationItemValues",
+                      "deleteSyainApplicationFixItemValues",
+                      "deleteSyainApplicationApprovals",
+                      "deleteSyainApplicationTemplates"
+                    ],
+                    "param_labels": {
+                      "syainApplicationId": "「1.2」で設定した社員申請ID"
+                    }
+                  }
+                ]
+              },
+              {
+                "number": "1.2.3",
+                "title": "メイン申請を状態チェック付きで削除する",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "社員申請削除SQL（deleteSyainApplicationByState）を実行する"
+                  },
+                  {
+                    "type": "mybatis_sql",
+                    "statement_id": "deleteSyainApplicationByState",
+                    "param_labels": {
+                      "syainApplicationId": "「1.2」で設定した社員申請ID",
+                      "execType": "「1.2」で設定した処理区分",
+                      "kaisyaCd": "「1.2」で補完した会社コード"
+                    }
+                  },
+                  {
+                    "type": "branch",
+                    "condition": "deleteCount == 0",
+                    "action": "MSG_00088 を送出してロールバックする"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "number": "1.3",
+            "title": "削除結果を集計して成功レスポンスを返却する",
+            "content": [
+              {
+                "type": "data",
+                "assignments": [
+                  {
+                    "param": "success",
+                    "source": "successIds"
+                  },
+                  {
+                    "param": "failed",
+                    "source": "failedIds"
+                  },
+                  {
+                    "param": "totalCount",
+                    "source": "delList.size()"
+                  },
+                  {
+                    "param": "successCount",
+                    "source": "successIds.size()"
+                  },
+                  {
+                    "param": "failedCount",
+                    "source": "failedIds.size()"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": "controller は BaseController.successResponse により HTTP 200 の成功レスポンスとして返却する"
+              }
+            ]
+          }
+        ]
+      }
+    ]
   }
 }
