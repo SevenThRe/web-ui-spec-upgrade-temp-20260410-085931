@@ -18,6 +18,7 @@ TOOL_NAME = "docapi"
 TOOL_VERSION = "0.1.0"
 SCAN_ARTIFACT = "scan.json"
 ANALYSIS_ARTIFACT = "analysis.json"
+API_CONFIG_ARTIFACT = "api_config.json"
 MANIFEST_ARTIFACT = "manifest.json"
 
 
@@ -137,6 +138,10 @@ def print_scan_table(candidates: Sequence[dict[str, Any]], verbose: bool = False
 def write_json(path: Path, payload: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + os.linesep, encoding="utf-8")
+
+
+def load_json(path: Path) -> dict[str, Any]:
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def iso_timestamp() -> str:
@@ -330,6 +335,86 @@ def build_analysis_payload(
     }
 
 
+def resolve_project_config_path() -> Path | None:
+    candidate = Path(__file__).resolve().parent.parent / "configs" / "project_config.json"
+    if candidate.exists():
+        return candidate
+    return None
+
+
+def prepare_scan_and_selections(
+    args: argparse.Namespace,
+) -> tuple[TargetSpec, dict[str, Any], list[SelectionResult], Path, Path | None, Path]:
+    from scripts.extract_api_inventory import build_scan_artifact
+
+    target = resolve_target_spec(args)
+    scan_artifact = build_scan_artifact(
+        target_mode=target.mode,
+        target_value=target.raw_value,
+        resolved_target=target.resolved_value,
+        back_root=args.back_root,
+        front_root=args.front_root,
+        output_json=str(default_output_json(args)),
+        verbose=args.verbose,
+    )
+    ordered_candidates = order_selection_candidates(scan_artifact["candidates"])
+    print_scan_table(ordered_candidates, verbose=args.verbose)
+    if scan_artifact["warnings"]:
+        print("")
+        print("Warnings:")
+        for warning in scan_artifact["warnings"]:
+            print(f"- {warning['message']}")
+
+    selections = select_candidates(args=args, target=target, candidates=ordered_candidates)
+    back_root = Path(scan_artifact["scan"]["roots"]["back_root"]).resolve()
+    front_root_value = scan_artifact["scan"]["roots"].get("front_root")
+    front_root = Path(front_root_value).resolve() if front_root_value else None
+    project_root = resolve_analysis_project_root(back_root, front_root)
+    return target, scan_artifact, selections, back_root, front_root, project_root
+
+
+def run_analysis_for_selection(
+    *,
+    args: argparse.Namespace,
+    selection: SelectionResult,
+    project_root: Path,
+    back_root: Path,
+    front_root: Path | None,
+) -> dict[str, Any]:
+    from scripts.analyze_code import run_analysis
+
+    analysis_result = run_analysis(
+        project=str(project_root),
+        engine=args.engine,
+        url=selection.candidate["path"],
+        front_root=str(front_root) if front_root else None,
+        back_root=str(back_root),
+    )
+    generated_at = iso_timestamp()
+    return build_analysis_payload(
+        selection=selection,
+        analysis=analysis_result,
+        generated_at=generated_at,
+        project_root=project_root,
+        back_root=back_root,
+        front_root=front_root,
+        engine=args.engine,
+    )
+
+
+def build_validated_api_config(analysis_payload: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
+    from scripts.api_config_schema import validate_api_config
+    from scripts.build_api_config_from_analysis import build_api_config
+
+    project_config_path = resolve_project_config_path()
+    project_config = load_json(project_config_path) if project_config_path else {}
+    api_config = build_api_config(analysis_payload, project_config)
+    errors, warnings = validate_api_config(api_config)
+    if errors:
+        raise ValueError("Generated api_config.json is invalid: " + "; ".join(errors))
+    return api_config, warnings
+
+
 def run_scan(args: argparse.Namespace) -> int:
     from scripts.extract_api_inventory import build_scan_artifact
 
@@ -359,35 +444,9 @@ def run_scan(args: argparse.Namespace) -> int:
 
 
 def run_analysis_stage(args: argparse.Namespace) -> int:
-    from scripts.analyze_code import run_analysis
-    from scripts.extract_api_inventory import build_scan_artifact
-
-    target = resolve_target_spec(args)
-    scan_artifact = build_scan_artifact(
-        target_mode=target.mode,
-        target_value=target.raw_value,
-        resolved_target=target.resolved_value,
-        back_root=args.back_root,
-        front_root=args.front_root,
-        output_json=str(default_output_json(args)),
-        verbose=args.verbose,
-    )
-    ordered_candidates = order_selection_candidates(scan_artifact["candidates"])
-    print_scan_table(ordered_candidates, verbose=args.verbose)
-    if scan_artifact["warnings"]:
-        print("")
-        print("Warnings:")
-        for warning in scan_artifact["warnings"]:
-            print(f"- {warning['message']}")
-
-    selections = select_candidates(args=args, target=target, candidates=ordered_candidates)
+    target, scan_artifact, selections, back_root, front_root, project_root = prepare_scan_and_selections(args)
     output_root = resolve_output_root(args)
     output_root.mkdir(parents=True, exist_ok=True)
-
-    back_root = Path(scan_artifact["scan"]["roots"]["back_root"]).resolve()
-    front_root_value = scan_artifact["scan"]["roots"].get("front_root")
-    front_root = Path(front_root_value).resolve() if front_root_value else None
-    project_root = resolve_analysis_project_root(back_root, front_root)
 
     command_name = getattr(args, "command_name", "analyze")
     for selection in selections:
@@ -397,31 +456,22 @@ def run_analysis_stage(args: argparse.Namespace) -> int:
 
         write_json(run_dir / SCAN_ARTIFACT, scan_artifact["scan"])
 
-        analysis_result = run_analysis(
-            project=str(project_root),
-            engine=args.engine,
-            url=selection.candidate["path"],
-            front_root=str(front_root) if front_root else None,
-            back_root=str(back_root),
-        )
-        generated_at = iso_timestamp()
-        analysis_payload = build_analysis_payload(
+        analysis_payload = run_analysis_for_selection(
+            args=args,
             selection=selection,
-            analysis=analysis_result,
-            generated_at=generated_at,
             project_root=project_root,
             back_root=back_root,
             front_root=front_root,
-            engine=args.engine,
         )
         write_json(run_dir / ANALYSIS_ARTIFACT, analysis_payload)
+        completed_at = iso_timestamp()
 
         manifest_payload = build_manifest(
             args=args,
             target=target,
             selection=selection,
             started_at=started_at,
-            completed_at=generated_at,
+            completed_at=completed_at,
             artifacts={
                 "scan": SCAN_ARTIFACT,
                 "analysis": ANALYSIS_ARTIFACT,
@@ -435,6 +485,63 @@ def run_analysis_stage(args: argparse.Namespace) -> int:
         print(f"- {MANIFEST_ARTIFACT}: {run_dir / MANIFEST_ARTIFACT}")
         print(f"- {SCAN_ARTIFACT}: {run_dir / SCAN_ARTIFACT}")
         print(f"- {ANALYSIS_ARTIFACT}: {run_dir / ANALYSIS_ARTIFACT}")
+    return 0
+
+
+def run_draft_stage(args: argparse.Namespace) -> int:
+    target, scan_artifact, selections, back_root, front_root, project_root = prepare_scan_and_selections(args)
+    output_root = resolve_output_root(args)
+    output_root.mkdir(parents=True, exist_ok=True)
+
+    command_name = getattr(args, "command_name", "draft")
+    for selection in selections:
+        started_at = iso_timestamp()
+        run_dir = output_root / build_run_directory_name(started_at, selection.candidate)
+        run_dir.mkdir(parents=True, exist_ok=False)
+
+        write_json(run_dir / SCAN_ARTIFACT, scan_artifact["scan"])
+        analysis_payload = run_analysis_for_selection(
+            args=args,
+            selection=selection,
+            project_root=project_root,
+            back_root=back_root,
+            front_root=front_root,
+        )
+        write_json(run_dir / ANALYSIS_ARTIFACT, analysis_payload)
+
+        api_config, validation_warnings = build_validated_api_config(analysis_payload)
+        write_json(run_dir / API_CONFIG_ARTIFACT, api_config)
+        completed_at = iso_timestamp()
+
+        manifest_warnings = list(scan_artifact["warnings"])
+        manifest_warnings.extend(
+            {
+                "code": "api_config_warning",
+                "message": warning,
+            }
+            for warning in validation_warnings
+        )
+        manifest_payload = build_manifest(
+            args=args,
+            target=target,
+            selection=selection,
+            started_at=started_at,
+            completed_at=completed_at,
+            artifacts={
+                "scan": SCAN_ARTIFACT,
+                "analysis": ANALYSIS_ARTIFACT,
+                "api_config": API_CONFIG_ARTIFACT,
+            },
+            warnings=manifest_warnings,
+        )
+        write_json(run_dir / MANIFEST_ARTIFACT, manifest_payload)
+
+        print("")
+        print(f"{command_name} run: {run_dir}")
+        print(f"- {MANIFEST_ARTIFACT}: {run_dir / MANIFEST_ARTIFACT}")
+        print(f"- {SCAN_ARTIFACT}: {run_dir / SCAN_ARTIFACT}")
+        print(f"- {ANALYSIS_ARTIFACT}: {run_dir / ANALYSIS_ARTIFACT}")
+        print(f"- {API_CONFIG_ARTIFACT}: {run_dir / API_CONFIG_ARTIFACT}")
     return 0
 
 
@@ -454,21 +561,12 @@ def build_parser() -> argparse.ArgumentParser:
     ):
         subparser = subparsers.add_parser(name, help=help_text)
         add_common_target_arguments(subparser)
-        if name == "draft":
-            subparser.set_defaults(handler=run_stub, command_name=name)
+        if name in {"draft", "generate"}:
+            subparser.set_defaults(handler=run_draft_stage, command_name=name)
         else:
             subparser.set_defaults(handler=run_analysis_stage, command_name=name)
 
     return parser
-
-
-def run_stub(args: argparse.Namespace) -> int:
-    target = resolve_target_spec(args)
-    command = getattr(args, "command_name", "command")
-    raise SystemExit(
-        f"{TOOL_NAME} {command} is not implemented in phase 01-02. "
-        f"Resolved target: {target.mode}={target.resolved_value}"
-    )
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
