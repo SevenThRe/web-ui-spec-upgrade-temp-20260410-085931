@@ -10,6 +10,12 @@
 - Starting phase number: 1
 - Research: Skipped for this milestone by default to prioritize pipeline implementation
 
+## Plan Progress
+
+| Phase | Plans Complete | Status | Last Updated |
+|---|---|---|---|
+| 1 | 1 / 3 | In Progress | 2026-04-07 |
+
 ## Phases
 
 | # | Phase | Goal | Requirements | Success Criteria |
@@ -26,6 +32,8 @@
 **Goal:** Let a user point at a backend package and deterministically obtain selectable APIs plus baseline analysis and config artifacts.
 
 **Requirements:** PIPE-01, PIPE-02, PIPE-03
+
+**Plan progress:** `01-01` complete on 2026-04-07. `01-02` and `01-03` remain open.
 
 **Success criteria:**
 1. User can run a single CLI command against a backend package path and receive a numbered API list with method, path, and description.
