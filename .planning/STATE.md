@@ -5,19 +5,19 @@
 See: `.planning/PROJECT.md` (updated 2026-04-07)
 
 **Core value:** Generate trustworthy, reviewable API and UI design documents from real code and real templates without leaking sensitive source data to the cloud.
-**Current focus:** Milestone v0.1 definition and roadmap initialization
+**Current focus:** Phase 1 completion recorded; ready to transition into Phase 2 local draft pipeline work
 
 ## Current Position
 
 Phase: 1 - API Scan Entry
-Plan: 02 complete
-Status: Ready for 01-03 planning/execution
-Last activity: 2026-04-07 — Completed 01-02 selectable analysis runs with `manifest.json` and `analysis.json`
+Plan: 03 complete
+Status: Phase 1 complete; ready for Phase 2 planning/execution
+Last activity: 2026-04-07 — Completed 01-03 deterministic draft generation with validated `api_config.json`
 
 ## Session State
 
-Stopped at: Completed 01-02-PLAN.md
-Resume file: `.planning/phases/01-api-scan-entry/01-03-PLAN.md`
+Stopped at: Completed 01-03-PLAN.md
+Resume file: `None`
 
 ## Accumulated Context
 
@@ -32,3 +32,6 @@ Resume file: `.planning/phases/01-api-scan-entry/01-03-PLAN.md`
 - Each selected run now persists `scan.json`, `analysis.json`, and `manifest.json`, with manifest metadata recording `selected_api`, `selected_index`, timestamps, warnings, and artifact paths.
 - `analyze_code.py` now exposes a callable `run_analysis(...)` helper and resolves URL-driven controllers for shortcut Spring annotations like `@PostMapping` and `@GetMapping`.
 - The Phase 1 fixture now includes service, mapper, and MyBatis XML evidence so integration tests can assert controller-to-XML analysis without manual file hunting.
+- `build_api_config_from_analysis.py` now converts wrapped `analysis.json` artifacts into deterministic baseline `api_config.json` with clean `cover`, `api_info`, `request_params`, and `response_params` sections plus baseline skeleton content.
+- `api_config_schema.py` now validates baseline API config structure before `docapi draft` or `docapi generate` declares a run complete.
+- `docapi draft` and `docapi generate` now end Phase 1 with four run artifacts: `scan.json`, `analysis.json`, `api_config.json`, and `manifest.json`.
