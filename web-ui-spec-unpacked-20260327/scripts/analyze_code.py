@@ -1065,16 +1065,45 @@ def extract_controller_endpoints(file_path: Path, project_root: Optional[Path] =
     except Exception:
         return endpoints
 
+    def _extract_mapping_path(args_text: str) -> str:
+        named_match = re.search(r'(?:value|path)\s*=\s*["\']([^"\']+)["\']', args_text)
+        if named_match:
+            return named_match.group(1)
+        literal_match = re.search(r'["\']([^"\']+)["\']', args_text)
+        if literal_match:
+            return literal_match.group(1)
+        return ""
+
+    def _extract_http_method(annotation_name: str, args_text: str) -> str:
+        if annotation_name == "GetMapping":
+            return "GET"
+        if annotation_name == "PostMapping":
+            return "POST"
+        if annotation_name == "PutMapping":
+            return "PUT"
+        if annotation_name == "DeleteMapping":
+            return "DELETE"
+        if annotation_name == "PatchMapping":
+            return "PATCH"
+        explicit_method = re.search(r'RequestMethod\.(GET|POST|PUT|DELETE|PATCH)', args_text)
+        if explicit_method:
+            return explicit_method.group(1)
+        return "POST"
+
     # クラスレベルのベースパス取得
     base_path = ""
-    class_mapping = re.search(r'@RequestMapping\s*\(\s*["\']([^"\']+)["\']', content)
+    class_mapping = re.search(r'@RequestMapping\s*\(\s*(.*?)\)', content, re.DOTALL)
     if class_mapping:
-        base_path = class_mapping.group(1).rstrip('/')
+        base_path = _extract_mapping_path(class_mapping.group(1)).rstrip('/')
 
     # メソッドレベルのマッピング
     method_pattern = re.compile(
-        r'@RequestMapping\s*\(\s*value\s*=\s*["\']([^"\']+)["\'],\s*method\s*=\s*RequestMethod\.(\w+)\)',
-        re.MULTILINE
+        r'@(?P<annotation>RequestMapping|GetMapping|PostMapping|PutMapping|DeleteMapping|PatchMapping)'
+        r'\s*\((?P<args>[^)]*)\)\s*'
+        r'(?:@\w+(?:\([^)]*\))?\s*)*'
+        r'public\s+(?!class\b)(?P<return_type>[^\{;]+?)\s+(?P<method_name>[A-Za-z_][A-Za-z0-9_]*)\s*'
+        r'\((?P<params>.*?)\)\s*(?:throws\s+[^\{]+)?\{',
+        re.DOTALL,
     )
     # パスパラメーター (@PathVariable)
     path_var_pattern = re.compile(r'@PathVariable\s+\w+\s+(\w+)')
@@ -1093,21 +1122,14 @@ def extract_controller_endpoints(file_path: Path, project_root: Optional[Path] =
     }
 
     for m in method_pattern.finditer(content):
-        path = base_path + m.group(1)
-        http_method = m.group(2)
-
-        signature_match = re.search(
-            r'public\s+([^\{;]+?)\s+([A-Za-z_][A-Za-z0-9_]*)\s*\((.*?)\)\s*(?:throws\s+[^\{]+)?\{',
-            content[m.end():],
-            re.DOTALL,
-        )
-        if not signature_match:
-            continue
-
-        return_type = _normalize_java_type(signature_match.group(1).strip())
-        method_name = signature_match.group(2)
-        params_text = signature_match.group(3)
-        body_start = m.end() + signature_match.end() - 1
+        annotation_name = m.group("annotation")
+        annotation_args = m.group("args")
+        path = base_path + _extract_mapping_path(annotation_args)
+        http_method = _extract_http_method(annotation_name, annotation_args)
+        return_type = _normalize_java_type(m.group("return_type").strip())
+        method_name = m.group("method_name")
+        params_text = m.group("params")
+        body_start = m.end() - 1
         body, _ = _extract_brace_block(content, body_start)
 
         path_vars = path_var_pattern.findall(params_text)
@@ -1963,16 +1985,75 @@ def _build_llm_context_priority(
 def _resolve_project_root_arg(project_arg: Optional[str], front_root: Optional[str], back_root: Optional[str]) -> str:
     if project_arg:
         return str(Path(project_arg).resolve())
+    if back_root:
+        back_root_path = Path(back_root).resolve()
+        if back_root_path.name == "java" and back_root_path.parent.name == "main" and back_root_path.parent.parent.name == "src":
+            inferred_root = back_root_path.parent.parent.parent
+        else:
+            inferred_root = back_root_path
+    else:
+        inferred_root = None
     if front_root and back_root:
         front_path = Path(front_root).resolve()
-        back_path = Path(back_root).resolve()
+        back_path = inferred_root or Path(back_root).resolve()
         common_root = Path(os.path.commonpath([str(front_path), str(back_path)]))
         return str(common_root)
     if front_root:
         return str(Path(front_root).resolve())
-    if back_root:
-        return str(Path(back_root).resolve())
+    if inferred_root:
+        return str(inferred_root)
     return str(Path.cwd().resolve())
+
+
+def run_analysis(
+    *,
+    project: Optional[str] = None,
+    engine: str = "heuristic",
+    feature: Optional[str] = None,
+    url: Optional[str] = None,
+    files: Optional[List[str]] = None,
+    mapper: Optional[str] = None,
+    scope_feature: Optional[str] = None,
+    scope_url: Optional[str] = None,
+    scope_files: Optional[List[str]] = None,
+    front_root: Optional[str] = None,
+    back_root: Optional[str] = None,
+    front_repo_name: str = "socia2026",
+    back_repo_name: str = "back",
+    gitnexus_limit: int = 8,
+) -> Dict:
+    project_root = _resolve_project_root_arg(project, front_root, back_root)
+    effective_feature = scope_feature or feature
+    effective_url = scope_url or url
+    merged_scope_files = _merge_unique_strings(scope_files or [], files or [])
+
+    if not effective_feature and not effective_url and not merged_scope_files and not mapper:
+        raise ValueError("One of feature, url, files, or mapper must be provided.")
+
+    if engine in ("gitnexus", "hybrid"):
+        if not front_root or not back_root:
+            raise ValueError("gitnexus and hybrid analysis require both front_root and back_root.")
+        if not effective_feature and not effective_url and not merged_scope_files:
+            raise ValueError("gitnexus and hybrid analysis require scope_feature, scope_url, or scope_files.")
+        return analyze_scope_with_gitnexus(
+            project_root_str=project_root,
+            front_root=front_root,
+            back_root=back_root,
+            feature=effective_feature,
+            url_path=effective_url,
+            scope_files=merged_scope_files,
+            mapper_path=mapper,
+            engine=engine,
+            front_repo_name=front_repo_name,
+            back_repo_name=back_repo_name,
+            gitnexus_limit=gitnexus_limit,
+        )
+
+    if merged_scope_files or mapper:
+        return analyze_direct_files(project_root, merged_scope_files, mapper)
+    if effective_feature:
+        return analyze_feature(project_root, effective_feature)
+    return analyze_by_url(project_root, effective_url or "")
 
 
 # ============================================================
@@ -2003,45 +2084,29 @@ def main():
                         help="LLMに渡すべきファイルの内容を標準出力に出力（コンテキスト構築用）")
 
     args = parser.parse_args()
-    project_root = _resolve_project_root_arg(args.project, args.front_root, args.back_root)
-    feature = args.scope_feature or args.feature
-    url_path = args.scope_url or args.url
-    scope_files = _merge_unique_strings(args.scope_files or [], args.files or [])
-
-    if not feature and not url_path and not scope_files and not args.mapper:
-        print("エラー: --feature, --url, --files, --mapper のいずれかを指定してください")
+    try:
+        result = run_analysis(
+            project=args.project,
+            engine=args.engine,
+            feature=args.feature,
+            url=args.url,
+            files=args.files,
+            mapper=args.mapper,
+            scope_feature=args.scope_feature,
+            scope_url=args.scope_url,
+            scope_files=args.scope_files,
+            front_root=args.front_root,
+            back_root=args.back_root,
+            front_repo_name=args.front_repo_name,
+            back_repo_name=args.back_repo_name,
+            gitnexus_limit=args.gitnexus_limit,
+        )
+    except ValueError as exc:
+        print(f"エラー: {exc}")
         sys.exit(1)
-
-    if args.engine in ("gitnexus", "hybrid"):
-        if not args.front_root or not args.back_root:
-            print("エラー: gitnexus / hybrid では --front-root と --back-root が必須です")
-            sys.exit(1)
-        if not feature and not url_path and not scope_files:
-            print("エラー: gitnexus / hybrid では scope として --scope-feature / --scope-url / --scope-files のいずれかを指定してください")
-            sys.exit(1)
-        try:
-            result = analyze_scope_with_gitnexus(
-                project_root_str=project_root,
-                front_root=args.front_root,
-                back_root=args.back_root,
-                feature=feature,
-                url_path=url_path,
-                scope_files=scope_files,
-                mapper_path=args.mapper,
-                engine=args.engine,
-                front_repo_name=args.front_repo_name,
-                back_repo_name=args.back_repo_name,
-                gitnexus_limit=args.gitnexus_limit,
-            )
-        except RuntimeError as exc:
-            print(f"エラー: {exc}")
-            sys.exit(1)
-    elif scope_files or args.mapper:
-        result = analyze_direct_files(project_root, scope_files, args.mapper)
-    elif feature:
-        result = analyze_feature(project_root, feature)
-    else:
-        result = analyze_by_url(project_root, url_path)
+    except RuntimeError as exc:
+        print(f"エラー: {exc}")
+        sys.exit(1)
 
     # JSON出力
     with open(args.output, "w", encoding="utf-8") as f:

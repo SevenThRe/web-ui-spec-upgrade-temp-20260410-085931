@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class ConstantPathController {
 
     private static final String API_ROOT = "/api/aplAprList";
-    private static final String DETAIL_PATH = "/preview";
+    private static final String DETAIL_PATH = "/zzpreview";
 
     @PostMapping(DETAIL_PATH)
     public String preview() {

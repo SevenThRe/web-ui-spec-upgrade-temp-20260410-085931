@@ -6,7 +6,9 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
+from datetime import datetime, timezone
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Optional, Sequence
@@ -14,6 +16,9 @@ from typing import Any, Optional, Sequence
 
 TOOL_NAME = "docapi"
 TOOL_VERSION = "0.1.0"
+SCAN_ARTIFACT = "scan.json"
+ANALYSIS_ARTIFACT = "analysis.json"
+MANIFEST_ARTIFACT = "manifest.json"
 
 
 @dataclass(frozen=True)
@@ -21,6 +26,12 @@ class TargetSpec:
     mode: str
     raw_value: str
     resolved_value: str
+
+
+@dataclass(frozen=True)
+class SelectionResult:
+    candidate: dict[str, Any]
+    selected_index: int
 
 
 def package_to_relative_path(package_name: str) -> Path:
@@ -42,7 +53,15 @@ def add_common_target_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--front-root", help="Frontend source root")
     parser.add_argument("--output-dir", help="Directory for generated artifacts")
     parser.add_argument("--output-json", help="Explicit path for scan.json output")
+    parser.add_argument("--pick", help="Candidate index or comma-separated indexes to select")
+    parser.add_argument("--yes", action="store_true", help="Skip confirmation prompts")
     parser.add_argument("--non-interactive", action="store_true", help="Disable interactive prompts")
+    parser.add_argument(
+        "--engine",
+        choices=["heuristic", "gitnexus", "hybrid"],
+        default="heuristic",
+        help="Analysis engine for analyze/generate stages",
+    )
     parser.add_argument("--verbose", action="store_true", help="Print detailed evidence")
 
 
@@ -72,8 +91,8 @@ def default_output_json(args: argparse.Namespace) -> Path:
     if getattr(args, "output_json", None):
         return Path(args.output_json).expanduser().resolve()
     if getattr(args, "output_dir", None):
-        return Path(args.output_dir).expanduser().resolve() / "scan.json"
-    return Path.cwd() / "scan.json"
+        return Path(args.output_dir).expanduser().resolve() / SCAN_ARTIFACT
+    return Path.cwd() / SCAN_ARTIFACT
 
 
 def serialize_scan_inputs(args: argparse.Namespace, target: TargetSpec) -> dict[str, Any]:
@@ -81,8 +100,11 @@ def serialize_scan_inputs(args: argparse.Namespace, target: TargetSpec) -> dict[
         "mode": target.mode,
         "target": target.raw_value,
         "resolved_target": target.resolved_value,
+        "pick": getattr(args, "pick", None),
+        "yes": bool(getattr(args, "yes", False)),
         "non_interactive": bool(getattr(args, "non_interactive", False)),
         "verbose": bool(getattr(args, "verbose", False)),
+        "engine": getattr(args, "engine", "heuristic"),
         "back_root": str(Path(args.back_root).expanduser().resolve()) if getattr(args, "back_root", None) else None,
         "front_root": str(Path(args.front_root).expanduser().resolve()) if getattr(args, "front_root", None) else None,
         "output_dir": str(Path(args.output_dir).expanduser().resolve()) if getattr(args, "output_dir", None) else None,
@@ -117,10 +139,202 @@ def write_json(path: Path, payload: dict[str, Any]) -> None:
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + os.linesep, encoding="utf-8")
 
 
+def iso_timestamp() -> str:
+    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+def sanitize_api_id(api_id: str) -> str:
+    sanitized = re.sub(r"[^0-9A-Za-z]+", "_", api_id).strip("_").lower()
+    return sanitized or "api"
+
+
+def parse_pick_indexes(pick_value: Optional[str], *, max_index: int) -> list[int]:
+    if pick_value is None:
+        return []
+
+    indexes: list[int] = []
+    seen: set[int] = set()
+    for chunk in pick_value.split(","):
+        token = chunk.strip()
+        if not token:
+            continue
+        if not token.isdigit():
+            raise ValueError(f"Invalid selection value: {token}")
+        selected = int(token)
+        if selected < 1 or selected > max_index:
+            raise ValueError(f"Selection index out of range: {selected}")
+        if selected in seen:
+            continue
+        seen.add(selected)
+        indexes.append(selected)
+
+    if not indexes:
+        raise ValueError("Selection cannot be empty.")
+    return indexes
+
+
+def confirm_single_api_target(
+    *,
+    args: argparse.Namespace,
+    target: TargetSpec,
+    candidate: dict[str, Any],
+) -> None:
+    if args.yes or target.mode != "api":
+        return
+
+    prompt = (
+        f"Generate artifacts for {candidate['method']} {candidate['path']} "
+        f"from {candidate['controller_class']}.{candidate['controller_method']}? [y/N]: "
+    )
+    if args.non_interactive:
+        raise ValueError("Use --yes to confirm generation when --api resolves to a single candidate.")
+
+    response = input(prompt).strip().lower()
+    if response not in {"y", "yes"}:
+        raise ValueError("Selection cancelled by user.")
+
+
+def select_candidates(
+    *,
+    args: argparse.Namespace,
+    target: TargetSpec,
+    candidates: Sequence[dict[str, Any]],
+) -> list[SelectionResult]:
+    max_index = len(candidates)
+    explicit_indexes = parse_pick_indexes(args.pick, max_index=max_index) if args.pick else []
+
+    if explicit_indexes:
+        indexes = explicit_indexes
+    elif args.non_interactive:
+        if max_index > 1:
+            raise ValueError("Use --pick with --non-interactive when multiple candidates are discovered.")
+        indexes = [1]
+    elif max_index == 1:
+        indexes = [1]
+    else:
+        print("")
+        selection_raw = input("Select candidate index (comma-separated for multiple, default 1): ").strip()
+        indexes = parse_pick_indexes(selection_raw or "1", max_index=max_index)
+
+    if max_index == 1 and indexes == [1]:
+        confirm_single_api_target(args=args, target=target, candidate=candidates[0])
+
+    return [
+        SelectionResult(candidate=candidates[index - 1], selected_index=index)
+        for index in indexes
+    ]
+
+
+def resolve_output_root(args: argparse.Namespace) -> Path:
+    if getattr(args, "output_dir", None):
+        return Path(args.output_dir).expanduser().resolve()
+    return Path.cwd()
+
+
+def infer_project_root(back_root: Path) -> Path:
+    path = back_root.resolve()
+    if path.name == "java" and path.parent.name == "main" and path.parent.parent.name == "src":
+        return path.parent.parent.parent
+    for candidate in [path] + list(path.parents):
+        if (candidate / "src" / "main" / "java").exists():
+            return candidate
+    return path
+
+
+def resolve_analysis_project_root(back_root: Path, front_root: Optional[Path]) -> Path:
+    inferred_back_project = infer_project_root(back_root)
+    if not front_root:
+        return inferred_back_project
+    common_root = Path(os.path.commonpath([str(inferred_back_project), str(front_root.resolve())]))
+    return common_root
+
+
+def candidate_metadata(candidate: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "id": candidate["id"],
+        "method": candidate["method"],
+        "path": candidate["path"],
+        "summary": candidate["summary"],
+        "controller_class": candidate["controller_class"],
+        "controller_method": candidate["controller_method"],
+        "confidence": candidate["confidence"],
+    }
+
+
+def order_selection_candidates(candidates: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+    confidence_rank = {"HIGH": 0, "MEDIUM": 1, "LOW": 2}
+    return sorted(
+        candidates,
+        key=lambda candidate: (
+            confidence_rank.get(candidate.get("confidence", "LOW"), 9),
+            candidate["path"],
+            candidate["method"],
+            candidate["controller_class"],
+            candidate["controller_method"],
+        ),
+    )
+
+
+def build_run_directory_name(timestamp: str, candidate: dict[str, Any]) -> str:
+    file_timestamp = timestamp.replace("-", "").replace(":", "").replace("T", "-").replace("Z", "")
+    return f"{file_timestamp}_{sanitize_api_id(candidate['id'])}"
+
+
+def build_manifest(
+    *,
+    args: argparse.Namespace,
+    target: TargetSpec,
+    selection: SelectionResult,
+    started_at: str,
+    completed_at: str,
+    artifacts: dict[str, str],
+    warnings: Sequence[dict[str, Any]],
+) -> dict[str, Any]:
+    return {
+        "input_mode": target.mode,
+        "selected_api": candidate_metadata(selection.candidate),
+        "selected_index": selection.selected_index,
+        "tool_version": TOOL_VERSION,
+        "started_at": started_at,
+        "completed_at": completed_at,
+        "artifacts": dict(artifacts),
+        "warnings": list(warnings),
+        "engine": args.engine,
+    }
+
+
+def build_analysis_payload(
+    *,
+    selection: SelectionResult,
+    analysis: dict[str, Any],
+    generated_at: str,
+    project_root: Path,
+    back_root: Path,
+    front_root: Optional[Path],
+    engine: str,
+) -> dict[str, Any]:
+    return {
+        "selected_api": {
+            **candidate_metadata(selection.candidate),
+            "selected_index": selection.selected_index,
+        },
+        "generated_at": generated_at,
+        "tool_version": TOOL_VERSION,
+        "evidence_roots": {
+            "project": str(project_root),
+            "back_root": str(back_root),
+            "front_root": str(front_root) if front_root else None,
+            "engine": engine,
+        },
+        "analysis": analysis,
+    }
+
+
 def run_scan(args: argparse.Namespace) -> int:
     from scripts.extract_api_inventory import build_scan_artifact
 
     target = resolve_target_spec(args)
+    serialize_scan_inputs(args, target)
     artifact = build_scan_artifact(
         target_mode=target.mode,
         target_value=target.raw_value,
@@ -140,17 +354,88 @@ def run_scan(args: argparse.Namespace) -> int:
     output_path = Path(artifact["output_json"])
     write_json(output_path, artifact["scan"])
     print("")
-    print(f"scan.json: {output_path}")
+    print(f"{SCAN_ARTIFACT}: {output_path}")
     return 0
 
 
-def run_stub(args: argparse.Namespace) -> int:
+def run_analysis_stage(args: argparse.Namespace) -> int:
+    from scripts.analyze_code import run_analysis
+    from scripts.extract_api_inventory import build_scan_artifact
+
     target = resolve_target_spec(args)
-    command = getattr(args, "command_name", "command")
-    raise SystemExit(
-        f"{TOOL_NAME} {command} is not implemented in plan 01-01. "
-        f"Resolved target: {target.mode}={target.resolved_value}"
+    scan_artifact = build_scan_artifact(
+        target_mode=target.mode,
+        target_value=target.raw_value,
+        resolved_target=target.resolved_value,
+        back_root=args.back_root,
+        front_root=args.front_root,
+        output_json=str(default_output_json(args)),
+        verbose=args.verbose,
     )
+    ordered_candidates = order_selection_candidates(scan_artifact["candidates"])
+    print_scan_table(ordered_candidates, verbose=args.verbose)
+    if scan_artifact["warnings"]:
+        print("")
+        print("Warnings:")
+        for warning in scan_artifact["warnings"]:
+            print(f"- {warning['message']}")
+
+    selections = select_candidates(args=args, target=target, candidates=ordered_candidates)
+    output_root = resolve_output_root(args)
+    output_root.mkdir(parents=True, exist_ok=True)
+
+    back_root = Path(scan_artifact["scan"]["roots"]["back_root"]).resolve()
+    front_root_value = scan_artifact["scan"]["roots"].get("front_root")
+    front_root = Path(front_root_value).resolve() if front_root_value else None
+    project_root = resolve_analysis_project_root(back_root, front_root)
+
+    command_name = getattr(args, "command_name", "analyze")
+    for selection in selections:
+        started_at = iso_timestamp()
+        run_dir = output_root / build_run_directory_name(started_at, selection.candidate)
+        run_dir.mkdir(parents=True, exist_ok=False)
+
+        write_json(run_dir / SCAN_ARTIFACT, scan_artifact["scan"])
+
+        analysis_result = run_analysis(
+            project=str(project_root),
+            engine=args.engine,
+            url=selection.candidate["path"],
+            front_root=str(front_root) if front_root else None,
+            back_root=str(back_root),
+        )
+        generated_at = iso_timestamp()
+        analysis_payload = build_analysis_payload(
+            selection=selection,
+            analysis=analysis_result,
+            generated_at=generated_at,
+            project_root=project_root,
+            back_root=back_root,
+            front_root=front_root,
+            engine=args.engine,
+        )
+        write_json(run_dir / ANALYSIS_ARTIFACT, analysis_payload)
+
+        manifest_payload = build_manifest(
+            args=args,
+            target=target,
+            selection=selection,
+            started_at=started_at,
+            completed_at=generated_at,
+            artifacts={
+                "scan": SCAN_ARTIFACT,
+                "analysis": ANALYSIS_ARTIFACT,
+            },
+            warnings=scan_artifact["warnings"],
+        )
+        write_json(run_dir / MANIFEST_ARTIFACT, manifest_payload)
+
+        print("")
+        print(f"{command_name} run: {run_dir}")
+        print(f"- {MANIFEST_ARTIFACT}: {run_dir / MANIFEST_ARTIFACT}")
+        print(f"- {SCAN_ARTIFACT}: {run_dir / SCAN_ARTIFACT}")
+        print(f"- {ANALYSIS_ARTIFACT}: {run_dir / ANALYSIS_ARTIFACT}")
+    return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -169,9 +454,21 @@ def build_parser() -> argparse.ArgumentParser:
     ):
         subparser = subparsers.add_parser(name, help=help_text)
         add_common_target_arguments(subparser)
-        subparser.set_defaults(handler=run_stub, command_name=name)
+        if name == "draft":
+            subparser.set_defaults(handler=run_stub, command_name=name)
+        else:
+            subparser.set_defaults(handler=run_analysis_stage, command_name=name)
 
     return parser
+
+
+def run_stub(args: argparse.Namespace) -> int:
+    target = resolve_target_spec(args)
+    command = getattr(args, "command_name", "command")
+    raise SystemExit(
+        f"{TOOL_NAME} {command} is not implemented in phase 01-02. "
+        f"Resolved target: {target.mode}={target.resolved_value}"
+    )
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
