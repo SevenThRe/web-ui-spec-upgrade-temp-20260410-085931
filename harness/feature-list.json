@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "current_focus": "harness-bootstrap",
+  "tracks": [
+    {
+      "id": "ui-spec-core",
+      "name": "UI spec generation pipeline",
+      "status": "ready",
+      "entrypoints": [
+        "web-ui-spec/SKILL.md",
+        "web-ui-spec/scripts/generate_from_template.py",
+        "web-ui-spec/scripts/analyze_code.py"
+      ],
+      "definition_of_done": [
+        "Config or scope is explicit",
+        "Generation completes without script errors",
+        "Relevant validation command is run",
+        "Evidence is recorded in harness/progress.md"
+      ]
+    },
+    {
+      "id": "validation-gate",
+      "name": "Spec validation and review",
+      "status": "ready",
+      "entrypoints": [
+        "web-ui-spec/scripts/validate_spec.py",
+        "web-ui-spec/references/quality-criteria.md"
+      ],
+      "definition_of_done": [
+        "Target workbook is validated",
+        "Blocking errors are called out",
+        "Warnings are separated from required fixes"
+      ]
+    },
+    {
+      "id": "api-spec-promotion",
+      "name": "Promote API spec tooling from the unpacked snapshot",
+      "status": "reference-only",
+      "entrypoints": [
+        "web-ui-spec-unpacked-20260327/commands/docapi.md",
+        "web-ui-spec-unpacked-20260327/scripts/generate_api_spec.py"
+      ],
+      "definition_of_done": [
+        "Promoted files are selected intentionally",
+        "Snapshot-only assumptions are reviewed",
+        "Promotion is verified with a runnable example"
+      ]
+    },
+    {
+      "id": "harness-ops",
+      "name": "Harness and repo workflow maintenance",
+      "status": "in-progress",
+      "entrypoints": [
+        "AGENTS.md",
+        "scripts/init-harness.ps1",
+        "skills/web-ui-spec-harness/SKILL.md"
+      ],
+      "definition_of_done": [
+        "Startup instructions are accurate",
+        "State files reflect current reality",
+        "Verification commands are runnable"
+      ]
+    }
+  ]
+}

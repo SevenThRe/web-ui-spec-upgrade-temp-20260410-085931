@@ -1,0 +1,4 @@
+interface:
+  display_name: "DocAPI Batch Runner"
+  short_description: "Plan and run batched docapi generation workflows."
+  default_prompt: "Use $docapi-batch-runner to batch-generate API spec runs and summarize the results."

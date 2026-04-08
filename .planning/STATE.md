@@ -1,37 +1,37 @@
 ---
 gsd_state_version: 1.0
-milestone: v0.1
-milestone_name: milestone
-status: planning
-stopped_at: Completed 01-03-PLAN.md
-last_updated: "2026-04-07T13:51:23.064Z"
-last_activity: 2026-04-07 — Completed 01-03 deterministic draft generation with validated `api_config.json`
+milestone: v0.2
+milestone_name: CLI Distribution & Hot Update
+status: ready_for_archive
+stopped_at: Review audit and archive milestone when git worktree is safe
+last_updated: "2026-04-08T16:43:53+09:00"
+last_activity: 2026-04-08 — Completed phases 9-11, normalized roadmap/state, and wrote the v0.2 milestone audit
 progress:
-  total_phases: 4
-  completed_phases: 1
-  total_plans: 3
-  completed_plans: 3
+  total_phases: 7
+  completed_phases: 7
+  total_plans: 7
+  completed_plans: 7
 ---
 
 # State
 
 ## Project Reference
 
-See: `.planning/PROJECT.md` (updated 2026-04-07)
+See: `.planning/PROJECT.md` (updated 2026-04-08)
 
 **Core value:** Generate trustworthy, reviewable API and UI design documents from real code and real templates without leaking sensitive source data to the cloud.
-**Current focus:** Phase 1 completion recorded; ready to transition into Phase 2 local draft pipeline work
+**Current focus:** v0.2 work is complete on disk; next safe step is milestone archive or next-milestone setup after isolating unrelated git changes
 
 ## Current Position
 
-Phase: 1 - API Scan Entry
-Plan: 03 complete
-Status: Phase 1 complete; ready for Phase 2 planning/execution
-Last activity: 2026-04-07 — Completed 01-03 deterministic draft generation with validated `api_config.json`
+Phase: None - all v0.2 phases complete
+Plan: n/a
+Status: Audit written; milestone archive pending because the current worktree contains broad unrelated changes
+Last activity: 2026-04-08 — Completed phases 9-11 and prepared `.planning/v0.2-MILESTONE-AUDIT.md`
 
 ## Session State
 
-Stopped at: Completed 01-03-PLAN.md
+Stopped at: Review audit and decide when to archive/tag v0.2
 Resume file: `None`
 
 ## Accumulated Context
@@ -50,3 +50,21 @@ Resume file: `None`
 - `build_api_config_from_analysis.py` now converts wrapped `analysis.json` artifacts into deterministic baseline `api_config.json` with clean `cover`, `api_info`, `request_params`, and `response_params` sections plus baseline skeleton content.
 - `api_config_schema.py` now validates baseline API config structure before `docapi draft` or `docapi generate` declares a run complete.
 - `docapi draft` and `docapi generate` now end Phase 1 with four run artifacts: `scan.json`, `analysis.json`, `api_config.json`, and `manifest.json`.
+- `docapi generate` now extends to workbook export with `api_spec.xlsx` and `export.json` while preserving deterministic run artifacts.
+- Provider settings are now explicit via `configs/provider_config.json` and `scripts/provider_config.py`, with default `provider=none` deterministic behavior.
+- Ollama provider integration and audit artifacts are now available through `scripts/providers/ollama_provider.py` and `scripts/provider_audit.py`.
+- Provider-enabled runs persist `audit.jsonl` plus `llm/prompts`, `llm/responses`, and `llm/decisions` artifacts in each run directory.
+- `docapi review --run-dir <dir>` now produces `review_findings.json` that combines config quality findings and workbook validation evidence.
+- `docapi repair --run-dir <dir>` now applies allowlisted `api_config.json` repairs, writes `api_config.before_repair.json` plus `repair_report.json`, and regenerates `api_spec.repaired.xlsx`.
+- Generate and repair stages now both persist `workbook_validation.json` so workbook fidelity can be assessed without opening Excel manually.
+- Workbook lifecycle handling now closes `openpyxl` objects explicitly, eliminating the Windows/Python 3.13 access violation that previously hit `docapi repair`.
+- Full API-spec regression suite is green: `30 passed`.
+
+### Roadmap Evolution
+
+- Phase 9 added: Wave batch executor and run-state persistence
+- Phase 10 added: AI team workflow and role contracts
+- Phase 11 added: Feedback learning loop for writer and gate hardening
+- Phase 9 completed with deterministic batch execution and persisted run-state evidence
+- Phase 10 completed with canonical AI workflow and role-contract documentation
+- Phase 11 completed with verified feedback ingestion/classification and canonical feedback-loop documentation

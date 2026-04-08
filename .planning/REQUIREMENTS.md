@@ -1,39 +1,35 @@
 # Requirements: web-ui-spec-upgrade
 
-**Defined:** 2026-04-07
+**Defined:** 2026-04-08
 **Core Value:** Generate trustworthy, reviewable API and UI design documents from real code and real templates without leaking sensitive source data to the cloud.
 
 ## v1 Requirements
 
-### Pipeline Foundation
+### Distribution
 
-- [ ] **PIPE-01**: User can scan a backend package or feature directory and receive a concrete API endpoint list with path, method, and description.
-- [ ] **PIPE-02**: User can choose one discovered API and generate `analysis.json` without manually locating controller, service, mapper, or XML files.
-- [ ] **PIPE-03**: User can convert `analysis.json` into a baseline `api_config.json` using deterministic rules before any AI enhancement.
-- [ ] **PIPE-04**: User can generate an API Excel workbook from the baseline config through a single CLI workflow.
+- [x] **DIST-01**: User can install the CLI on a different machine with one documented command and no manual repo clone.
+- [x] **DIST-02**: Installed CLI exposes a runnable `docapi` command on PATH and returns version/help successfully on first run.
+- [x] **DIST-03**: Installed CLI package includes the templates, config defaults, and runtime assets required for generation/export workflows.
 
-### Local Model Integration
+### Hot Update
 
-- [ ] **LLM-01**: User can configure a local Ollama-backed provider for draft enhancement, review, and repair without changing the core pipeline code.
-- [ ] **LLM-02**: User can run the pipeline in a no-model mode where scan, base draft, and export still work deterministically.
-- [ ] **LLM-03**: User can store prompts, responses, and model decisions as local artifacts for auditing and later review.
+- [x] **UPD-01**: Installed CLI can report its current version and detect whether a newer published version exists.
+- [x] **UPD-02**: User can update an installed CLI with one command instead of reinstalling from source manually.
+- [x] **UPD-03**: Hot update preserves user-local config and does not overwrite generated artifacts by default.
 
-### Review and Repair
+### Release & Deployment
 
-- [ ] **REVIEW-01**: User can run an AI review step that compares generated API config or workbook content against reference template rules and outputs structured findings.
-- [ ] **REVIEW-02**: User can run a repair step that updates `api_config.json` from review findings and regenerates the workbook.
-- [ ] **REVIEW-03**: User can limit repair to safe config changes rather than direct uncontrolled workbook mutation.
+- [x] **REL-01**: Maintainer can run one command to build release artifacts for the CLI.
+- [x] **REL-02**: Maintainer can publish version metadata/artifacts that the install and update flow can consume.
 
-### Template Fidelity
+### Bootstrap & UX
 
-- [ ] **TPL-01**: Generated request and response parameter sheets preserve the internal reference workbook layout.
-- [ ] **TPL-02**: Generated `APIシーケンス&DFD` shows concrete DB read/write tables rather than abstract placeholders whenever SQL evidence is available.
-- [ ] **TPL-03**: Generated `処理詳細` can express MyBatis XML and SQL in Japanese formatted blocks aligned with internal document style.
-- [ ] **TPL-04**: Output filenames can be resolved from the progress workbook so feature numbering and naming stay aligned with project tracking.
+- [x] **BOOT-01**: User can run a first-use bootstrap or health command on a clean machine to verify the installed CLI is usable.
+- [x] **BOOT-02**: The install/update path is documented in a copy-pasteable form for users who do not have the source repo.
 
 ## v2 Requirements
 
-### Team Operation
+### Scale & Operations
 
 - **TEAM-01**: User can process multiple APIs in a queued or parallel batch workflow with stage-by-stage status tracking.
 - **TEAM-02**: User can assign scan, draft, review, and repair stages to different agent workers with shared artifact storage.
@@ -47,34 +43,30 @@
 
 | Feature | Reason |
 |---------|--------|
-| Full browser-based orchestration console | CLI-first execution is faster to deliver and enough to validate the workflow |
-| Mandatory cloud-hosted model support | Security-sensitive environments need a local-first path first |
-| Fully autonomous document authoring with no human review | The project still needs controlled iteration and reference-based checks |
+| Background auto-update service | Explicit user-triggered updates are safer for enterprise/local CLI deployments |
+| Browser-based installer or management UI | CLI-first packaging is the shortest path to cross-machine adoption |
+| Cloud-only distribution dependency | The project still needs a local-first and enterprise-friendly install path |
 
 ## Traceability
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| PIPE-01 | Phase 1 | Pending |
-| PIPE-02 | Phase 1 | Pending |
-| PIPE-03 | Phase 1 | Pending |
-| PIPE-04 | Phase 2 | Pending |
-| LLM-01 | Phase 2 | Pending |
-| LLM-02 | Phase 2 | Pending |
-| LLM-03 | Phase 2 | Pending |
-| REVIEW-01 | Phase 3 | Pending |
-| REVIEW-02 | Phase 3 | Pending |
-| REVIEW-03 | Phase 3 | Pending |
-| TPL-01 | Phase 4 | Pending |
-| TPL-02 | Phase 4 | Pending |
-| TPL-03 | Phase 4 | Pending |
-| TPL-04 | Phase 4 | Pending |
+| DIST-01 | Phase 5 | Complete |
+| DIST-02 | Phase 5 | Complete |
+| DIST-03 | Phase 5 | Complete |
+| UPD-01 | Phase 6 | Complete |
+| UPD-02 | Phase 6 | Complete |
+| UPD-03 | Phase 6 | Complete |
+| REL-01 | Phase 7 | Complete |
+| REL-02 | Phase 7 | Complete |
+| BOOT-01 | Phase 8 | Complete |
+| BOOT-02 | Phase 8 | Complete |
 
 **Coverage:**
-- v1 requirements: 14 total
-- Mapped to phases: 14
+- v1 requirements: 10 total
+- Mapped to phases: 10
 - Unmapped: 0 ✓
 
 ---
-*Requirements defined: 2026-04-07*
-*Last updated: 2026-04-07 after milestone v0.1 definition*
+*Requirements defined: 2026-04-08*
+*Last updated: 2026-04-08 after starting milestone v0.2*
