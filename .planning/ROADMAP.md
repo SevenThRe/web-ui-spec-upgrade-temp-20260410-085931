@@ -2,7 +2,8 @@
 
 ## Milestones
 
-- 🚧 **v0.2 CLI Distribution & Hot Update** — Phases 5-11 complete on disk, archive pending
+- ✅ **v0.2 CLI Distribution & Hot Update** — Phases 5-11 (shipped 2026-04-08)
+  Archive: `.planning/milestones/v0.2-ROADMAP.md`
 - ✅ **v0.1 Local Agentic API Docs** — Phases 1-4 (shipped 2026-04-08)
   Archive: `.planning/milestones/v0.1-ROADMAP.md`
 
@@ -110,9 +111,9 @@
 
 ## Current Status
 
-Milestone `v0.2 CLI Distribution & Hot Update` is complete on disk across distribution, orchestration, and feedback-hardening follow-up work.
+Milestone `v0.2 CLI Distribution & Hot Update` is shipped and archived.
 
-Next action: review `.planning/v0.2-MILESTONE-AUDIT.md` and archive the milestone once the git worktree is safe for archival edits and tagging.
+Next action: start the next milestone and decide how to address `TEAM-*` and `QUAL-*` follow-up requirements.
 
 ### Phase 9: Wave batch executor and run-state persistence
 

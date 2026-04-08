@@ -2,10 +2,10 @@
 gsd_state_version: 1.0
 milestone: v0.2
 milestone_name: CLI Distribution & Hot Update
-status: ready_for_archive
-stopped_at: Review audit and archive milestone when git worktree is safe
-last_updated: "2026-04-08T16:43:53+09:00"
-last_activity: 2026-04-08 — Completed phases 9-11, normalized roadmap/state, and wrote the v0.2 milestone audit
+status: milestone_complete
+stopped_at: Start the next milestone when ready
+last_updated: "2026-04-08T17:02:00+09:00"
+last_activity: 2026-04-08 — Archived v0.2 milestone artifacts and prepared the repository for next-milestone planning
 progress:
   total_phases: 7
   completed_phases: 7
@@ -20,18 +20,18 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-04-08)
 
 **Core value:** Generate trustworthy, reviewable API and UI design documents from real code and real templates without leaking sensitive source data to the cloud.
-**Current focus:** v0.2 work is complete on disk; next safe step is milestone archive or next-milestone setup after isolating unrelated git changes
+**Current focus:** v0.2 is archived; next step is to define the next milestone and decide which TEAM/QUAL capabilities to promote next
 
 ## Current Position
 
 Phase: None - all v0.2 phases complete
 Plan: n/a
-Status: Audit written; milestone archive pending because the current worktree contains broad unrelated changes
-Last activity: 2026-04-08 — Completed phases 9-11 and prepared `.planning/v0.2-MILESTONE-AUDIT.md`
+Status: Milestone archived; waiting for next milestone definition
+Last activity: 2026-04-08 — Archived v0.2 milestone files and updated milestone ledger
 
 ## Session State
 
-Stopped at: Review audit and decide when to archive/tag v0.2
+Stopped at: Choose the next milestone scope
 Resume file: `None`
 
 ## Accumulated Context
