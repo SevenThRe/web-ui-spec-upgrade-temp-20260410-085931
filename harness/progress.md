@@ -2,6 +2,34 @@
 
 ## 2026-04-08
 
+- Completed milestone `v0.3 Team Ops & Quality Hardening` on disk and archived the milestone planning snapshot:
+  - `.planning/milestones/v0.3-ROADMAP.md`
+  - `.planning/milestones/v0.3-REQUIREMENTS.md`
+  - `.planning/milestones/v0.3-MILESTONE-AUDIT.md`
+- Added repo-local batch-team hardening capabilities under `skills/docapi-batch-runner/`:
+  - `scripts/batch_control_plane.py`
+  - `scripts/batch_stage_workflow.py`
+  - `scripts/validate_workbook_patterns.py`
+  - `scripts/enrich_project_glossary.py`
+- Added repo-local references for the new v0.3 operating surface:
+  - `references/batch-control-plane.md`
+  - `references/stage-owned-workflow.md`
+  - `references/multi-pattern-validation.md`
+  - `references/glossary-enrichment.md`
+- Added regression coverage for the new repo-local scripts:
+  - `skills/docapi-batch-runner/tests/test_validate_workbook_patterns.py`
+  - `skills/docapi-batch-runner/tests/test_enrich_project_glossary.py`
+- Verified the new v0.3 flow on the real Phase 9 fixture-backed run:
+  - `batch-control-plane.json` now exposes stage-by-stage run state and stable run-dir mapping
+  - `batch-stage-workflow.json` now routes the current review-state target to `reviewer`
+  - `multi-pattern-validation.json` now proves `baseline=pass` while a custom profile can force `review`
+  - `project_glossary.enriched.json` now proves one merged glossary can consume base glossary, docs, and workbook terminology
+- Normalized stale top-level planning state after `gsd-tools phase complete` left partial milestone metadata behind:
+  - `.planning/ROADMAP.md`
+  - `.planning/STATE.md`
+  - `.planning/PROJECT.md`
+  - `.planning/MILESTONES.md`
+
 - Started milestone `v0.3 Team Ops & Quality Hardening` as the next planning cycle after archiving v0.2.
 - Rewrote the active planning files for the new milestone:
   - `.planning/PROJECT.md`
@@ -56,6 +84,17 @@
   - `docapi run` now explains missing target selection in plain language and gives a concrete example command
   - `docapi run` now explains multi-candidate non-interactive failures by pointing users to `--pick <n>` or `docapi scan`
   - `docapi gate --latest` now explains missing run history by telling users to run `docapi run ...` first or pass `--run-dir`
+- Upgraded `docapi runs` from a directory dump into a usable run browser:
+  - each run now exposes `overall_status` (`pass|review|fail|pending`)
+  - non-JSON output now shows `[overall_status]` and warning counts inline
+  - added `--latest`, `--status`, `--api-contains`, and `--provider` filters
+- Reworked `docapi run` success output toward a product-style completion summary:
+  - user-facing `run` now prints a concise completion block with API, run status, run directory, published workbook, and next commands
+  - internal analysis/export noise is now suppressed for `run` unless `--verbose` is used
+  - `openpyxl` workbook warnings are no longer dumped into normal `run` output
+- Reworked `docapi gate` non-JSON output toward the same product-style summary:
+  - user-facing `gate` now prints run directory, overall gate status, approval status, postcheck status, and findings counts
+  - the older `status=... approval=... postcheck=...` technical output is replaced by a user-facing completion block
 - `docapi init` now behaves more like a setup wizard in a real terminal:
   - detects a recommended provider from the current machine when available
   - uses that provider as the suggested default during setup
@@ -69,6 +108,15 @@
 - Verified the new user-facing error layer:
   - targeted regression suite now passes with the new error tests (`20 passed`)
   - confirmed real command output for `docapi run` with no target and `docapi gate --latest` with no runs now shows user guidance instead of raw internal wording
+- Verified the `runs` filtering layer:
+  - targeted regression suite remains green (`20 passed`)
+  - confirmed `runs --help` now documents `--latest`, `--status`, `--api-contains`, and `--provider`
+- Verified the new `run` completion summary layer:
+  - targeted regression suite remains green (`20 passed`)
+  - confirmed a real `docapi run ...` now prints a clean completion summary without `[analyze]` lines or `UserWarning` noise
+- Verified the new `gate` completion summary layer:
+  - targeted regression suite remains green (`20 passed`)
+  - confirmed a real `docapi gate --latest ...` now prints a clean user-facing summary with approval/postcheck findings counts
 - Extended the repo-local `skills/docapi-batch-runner/` skill with deterministic batch planning:
   - added `scripts/plan_docapi_batch.py`
   - added `references/target-list-format.md`
@@ -377,8 +425,7 @@
 
 ## Next Useful Moves
 
-- Decide whether to promote the API-spec pipeline into the primary `web-ui-spec/` package.
-- Add batch/parallel orchestration for multiple API runs now that single-run review/repair is stable.
-- Decide whether to keep GitHub Releases as the long-term distribution channel or later move to PyPI / a dedicated artifact host.
-- Decide whether to pin the `uv` bootstrap URL to a fixed release instead of `releases/latest`.
+- Start the next milestone and decide whether to promote selected `docapi-batch-runner` capabilities into a more operator-friendly primary package surface.
+- Decide whether feedback classification should now open deterministic regression/hardening work items automatically.
+- Decide whether historically accepted workbook comparison should become the next validation/gate hardening focus.
 - If global auto-discovery is needed, install the new harness skill into `~/.codex/skills` from this repo source.

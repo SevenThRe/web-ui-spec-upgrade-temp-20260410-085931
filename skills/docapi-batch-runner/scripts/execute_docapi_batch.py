@@ -105,7 +105,7 @@ def command_parts(target: dict[str, Any]) -> list[str]:
 
 def parse_run_dir(stdout: str) -> str | None:
     for line in stdout.splitlines():
-        match = re.search(r"^(?:generate|run) run:\s*(.+?)\s*$", line.strip())
+        match = re.search(r"^(?:generate|run)(?:\s+run)?\s*:\s*(.+?)\s*$", line.strip())
         if match:
             return match.group(1)
     return None

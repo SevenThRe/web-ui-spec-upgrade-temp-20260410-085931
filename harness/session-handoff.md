@@ -2,15 +2,25 @@
 
 ## Current State
 
-- Milestone `v0.3 Team Ops & Quality Hardening` is now active.
-- The current execution entrypoint is Phase 12: `Batch control plane and status tracking`.
-- `REQUIREMENTS.md` and `ROADMAP.md` have been reset to the v0.3 scope; v0.2 artifacts are archived under `.planning/milestones/`.
-- GSD phases 10 and 11 are now complete on disk.
+- Milestone `v0.3 Team Ops & Quality Hardening` is now complete and archived under `.planning/milestones/`.
+- There is no active milestone open in `.planning/ROADMAP.md`.
+- `REQUIREMENTS.md`, `ROADMAP.md`, `PROJECT.md`, `MILESTONES.md`, and `STATE.md` have been normalized to the post-v0.3 shipped state.
+- GSD phases 10 and 11 are complete, and phases 12-15 are now also complete on disk.
 - `docs/ai-team-workflow.md` is the repository-level canonical AI team flow.
 - `docs/feedback-learning-loop.md` is the repository-level canonical feedback-hardening flow.
-- `.planning/v0.2-MILESTONE-AUDIT.md` now records a passed milestone audit for v0.2.
-- Top-level planning files were manually normalized because `gsd-tools phase complete` did not fully refresh milestone summaries for phases 9-11.
-- Milestone archive/tagging was intentionally not executed yet because the git worktree contains many unrelated changes.
+- `.planning/milestones/v0.3-MILESTONE-AUDIT.md` now records a passed milestone audit for v0.3.
+- Top-level planning files were manually normalized again because `gsd-tools phase complete` did not fully refresh milestone summaries for phases 12-15 either.
+- Milestone archive files now exist for v0.3, but commit/tag bookkeeping has not yet been finalized.
+
+- v0.3 delivered four new repo-local team-ops and quality-hardening capabilities:
+  - `batch_control_plane.py`
+  - `batch_stage_workflow.py`
+  - `validate_workbook_patterns.py`
+  - `enrich_project_glossary.py`
+- The batch skill now documents these new operating surfaces in `skills/docapi-batch-runner/SKILL.md`.
+- Repo-local tests now cover both new v0.3 additions:
+  - `skills/docapi-batch-runner/tests/test_validate_workbook_patterns.py`
+  - `skills/docapi-batch-runner/tests/test_enrich_project_glossary.py`
 
 - Repo startup is now governed by `AGENTS.md` and `scripts/init-harness.ps1`.
 - `skills/web-ui-spec-harness/` is the operating skill for repo workflow and state tracking.
@@ -25,6 +35,22 @@
 - Product-layer commands now have friendlier error messages for common mistakes:
   - `run` explains missing target selection and multi-candidate selection failures with next-step guidance
   - `gate --latest` explains missing run history and points users toward `run` or explicit `--run-dir`
+- `runs` now acts more like a lightweight run browser:
+  - each run summary includes `overall_status`
+  - filters now include `--latest`, `--status`, `--api-contains`, and `--provider`
+- `run` now ends with a concise product-style completion summary:
+  - API
+  - overall run status
+  - run directory
+  - published workbook name
+  - next recommended commands
+  Internal analysis/export noise is suppressed for normal `run` usage unless `--verbose` is used.
+- `gate` non-JSON output now matches that product style:
+  - run directory
+  - overall gate status
+  - approval gate status with findings count
+  - postcheck gate status with findings count
+  - next recommended commands
 - `docapi init` now writes reusable defaults into `DOCAPI_HOME/cli_config.json`, and `run`/`generate`/`scan` consume those defaults automatically.
 - In a real terminal, `docapi init` now behaves like a lightweight setup wizard:
   - detects a recommended provider from current machine config when possible
@@ -131,11 +157,10 @@
 
 ## Open Decisions
 
-- Whether Phase 12 should remain a repo-local control-plane layer around `docapi-batch-runner`, or start promoting pieces into the primary package surface.
-- Whether Phase 14 should implement true reference-pattern comparison from archived accepted workbooks, or first stay at configurable validation rule sets.
-- Whether Phase 15 should treat prior generated workbooks as a first-class glossary source immediately, or defer that until code/docs ingestion is stronger.
-- Whether to isolate the desired planning/docs changes and archive/tag v0.2 now, or carry them forward into the next milestone after cleaning the worktree.
-- Whether to start the next milestone around `TEAM-*` / `QUAL-*` requirements immediately, or first promote selected snapshot capabilities into `web-ui-spec/`.
+- Whether the next milestone should promote selected repo-local batch controls into the primary package surface.
+- Whether custom multi-pattern validation should next grow toward historically accepted workbook comparison by API family.
+- Whether glossary enrichment should next incorporate classified user feedback as a first-class source family.
+- Whether to create a dedicated milestone-close commit/tag now that v0.3 archive files exist, or leave the worktree untagged until broader repo cleanup.
 
 - Whether to promote API-spec tooling from `web-ui-spec-unpacked-20260327/` into the primary package.
 - Whether to install repo skills globally into `C:\Users\ISI202502\.codex\skills\`.
@@ -167,14 +192,23 @@
 1. Run `powershell -File scripts/init-harness.ps1`
 2. Read `harness/progress.md`
 3. Read `.planning/PROJECT.md`, `.planning/REQUIREMENTS.md`, and `.planning/ROADMAP.md`
-4. Start with `Phase 12: Batch control plane and status tracking`
+4. Decide whether the next step is milestone-close bookkeeping or a fresh milestone via `$gsd-new-milestone`
 5. Pick one track from `harness/feature-list.json`
-6. Verify whether the next task should stay in `web-ui-spec/` or promote snapshot files
+6. Verify whether the next task should stay in repo-local `skills/docapi-batch-runner/` or promote selected snapshot files
 7. If continuing CLI productization, build on the published public repo `https://github.com/SevenThRe/docapi-tools`; the current public baseline is release `v0.1.1`
-8. If continuing multi-API throughput, start from `skills/docapi-batch-runner/SKILL.md`, then use:
+8. If continuing multi-API throughput or quality hardening, start from `skills/docapi-batch-runner/SKILL.md`, then use:
    - `skills/docapi-batch-runner/references/ai-team-role-contracts.md`
+   - `skills/docapi-batch-runner/references/batch-control-plane.md`
+   - `skills/docapi-batch-runner/references/stage-owned-workflow.md`
+   - `skills/docapi-batch-runner/references/multi-pattern-validation.md`
+   - `skills/docapi-batch-runner/references/glossary-enrichment.md`
    - `docs/ai-team-workflow.md`
    - `docs/feedback-learning-loop.md`
 9. If the next step is feedback-driven hardening, inspect the verified example artifacts:
    - `tmp_cli_runs/phase11-feedback-record.json`
    - `tmp_cli_runs/phase11-feedback-classification.json`
+10. If the next step is v0.3 follow-up validation, inspect:
+   - `tmp_cli_runs/phase9/batch-control-plane.json`
+   - `tmp_cli_runs/phase9/batch-stage-workflow.json`
+   - `tmp_cli_runs/phase14/multi-pattern-validation.json`
+   - `tmp_cli_runs/phase15/project_glossary.enriched.json`

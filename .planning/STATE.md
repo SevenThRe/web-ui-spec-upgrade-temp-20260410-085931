@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v0.3
 milestone_name: Team Ops & Quality Hardening
-status: roadmap_created
-stopped_at: Ready to discuss Phase 12
-last_updated: "2026-04-08T17:10:00+09:00"
-last_activity: 2026-04-08 — Started milestone v0.3 and created roadmap phases 12-15
+status: completed
+stopped_at: Ready to start next milestone planning or finalize milestone-close git bookkeeping
+last_updated: "2026-04-08T17:36:00+09:00"
+last_activity: 2026-04-08 — Archived milestone v0.3 and normalized top-level planning state
 progress:
   total_phases: 4
-  completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
+  completed_phases: 4
+  total_plans: 4
+  completed_plans: 4
 ---
 
 # State
@@ -20,18 +20,18 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-04-08)
 
 **Core value:** Generate trustworthy, reviewable API and UI design documents from real code and real templates without leaking sensitive source data to the cloud.
-**Current focus:** v0.3 is initialized; next step is to operationalize batch teamwork and quality hardening starting with Phase 12
+**Current focus:** v0.3 is archived; next step is either next-milestone planning or final git/tag bookkeeping
 
 ## Current Position
 
-Phase: 12 - Batch control plane and status tracking
-Plan: not planned yet
-Status: Milestone initialized; ready for Phase 12 discussion and planning
-Last activity: 2026-04-08 — Created milestone v0.3 requirements and roadmap
+Phase: 15 - Glossary intelligence expansion
+Plan: 15-01 complete
+Status: Milestone archived; waiting for next milestone definition or git/tag follow-up
+Last activity: 2026-04-08 — Archived v0.3 and refreshed top-level planning docs
 
 ## Session State
 
-Stopped at: Ready to run `gsd-discuss-phase 12`
+Stopped at: Ready to define the next milestone or close out git metadata
 Resume file: `None`
 
 ## Accumulated Context
@@ -68,3 +68,7 @@ Resume file: `None`
 - Phase 9 completed with deterministic batch execution and persisted run-state evidence
 - Phase 10 completed with canonical AI workflow and role-contract documentation
 - Phase 11 completed with verified feedback ingestion/classification and canonical feedback-loop documentation
+- Phase 12 completed with a durable batch control-plane view derived from planner, executor, and run-local artifacts
+- Phase 13 completed with durable owner routing and handoff artifacts for reviewer/repairer and other stage owners
+- Phase 14 completed with a multi-pattern workbook validation layer that keeps gate-compatible `status/issues` output
+- Phase 15 completed with glossary enrichment that merges base glossary JSON, docs, and workbook terminology into one lookup contract

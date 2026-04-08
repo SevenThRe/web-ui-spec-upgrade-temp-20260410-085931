@@ -27,6 +27,9 @@ Use these paths consistently:
 - Config-dir scanner: `../../web-ui-spec-unpacked-20260327/scripts/batch_api_spec.py`
 - Batch planner: `scripts/plan_docapi_batch.py`
 - Batch executor: `scripts/execute_docapi_batch.py`
+- Batch control plane: `scripts/batch_control_plane.py`
+- Multi-pattern workbook validation: `scripts/validate_workbook_patterns.py`
+- Glossary enrichment: `scripts/enrich_project_glossary.py`
 - Feedback ingester: `scripts\ingest_docapi_feedback.py`
 - Feedback classifier: `scripts\classify_docapi_feedback.py`
 - Batch summary helper: `scripts/summarize_docapi_batch.py`
@@ -92,6 +95,76 @@ The executor:
 
 Read `references/batch-execution-state.md` before changing the state contract.
 
+### 3.6 Refresh the batch control plane
+
+Use when operators need one shared, stage-by-stage status view for all targets in a batch.
+
+```powershell
+python ..\skills\docapi-batch-runner\scripts\batch_control_plane.py ..\output\batch-plan.json --execution-state ..\output\batch-execution-state.json --format text
+```
+
+The control plane:
+
+- derives a `batch-control-plane.json` from the planner, executor state, and run-local artifacts
+- shows per-target stage statuses such as execution, workbook validation, approval gate, postcheck gate, review, and repair
+- keeps the planner index and run directory mapping stable for later owner assignment and triage
+
+Read `references/batch-control-plane.md` before changing the control-plane schema.
+
+### 3.7 Route stage-owned workflow
+
+Use when the control plane already exists and operators need to know which owner should take the next actionable stage.
+
+```powershell
+python ..\skills\docapi-batch-runner\scripts\batch_stage_workflow.py ..\output\batch-control-plane.json --format text
+```
+
+The stage-owned workflow:
+
+- maps actionable stages to explicit owners such as inventory, writer, reviewer, and repairer
+- preserves run directory and report lineage as handoff artifacts
+- produces `batch-stage-workflow.json` for queue-style coordination
+
+Read `references/stage-owned-workflow.md` before changing the owner-routing schema.
+
+### 3.8 Multi-pattern workbook validation
+
+Use when the baseline workbook validator is not enough and operators need to compare one workbook against several expectation sets.
+
+```powershell
+python ..\skills\docapi-batch-runner\scripts\validate_workbook_patterns.py --run-dir ..\output\<run-dir> --format text
+```
+
+You can also add custom profile JSON files:
+
+```powershell
+python ..\skills\docapi-batch-runner\scripts\validate_workbook_patterns.py --run-dir ..\output\<run-dir> --patterns-json ..\output\family-patterns.json --format text
+```
+
+The validator:
+
+- preserves gate-compatible top-level `status` and `issues`
+- adds per-pattern diagnostics under `pattern_results`
+- distinguishes hard failures from review-level pattern mismatches
+
+Read `references/multi-pattern-validation.md` before changing the pattern schema.
+
+### 3.9 Glossary enrichment
+
+Use when Writer and Gate work need one richer terminology artifact that merges code-derived glossary data with curated docs or accepted workbook wording.
+
+```powershell
+python ..\skills\docapi-batch-runner\scripts\enrich_project_glossary.py --run-dir ..\output\<run-dir> --doc ..\output\terms.md --format text
+```
+
+The enricher:
+
+- preserves the existing `tables`, `columns`, `fields`, and `lookup` shape
+- merges source lineage and aliases instead of silently overwriting labels
+- lets workbook-derived terminology reinforce future Writer and Gate behavior
+
+Read `references/glossary-enrichment.md` before changing the merge rules.
+
 ### 4. Feedback learning loop
 
 Use when a user reviews a generated workbook and points out a problem in a sheet, cell, section, naming rule, or evidence mapping.
@@ -155,6 +228,8 @@ Rules:
 
 Use `scripts/summarize_docapi_batch.py` on the output root.
 
+When the operator first needs an at-a-glance stage matrix, refresh `scripts/batch_control_plane.py` before deciding which subset needs review or repair.
+
 Interpretation:
 
 - `pass`: workbook validation and gate status look clean enough for normal follow-up
@@ -178,6 +253,10 @@ Then act on the subset:
 ## References
 
 - Read [ai-team-role-contracts](references/ai-team-role-contracts.md) when coordinating batch roles or explaining ownership boundaries.
+- Read [batch-control-plane](references/batch-control-plane.md) when implementing or consuming shared batch-stage status.
+- Read [stage-owned-workflow](references/stage-owned-workflow.md) when coordinating owner queues and handoff artifacts.
+- Read [multi-pattern-validation](references/multi-pattern-validation.md) when validating workbooks against multiple expectation profiles.
+- Read [glossary-enrichment](references/glossary-enrichment.md) when merging base glossary output with docs and workbook terminology.
 - Read [batch-execution-state](references/batch-execution-state.md) when implementing or consuming executor state.
 - Read [feedback-loop](references/feedback-loop.md) when turning user comments into durable writer/gate improvements.
 - Read [target-list-format](references/target-list-format.md) when preparing planner inputs.

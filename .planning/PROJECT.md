@@ -10,7 +10,7 @@ Generate trustworthy, reviewable API and UI design documents from real code and 
 
 ## Current State
 
-**Latest shipped milestone:** `v0.2 CLI Distribution & Hot Update` on 2026-04-08
+**Latest shipped milestone:** `v0.3 Team Ops & Quality Hardening` on 2026-04-08
 
 **Shipped capabilities:**
 - One-click API discovery, selection, analysis, draft generation, and workbook export through `docapi`
@@ -20,15 +20,14 @@ Generate trustworthy, reviewable API and UI design documents from real code and 
 - Distributable CLI install, self-update, and release workflows
 - Deterministic multi-target batch planning and resumable execution-state persistence
 - Canonical AI team workflow, role contracts, and feedback-learning loop documentation
+- Shared batch control-plane status across planner, executor, and run-local artifacts
+- Stage-owned routing for reviewer/repairer and other worker queues
+- Multi-pattern workbook validation with profile-level evidence
+- Glossary enrichment that merges code-derived glossary data with docs and workbook terminology
 
-## Current Milestone: v0.3 Team Ops & Quality Hardening
+## Next Milestone Outlook
 
-**Goal:** Turn the current batch and gate primitives into a team-operable production flow with stronger quality verification and richer glossary intelligence.
-
-**Target features:**
-- Multi-API batch operation with explicit stage-by-stage status across shared artifacts
-- Stage-specific worker routing for scan, draft, review, and repair work
-- Multi-pattern workbook validation and richer glossary inference from code, docs, and prior outputs
+The next planning cycle should decide whether to promote the repo-local orchestration surface into a more operator-friendly product layer, deepen feedback automation, or improve family-specific workbook comparison against historically accepted outputs.
 
 ## Requirements
 
@@ -51,10 +50,10 @@ Generate trustworthy, reviewable API and UI design documents from real code and 
 
 <!-- Current scope. Building toward these. -->
 
-- [ ] Let operators process multiple APIs through one batch workflow with stage-by-stage run tracking
-- [ ] Let different agent or worker roles own scan, draft, review, and repair stages against shared artifacts
-- [ ] Validate generated workbooks against multiple reference patterns, not only single-path structural checks
-- [ ] Infer and reuse richer business glossary mappings from source code, docs, and prior generated workbooks
+- [ ] Promote selected API-spec capabilities from `web-ui-spec-unpacked-20260327/` into the primary package without regressing current runs
+- [ ] Expose batch/team workflows through a more operator-friendly surface than raw script invocation
+- [ ] Automatically open regression or hardening work items from classified feedback
+- [ ] Compare current workbook snapshots against historically accepted outputs for the same API family
 
 ### Out of Scope
 
@@ -68,7 +67,7 @@ Generate trustworthy, reviewable API and UI design documents from real code and 
 
 ## Context
 
-The repository now has three layers: deterministic doc generation, CLI distribution, and repo-local orchestration contracts. The next gap is operational maturity. Batch work can already be planned, executed, summarized, reviewed, repaired, and fed back into rules, but the quality surface is still shallow and the team workflow is only partially enforced by code. The next milestone should strengthen shared batch operations, stage ownership, multi-pattern verification, and glossary reuse so the system scales across more APIs without relying on ad hoc judgment.
+The repository now has three layers: deterministic doc generation, CLI distribution, and repo-local orchestration contracts. `v0.3` closed the core team-ops gap by adding shared batch state, explicit owner routing, richer validation, and enriched terminology reuse. The next gap is productization and historical quality intelligence: promotion into the primary package, easier operator entrypoints, stronger automatic regression opening, and deeper comparison against accepted workbook families.
 
 ## Constraints
 
@@ -93,7 +92,8 @@ The repository now has three layers: deterministic doc generation, CLI distribut
 | Keep repair limited to `api_config.json` changes | Workbook cell mutation is harder to audit and easier to destabilize | ✓ Good |
 | Productize as a real installable CLI before adding wider orchestration features | Distribution and update are the next bottlenecks to adoption outside the dev machine | ✓ Good |
 | Separate Writer, Gates, Repair, and Feedback as explicit roles | This keeps generation, approval, and learning auditable | ✓ Good |
-| Next milestone should focus on team-scale operations and quality hardening | Throughput without stronger quality evidence would just scale review debt | — Pending |
+| Next milestone should focus on team-scale operations and quality hardening | Throughput without stronger quality evidence would just scale review debt | ✓ Good |
+| Promote the next wave of capability only after v0.3 batch state and quality-hardening contracts are proven | Shipping more operator surface before shared state and validation maturity would increase workflow drift | — Pending |
 
 ---
-*Last updated: 2026-04-08 after starting milestone v0.3*
+*Last updated: 2026-04-08 after completing milestone v0.3*

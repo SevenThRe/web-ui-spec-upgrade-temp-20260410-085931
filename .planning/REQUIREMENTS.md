@@ -7,13 +7,13 @@
 
 ### Team Operations
 
-- [ ] **TEAM-01**: Operator can submit multiple APIs into one batch workflow and inspect stage-by-stage status for each target from shared run artifacts.
-- [ ] **TEAM-02**: Operator can route scan, draft, review, and repair stages to distinct worker roles without losing run context or artifact lineage.
+- [x] **TEAM-01**: Operator can submit multiple APIs into one batch workflow and inspect stage-by-stage status for each target from shared run artifacts.
+- [x] **TEAM-02**: Operator can route scan, draft, review, and repair stages to distinct worker roles without losing run context or artifact lineage.
 
 ### Quality Hardening
 
-- [ ] **QUAL-01**: Operator can validate generated workbooks against multiple reference patterns and receive structured pass/review/fail evidence.
-- [ ] **QUAL-02**: Writer and gates can reuse richer glossary mappings inferred from code, checked-in docs, and prior generated workbooks.
+- [x] **QUAL-01**: Operator can validate generated workbooks against multiple reference patterns and receive structured pass/review/fail evidence.
+- [x] **QUAL-02**: Writer and gates can reuse richer glossary mappings inferred from code, checked-in docs, and prior generated workbooks.
 
 ## v2 Requirements
 
@@ -39,10 +39,10 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| TEAM-01 | Phase 12 | Pending |
-| TEAM-02 | Phase 13 | Pending |
-| QUAL-01 | Phase 14 | Pending |
-| QUAL-02 | Phase 15 | Pending |
+| TEAM-01 | Phase 12 | Complete |
+| TEAM-02 | Phase 13 | Complete |
+| QUAL-01 | Phase 14 | Complete |
+| QUAL-02 | Phase 15 | Complete |
 
 **Coverage:**
 - v1 requirements: 4 total
@@ -51,4 +51,4 @@
 
 ---
 *Requirements defined: 2026-04-08*
-*Last updated: 2026-04-08 after starting milestone v0.3*
+*Last updated: 2026-04-08 after completing milestone v0.3 on disk*

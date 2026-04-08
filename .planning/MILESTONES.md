@@ -3,9 +3,16 @@
 ## v0.3 Team Ops & Quality Hardening
 
 - Started: 2026-04-08
+- Completed: 2026-04-08
 - Goal: Operationalize multi-API batch work with explicit team-stage ownership, stronger validation, and richer glossary intelligence.
 - Planned phases: 12-15
-- Status: Active
+- Status: Complete
+- Archive: `.planning/milestones/v0.3-ROADMAP.md`, `.planning/milestones/v0.3-REQUIREMENTS.md`, `.planning/milestones/v0.3-MILESTONE-AUDIT.md`
+- Key accomplishments:
+  - Added a durable `batch-control-plane.json` view for multi-API runs
+  - Added stage-owned reviewer/repairer queue routing with handoff artifacts
+  - Added multi-pattern workbook validation with gate-compatible `status/issues`
+  - Added glossary enrichment that merges base glossary, docs, and workbook terminology
 
 ## v0.2 CLI Distribution & Hot Update
 
@@ -31,4 +38,4 @@
 - Archive: `.planning/milestones/v0.1-ROADMAP.md`, `.planning/milestones/v0.1-REQUIREMENTS.md`
 
 ---
-*Last updated: 2026-04-08 after starting v0.3*
+*Last updated: 2026-04-08 after completing v0.3*
