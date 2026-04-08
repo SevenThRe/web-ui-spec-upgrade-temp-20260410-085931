@@ -2,15 +2,15 @@
 
 ## Current State
 
-- Milestone `v0.3 Team Ops & Quality Hardening` is now complete and archived under `.planning/milestones/`.
-- There is no active milestone open in `.planning/ROADMAP.md`.
-- `REQUIREMENTS.md`, `ROADMAP.md`, `PROJECT.md`, `MILESTONES.md`, and `STATE.md` have been normalized to the post-v0.3 shipped state.
+- Milestone `v0.4 Promotion & Historical Quality Intelligence` is now active.
+- The current execution entrypoint is Phase 16: `Promote API-spec tooling into the primary package`.
+- `REQUIREMENTS.md`, `ROADMAP.md`, `PROJECT.md`, `MILESTONES.md`, and `STATE.md` now reflect the v0.4 planning scope.
 - GSD phases 10 and 11 are complete, and phases 12-15 are now also complete on disk.
 - `docs/ai-team-workflow.md` is the repository-level canonical AI team flow.
 - `docs/feedback-learning-loop.md` is the repository-level canonical feedback-hardening flow.
-- `.planning/milestones/v0.3-MILESTONE-AUDIT.md` now records a passed milestone audit for v0.3.
-- Top-level planning files were manually normalized again because `gsd-tools phase complete` did not fully refresh milestone summaries for phases 12-15 either.
-- Milestone archive files now exist for v0.3, but commit/tag bookkeeping has not yet been finalized.
+- `.planning/milestones/v0.3-MILESTONE-AUDIT.md` records a passed milestone audit for v0.3.
+- v0.3 archive files and local git tag/commit now exist.
+- v0.4 was initialized directly from the current active scope in `PROJECT.md` without a separate research pass.
 
 - v0.3 delivered four new repo-local team-ops and quality-hardening capabilities:
   - `batch_control_plane.py`
@@ -157,10 +157,10 @@
 
 ## Open Decisions
 
-- Whether the next milestone should promote selected repo-local batch controls into the primary package surface.
-- Whether custom multi-pattern validation should next grow toward historically accepted workbook comparison by API family.
-- Whether glossary enrichment should next incorporate classified user feedback as a first-class source family.
-- Whether to create a dedicated milestone-close commit/tag now that v0.3 archive files exist, or leave the worktree untagged until broader repo cleanup.
+- Whether Phase 16 should promote only the stable API-spec core, or also fold in some v0.3 repo-local orchestration helpers immediately.
+- Whether Phase 17 should present the operator-facing surface as a promoted CLI command family, a wrapper command, or a thin workflow shell over existing artifacts.
+- Whether Phase 18 should emit work items as JSON queue files, markdown todo artifacts, or both.
+- Whether Phase 19 should use a curated accepted-output registry first, or infer family baselines from directory conventions.
 
 - Whether to promote API-spec tooling from `web-ui-spec-unpacked-20260327/` into the primary package.
 - Whether to install repo skills globally into `C:\Users\ISI202502\.codex\skills\`.
@@ -192,9 +192,9 @@
 1. Run `powershell -File scripts/init-harness.ps1`
 2. Read `harness/progress.md`
 3. Read `.planning/PROJECT.md`, `.planning/REQUIREMENTS.md`, and `.planning/ROADMAP.md`
-4. Decide whether the next step is milestone-close bookkeeping or a fresh milestone via `$gsd-new-milestone`
+4. Start with `Phase 16: Promote API-spec tooling into the primary package`
 5. Pick one track from `harness/feature-list.json`
-6. Verify whether the next task should stay in repo-local `skills/docapi-batch-runner/` or promote selected snapshot files
+6. Verify whether the next task should stay in repo-local `skills/docapi-batch-runner/` or promote selected snapshot files into the primary package
 7. If continuing CLI productization, build on the published public repo `https://github.com/SevenThRe/docapi-tools`; the current public baseline is release `v0.1.1`
 8. If continuing multi-API throughput or quality hardening, start from `skills/docapi-batch-runner/SKILL.md`, then use:
    - `skills/docapi-batch-runner/references/ai-team-role-contracts.md`

@@ -2,6 +2,21 @@
 
 ## 2026-04-08
 
+- Started milestone `v0.4 Promotion & Historical Quality Intelligence`.
+- Reset the active planning surface for the next cycle:
+  - `.planning/PROJECT.md`
+  - `.planning/REQUIREMENTS.md`
+  - `.planning/ROADMAP.md`
+  - `.planning/STATE.md`
+  - `.planning/MILESTONES.md`
+- Scoped the next roadmap to four phases:
+  - Phase 16 `Promote API-spec tooling into the primary package`
+  - Phase 17 `Operator-facing batch workflow surface`
+  - Phase 18 `Feedback-driven hardening work item automation`
+  - Phase 19 `Historical accepted-workbook comparison`
+- Mapped current milestone requirements 1:1 to phases using `PROM-01`, `PROM-02`, `QUAL-03`, and `QUAL-04`.
+- Chose to initialize the milestone directly from current `PROJECT.md` active scope without a separate research pass, because the next scope is a direct continuation of validated v0.3 capabilities rather than a new domain.
+
 - Completed milestone `v0.3 Team Ops & Quality Hardening` on disk and archived the milestone planning snapshot:
   - `.planning/milestones/v0.3-ROADMAP.md`
   - `.planning/milestones/v0.3-REQUIREMENTS.md`

@@ -25,9 +25,15 @@ Generate trustworthy, reviewable API and UI design documents from real code and 
 - Multi-pattern workbook validation with profile-level evidence
 - Glossary enrichment that merges code-derived glossary data with docs and workbook terminology
 
-## Next Milestone Outlook
+## Current Milestone: v0.4 Promotion & Historical Quality Intelligence
 
-The next planning cycle should decide whether to promote the repo-local orchestration surface into a more operator-friendly product layer, deepen feedback automation, or improve family-specific workbook comparison against historically accepted outputs.
+**Goal:** Promote proven repo-local API-spec orchestration into a more operator-friendly product surface while turning feedback and accepted-output history into stronger automatic quality intelligence.
+
+**Target features:**
+- Promote selected API-spec tooling from `web-ui-spec-unpacked-20260327/` into the primary package without regressing current runs
+- Expose batch/team workflows through a more operator-friendly surface than raw script invocation
+- Automatically open regression or hardening work items from classified feedback
+- Compare current workbook snapshots against historically accepted outputs for the same API family
 
 ## Requirements
 
@@ -93,7 +99,8 @@ The repository now has three layers: deterministic doc generation, CLI distribut
 | Productize as a real installable CLI before adding wider orchestration features | Distribution and update are the next bottlenecks to adoption outside the dev machine | ✓ Good |
 | Separate Writer, Gates, Repair, and Feedback as explicit roles | This keeps generation, approval, and learning auditable | ✓ Good |
 | Next milestone should focus on team-scale operations and quality hardening | Throughput without stronger quality evidence would just scale review debt | ✓ Good |
-| Promote the next wave of capability only after v0.3 batch state and quality-hardening contracts are proven | Shipping more operator surface before shared state and validation maturity would increase workflow drift | — Pending |
+| Promote the next wave of capability only after v0.3 batch state and quality-hardening contracts are proven | Shipping more operator surface before shared state and validation maturity would increase workflow drift | ✓ Good |
+| v0.4 should focus on promotion and historical quality intelligence before any browser-first orchestration UI | The next bottleneck is packaging and quality leverage, not yet another coordination surface | — Pending |
 
 ---
-*Last updated: 2026-04-08 after completing milestone v0.3*
+*Last updated: 2026-04-08 after starting milestone v0.4*

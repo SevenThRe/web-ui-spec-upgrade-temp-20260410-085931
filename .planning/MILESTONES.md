@@ -1,5 +1,12 @@
 # Milestones
 
+## v0.4 Promotion & Historical Quality Intelligence
+
+- Started: 2026-04-08
+- Goal: Promote proven API-spec orchestration into the primary package surface and turn feedback/history into stronger quality intelligence.
+- Planned phases: 16-19
+- Status: Active
+
 ## v0.3 Team Ops & Quality Hardening
 
 - Started: 2026-04-08
@@ -38,4 +45,4 @@
 - Archive: `.planning/milestones/v0.1-ROADMAP.md`, `.planning/milestones/v0.1-REQUIREMENTS.md`
 
 ---
-*Last updated: 2026-04-08 after completing v0.3*
+*Last updated: 2026-04-08 after starting v0.4*

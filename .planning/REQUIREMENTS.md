@@ -5,27 +5,27 @@
 
 ## v1 Requirements
 
-### Team Operations
-
-- [x] **TEAM-01**: Operator can submit multiple APIs into one batch workflow and inspect stage-by-stage status for each target from shared run artifacts.
-- [x] **TEAM-02**: Operator can route scan, draft, review, and repair stages to distinct worker roles without losing run context or artifact lineage.
-
-### Quality Hardening
-
-- [x] **QUAL-01**: Operator can validate generated workbooks against multiple reference patterns and receive structured pass/review/fail evidence.
-- [x] **QUAL-02**: Writer and gates can reuse richer glossary mappings inferred from code, checked-in docs, and prior generated workbooks.
-
-## v2 Requirements
-
 ### Promotion & Productization
 
-- **PROM-01**: Selected API-spec capabilities can be promoted from `web-ui-spec-unpacked-20260327/` into the primary package without regressing current runs.
-- **PROM-02**: Batch/team workflows can be exposed through a more operator-friendly surface than raw script invocation.
+- [ ] **PROM-01**: Operator can run the promoted API-spec pipeline from the primary package surface without depending on the unpacked snapshot layout.
+- [ ] **PROM-02**: Operator can launch batch planning, execution, control-plane refresh, and owner routing from a more user-facing command surface than direct script paths.
 
 ### Quality Intelligence
 
-- **QUAL-03**: Feedback classifications can automatically open regression or hardening work items instead of remaining advisory only.
-- **QUAL-04**: Gates can compare current workbook snapshots against historically accepted outputs for the same API family.
+- [ ] **QUAL-03**: Classified feedback can open deterministic regression or hardening work items instead of remaining advisory-only JSON.
+- [ ] **QUAL-04**: Gates can compare a generated workbook against historically accepted outputs for the same API family and report structured drift evidence.
+
+## v2 Requirements
+
+### Product Surface Expansion
+
+- **UX-01**: Operator can manage batch workflows from a browser-first orchestration console.
+- **UX-02**: Operator can review promoted pipeline capabilities through task-focused guided flows instead of command-line flags alone.
+
+### Learning Automation
+
+- **QUAL-05**: Feedback-driven hardening can automatically update allowlisted writer or gate rule packs after approval.
+- **QUAL-06**: Historical workbook comparison can learn family baselines from more than one accepted output generation.
 
 ## Out of Scope
 
@@ -39,10 +39,10 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| TEAM-01 | Phase 12 | Complete |
-| TEAM-02 | Phase 13 | Complete |
-| QUAL-01 | Phase 14 | Complete |
-| QUAL-02 | Phase 15 | Complete |
+| PROM-01 | Phase 16 | Pending |
+| PROM-02 | Phase 17 | Pending |
+| QUAL-03 | Phase 18 | Pending |
+| QUAL-04 | Phase 19 | Pending |
 
 **Coverage:**
 - v1 requirements: 4 total
@@ -51,4 +51,4 @@
 
 ---
 *Requirements defined: 2026-04-08*
-*Last updated: 2026-04-08 after completing milestone v0.3 on disk*
+*Last updated: 2026-04-08 after starting milestone v0.4*

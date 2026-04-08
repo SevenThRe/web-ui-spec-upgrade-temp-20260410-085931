@@ -1,16 +1,16 @@
 ---
 gsd_state_version: 1.0
 milestone: v0.3
-milestone_name: Team Ops & Quality Hardening
-status: completed
-stopped_at: Ready to start next milestone planning or finalize milestone-close git bookkeeping
-last_updated: "2026-04-08T17:36:00+09:00"
-last_activity: 2026-04-08 — Archived milestone v0.3 and normalized top-level planning state
+milestone_name: Promotion & Historical Quality Intelligence
+status: planning
+stopped_at: Ready to discuss Phase 16
+last_updated: "2026-04-08T18:00:00+09:00"
+last_activity: 2026-04-08 — Started milestone v0.4 and defined roadmap phases 16-19
 progress:
   total_phases: 4
-  completed_phases: 4
-  total_plans: 4
-  completed_plans: 4
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
 ---
 
 # State
@@ -20,18 +20,18 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-04-08)
 
 **Core value:** Generate trustworthy, reviewable API and UI design documents from real code and real templates without leaking sensitive source data to the cloud.
-**Current focus:** v0.3 is archived; next step is either next-milestone planning or final git/tag bookkeeping
+**Current focus:** v0.4 is initialized; next step is to promote API-spec capabilities and historical quality intelligence starting with Phase 16
 
 ## Current Position
 
-Phase: 15 - Glossary intelligence expansion
-Plan: 15-01 complete
-Status: Milestone archived; waiting for next milestone definition or git/tag follow-up
-Last activity: 2026-04-08 — Archived v0.3 and refreshed top-level planning docs
+Phase: 16 - Promote API-spec tooling into the primary package
+Plan: not planned yet
+Status: Milestone initialized; ready for Phase 16 discussion and planning
+Last activity: 2026-04-08 — Created milestone v0.4 requirements and roadmap
 
 ## Session State
 
-Stopped at: Ready to define the next milestone or close out git metadata
+Stopped at: Ready to run `gsd-discuss-phase 16`
 Resume file: `None`
 
 ## Accumulated Context
