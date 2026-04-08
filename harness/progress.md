@@ -16,6 +16,13 @@
   - Phase 19 `Historical accepted-workbook comparison`
 - Mapped current milestone requirements 1:1 to phases using `PROM-01`, `PROM-02`, `QUAL-03`, and `QUAL-04`.
 - Chose to initialize the milestone directly from current `PROJECT.md` active scope without a separate research pass, because the next scope is a direct continuation of validated v0.3 capabilities rather than a new domain.
+- Added Phase 16 planning artifacts:
+  - `.planning/phases/16-promote-api-spec-tooling-into-the-primary-package/16-CONTEXT.md`
+  - `.planning/phases/16-promote-api-spec-tooling-into-the-primary-package/16-01-PLAN.md`
+- Locked Phase 16 to a minimal verified promotion target instead of a wholesale snapshot migration:
+  - promote the smallest API-spec spine that can prove generate/validate parity
+  - keep `skills/docapi-batch-runner/` repo-local for now
+  - use fixture-backed `aplAprList/show` flow as the first promotion smoke target
 
 - Completed milestone `v0.3 Team Ops & Quality Hardening` on disk and archived the milestone planning snapshot:
   - `.planning/milestones/v0.3-ROADMAP.md`

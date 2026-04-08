@@ -5,6 +5,9 @@
 - Milestone `v0.4 Promotion & Historical Quality Intelligence` is now active.
 - The current execution entrypoint is Phase 16: `Promote API-spec tooling into the primary package`.
 - `REQUIREMENTS.md`, `ROADMAP.md`, `PROJECT.md`, `MILESTONES.md`, and `STATE.md` now reflect the v0.4 planning scope.
+- Phase 16 already has context and a first executable plan:
+  - `.planning/phases/16-promote-api-spec-tooling-into-the-primary-package/16-CONTEXT.md`
+  - `.planning/phases/16-promote-api-spec-tooling-into-the-primary-package/16-01-PLAN.md`
 - GSD phases 10 and 11 are complete, and phases 12-15 are now also complete on disk.
 - `docs/ai-team-workflow.md` is the repository-level canonical AI team flow.
 - `docs/feedback-learning-loop.md` is the repository-level canonical feedback-hardening flow.
@@ -193,10 +196,12 @@
 2. Read `harness/progress.md`
 3. Read `.planning/PROJECT.md`, `.planning/REQUIREMENTS.md`, and `.planning/ROADMAP.md`
 4. Start with `Phase 16: Promote API-spec tooling into the primary package`
-5. Pick one track from `harness/feature-list.json`
-6. Verify whether the next task should stay in repo-local `skills/docapi-batch-runner/` or promote selected snapshot files into the primary package
-7. If continuing CLI productization, build on the published public repo `https://github.com/SevenThRe/docapi-tools`; the current public baseline is release `v0.1.1`
-8. If continuing multi-API throughput or quality hardening, start from `skills/docapi-batch-runner/SKILL.md`, then use:
+5. Read `.planning/phases/16-promote-api-spec-tooling-into-the-primary-package/16-CONTEXT.md`
+6. Read `.planning/phases/16-promote-api-spec-tooling-into-the-primary-package/16-01-PLAN.md`
+7. Pick one track from `harness/feature-list.json`
+8. Verify whether the next task should stay in repo-local `skills/docapi-batch-runner/` or promote selected snapshot files into the primary package
+9. If continuing CLI productization, build on the published public repo `https://github.com/SevenThRe/docapi-tools`; the current public baseline is release `v0.1.1`
+10. If continuing multi-API throughput or quality hardening, start from `skills/docapi-batch-runner/SKILL.md`, then use:
    - `skills/docapi-batch-runner/references/ai-team-role-contracts.md`
    - `skills/docapi-batch-runner/references/batch-control-plane.md`
    - `skills/docapi-batch-runner/references/stage-owned-workflow.md`
@@ -204,10 +209,10 @@
    - `skills/docapi-batch-runner/references/glossary-enrichment.md`
    - `docs/ai-team-workflow.md`
    - `docs/feedback-learning-loop.md`
-9. If the next step is feedback-driven hardening, inspect the verified example artifacts:
+11. If the next step is feedback-driven hardening, inspect the verified example artifacts:
    - `tmp_cli_runs/phase11-feedback-record.json`
    - `tmp_cli_runs/phase11-feedback-classification.json`
-10. If the next step is v0.3 follow-up validation, inspect:
+12. If the next step is v0.3 follow-up validation, inspect:
    - `tmp_cli_runs/phase9/batch-control-plane.json`
    - `tmp_cli_runs/phase9/batch-stage-workflow.json`
    - `tmp_cli_runs/phase14/multi-pattern-validation.json`

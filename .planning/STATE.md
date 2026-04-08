@@ -3,9 +3,9 @@ gsd_state_version: 1.0
 milestone: v0.3
 milestone_name: Promotion & Historical Quality Intelligence
 status: planning
-stopped_at: Ready to discuss Phase 16
-last_updated: "2026-04-08T18:00:00+09:00"
-last_activity: 2026-04-08 — Started milestone v0.4 and defined roadmap phases 16-19
+stopped_at: Ready to execute or refine plan `16-01`
+last_updated: "2026-04-08T18:08:00+09:00"
+last_activity: 2026-04-08 — Created Phase 16 context and first promotion plan
 progress:
   total_phases: 4
   completed_phases: 0
@@ -25,13 +25,13 @@ See: `.planning/PROJECT.md` (updated 2026-04-08)
 ## Current Position
 
 Phase: 16 - Promote API-spec tooling into the primary package
-Plan: not planned yet
-Status: Milestone initialized; ready for Phase 16 discussion and planning
-Last activity: 2026-04-08 — Created milestone v0.4 requirements and roadmap
+Plan: 16-01 planned
+Status: Milestone initialized; Phase 16 context and first plan are ready
+Last activity: 2026-04-08 — Defined Phase 16 promotion boundary and execution objective
 
 ## Session State
 
-Stopped at: Ready to run `gsd-discuss-phase 16`
+Stopped at: Ready to run `gsd-execute-phase 16` or refine the 16-01 plan
 Resume file: `None`
 
 ## Accumulated Context

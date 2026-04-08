@@ -29,7 +29,7 @@
 
 | Phase | Plans Complete | Status | Last Updated |
 |---|---|---|---|
-| 16 | 0 / 0 | Not Planned | 2026-04-08 |
+| 16 | 0 / 1 | Planned | 2026-04-08 |
 | 17 | 0 / 0 | Not Planned | 2026-04-08 |
 | 18 | 0 / 0 | Not Planned | 2026-04-08 |
 | 19 | 0 / 0 | Not Planned | 2026-04-08 |
@@ -45,19 +45,19 @@
 
 ## Current Status
 
-Milestone `v0.4 Promotion & Historical Quality Intelligence` is initialized and ready for phase work.
+Milestone `v0.4 Promotion & Historical Quality Intelligence` is initialized and has a first executable plan for Phase 16.
 
-Next action: discuss and plan Phase 16.
+Next action: execute or refine `16-01` before moving to Phase 17.
 
 ### Phase 16: Promote API-spec tooling into the primary package
 
 **Goal:** Move proven API-spec generation and quality-hardening capabilities out of the unpacked snapshot into the primary package surface with verification parity.
 **Requirements**: PROM-01
 **Depends on:** Phase 15
-**Plans:** 0 plans
+**Plans:** 1 plan
 
 Plans:
-- [ ] TBD (run /gsd:plan-phase 16 to break down)
+- [ ] 16-01: Promote minimal verified API-spec spine into the primary package surface
 
 **Success criteria:**
 1. The promoted primary-package surface can run the selected API-spec workflow without depending on `web-ui-spec-unpacked-20260327/` as the execution root.
