@@ -2,6 +2,9 @@
 
 ## Current State
 
+- Milestone `v0.3 Team Ops & Quality Hardening` is now active.
+- The current execution entrypoint is Phase 12: `Batch control plane and status tracking`.
+- `REQUIREMENTS.md` and `ROADMAP.md` have been reset to the v0.3 scope; v0.2 artifacts are archived under `.planning/milestones/`.
 - GSD phases 10 and 11 are now complete on disk.
 - `docs/ai-team-workflow.md` is the repository-level canonical AI team flow.
 - `docs/feedback-learning-loop.md` is the repository-level canonical feedback-hardening flow.
@@ -19,6 +22,9 @@
   - recommended user flow is shown first
   - command groups are separated into user-facing, advanced, and maintenance sections
   - `doctor` is available as a friendlier alias for `health`
+- Product-layer commands now have friendlier error messages for common mistakes:
+  - `run` explains missing target selection and multi-candidate selection failures with next-step guidance
+  - `gate --latest` explains missing run history and points users toward `run` or explicit `--run-dir`
 - `docapi init` now writes reusable defaults into `DOCAPI_HOME/cli_config.json`, and `run`/`generate`/`scan` consume those defaults automatically.
 - In a real terminal, `docapi init` now behaves like a lightweight setup wizard:
   - detects a recommended provider from current machine config when possible
@@ -125,6 +131,9 @@
 
 ## Open Decisions
 
+- Whether Phase 12 should remain a repo-local control-plane layer around `docapi-batch-runner`, or start promoting pieces into the primary package surface.
+- Whether Phase 14 should implement true reference-pattern comparison from archived accepted workbooks, or first stay at configurable validation rule sets.
+- Whether Phase 15 should treat prior generated workbooks as a first-class glossary source immediately, or defer that until code/docs ingestion is stronger.
 - Whether to isolate the desired planning/docs changes and archive/tag v0.2 now, or carry them forward into the next milestone after cleaning the worktree.
 - Whether to start the next milestone around `TEAM-*` / `QUAL-*` requirements immediately, or first promote selected snapshot capabilities into `web-ui-spec/`.
 
@@ -157,8 +166,8 @@
 
 1. Run `powershell -File scripts/init-harness.ps1`
 2. Read `harness/progress.md`
-3. Read `.planning/v0.2-MILESTONE-AUDIT.md`
-4. Decide whether to archive/tag v0.2 now or delay until the unrelated worktree changes are separated
+3. Read `.planning/PROJECT.md`, `.planning/REQUIREMENTS.md`, and `.planning/ROADMAP.md`
+4. Start with `Phase 12: Batch control plane and status tracking`
 5. Pick one track from `harness/feature-list.json`
 6. Verify whether the next task should stay in `web-ui-spec/` or promote snapshot files
 7. If continuing CLI productization, build on the published public repo `https://github.com/SevenThRe/docapi-tools`; the current public baseline is release `v0.1.1`

@@ -1,16 +1,16 @@
 ---
 gsd_state_version: 1.0
-milestone: v0.2
-milestone_name: CLI Distribution & Hot Update
-status: milestone_complete
-stopped_at: Start the next milestone when ready
-last_updated: "2026-04-08T17:02:00+09:00"
-last_activity: 2026-04-08 — Archived v0.2 milestone artifacts and prepared the repository for next-milestone planning
+milestone: v0.3
+milestone_name: Team Ops & Quality Hardening
+status: roadmap_created
+stopped_at: Ready to discuss Phase 12
+last_updated: "2026-04-08T17:10:00+09:00"
+last_activity: 2026-04-08 — Started milestone v0.3 and created roadmap phases 12-15
 progress:
-  total_phases: 7
-  completed_phases: 7
-  total_plans: 7
-  completed_plans: 7
+  total_phases: 4
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
 ---
 
 # State
@@ -20,18 +20,18 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-04-08)
 
 **Core value:** Generate trustworthy, reviewable API and UI design documents from real code and real templates without leaking sensitive source data to the cloud.
-**Current focus:** v0.2 is archived; next step is to define the next milestone and decide which TEAM/QUAL capabilities to promote next
+**Current focus:** v0.3 is initialized; next step is to operationalize batch teamwork and quality hardening starting with Phase 12
 
 ## Current Position
 
-Phase: None - all v0.2 phases complete
-Plan: n/a
-Status: Milestone archived; waiting for next milestone definition
-Last activity: 2026-04-08 — Archived v0.2 milestone files and updated milestone ledger
+Phase: 12 - Batch control plane and status tracking
+Plan: not planned yet
+Status: Milestone initialized; ready for Phase 12 discussion and planning
+Last activity: 2026-04-08 — Created milestone v0.3 requirements and roadmap
 
 ## Session State
 
-Stopped at: Choose the next milestone scope
+Stopped at: Ready to run `gsd-discuss-phase 12`
 Resume file: `None`
 
 ## Accumulated Context

@@ -5,68 +5,50 @@
 
 ## v1 Requirements
 
-### Distribution
+### Team Operations
 
-- [x] **DIST-01**: User can install the CLI on a different machine with one documented command and no manual repo clone.
-- [x] **DIST-02**: Installed CLI exposes a runnable `docapi` command on PATH and returns version/help successfully on first run.
-- [x] **DIST-03**: Installed CLI package includes the templates, config defaults, and runtime assets required for generation/export workflows.
+- [ ] **TEAM-01**: Operator can submit multiple APIs into one batch workflow and inspect stage-by-stage status for each target from shared run artifacts.
+- [ ] **TEAM-02**: Operator can route scan, draft, review, and repair stages to distinct worker roles without losing run context or artifact lineage.
 
-### Hot Update
+### Quality Hardening
 
-- [x] **UPD-01**: Installed CLI can report its current version and detect whether a newer published version exists.
-- [x] **UPD-02**: User can update an installed CLI with one command instead of reinstalling from source manually.
-- [x] **UPD-03**: Hot update preserves user-local config and does not overwrite generated artifacts by default.
-
-### Release & Deployment
-
-- [x] **REL-01**: Maintainer can run one command to build release artifacts for the CLI.
-- [x] **REL-02**: Maintainer can publish version metadata/artifacts that the install and update flow can consume.
-
-### Bootstrap & UX
-
-- [x] **BOOT-01**: User can run a first-use bootstrap or health command on a clean machine to verify the installed CLI is usable.
-- [x] **BOOT-02**: The install/update path is documented in a copy-pasteable form for users who do not have the source repo.
+- [ ] **QUAL-01**: Operator can validate generated workbooks against multiple reference patterns and receive structured pass/review/fail evidence.
+- [ ] **QUAL-02**: Writer and gates can reuse richer glossary mappings inferred from code, checked-in docs, and prior generated workbooks.
 
 ## v2 Requirements
 
-### Scale & Operations
+### Promotion & Productization
 
-- **TEAM-01**: User can process multiple APIs in a queued or parallel batch workflow with stage-by-stage status tracking.
-- **TEAM-02**: User can assign scan, draft, review, and repair stages to different agent workers with shared artifact storage.
+- **PROM-01**: Selected API-spec capabilities can be promoted from `web-ui-spec-unpacked-20260327/` into the primary package without regressing current runs.
+- **PROM-02**: Batch/team workflows can be exposed through a more operator-friendly surface than raw script invocation.
 
-### Quality Expansion
+### Quality Intelligence
 
-- **QUAL-01**: User can run workbook snapshot comparison and structural validation against multiple reference patterns.
-- **QUAL-02**: User can automatically infer richer business glossary mappings from code, docs, and prior workbooks.
+- **QUAL-03**: Feedback classifications can automatically open regression or hardening work items instead of remaining advisory only.
+- **QUAL-04**: Gates can compare current workbook snapshots against historically accepted outputs for the same API family.
 
 ## Out of Scope
 
 | Feature | Reason |
 |---------|--------|
-| Background auto-update service | Explicit user-triggered updates are safer for enterprise/local CLI deployments |
-| Browser-based installer or management UI | CLI-first packaging is the shortest path to cross-machine adoption |
-| Cloud-only distribution dependency | The project still needs a local-first and enterprise-friendly install path |
+| Browser-first orchestration console | CLI and file-driven coordination are still the fastest path for this codebase |
+| Freeform direct `.xlsx` editing as a normal repair path | Deterministic config, validation, and rule hardening remain safer and more auditable |
+| Mandatory cloud-hosted AI coordination | The project remains local-first and enterprise-oriented |
 
 ## Traceability
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| DIST-01 | Phase 5 | Complete |
-| DIST-02 | Phase 5 | Complete |
-| DIST-03 | Phase 5 | Complete |
-| UPD-01 | Phase 6 | Complete |
-| UPD-02 | Phase 6 | Complete |
-| UPD-03 | Phase 6 | Complete |
-| REL-01 | Phase 7 | Complete |
-| REL-02 | Phase 7 | Complete |
-| BOOT-01 | Phase 8 | Complete |
-| BOOT-02 | Phase 8 | Complete |
+| TEAM-01 | Phase 12 | Pending |
+| TEAM-02 | Phase 13 | Pending |
+| QUAL-01 | Phase 14 | Pending |
+| QUAL-02 | Phase 15 | Pending |
 
 **Coverage:**
-- v1 requirements: 10 total
-- Mapped to phases: 10
+- v1 requirements: 4 total
+- Mapped to phases: 4
 - Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-04-08*
-*Last updated: 2026-04-08 after starting milestone v0.2*
+*Last updated: 2026-04-08 after starting milestone v0.3*

@@ -1,5 +1,12 @@
 # Milestones
 
+## v0.3 Team Ops & Quality Hardening
+
+- Started: 2026-04-08
+- Goal: Operationalize multi-API batch work with explicit team-stage ownership, stronger validation, and richer glossary intelligence.
+- Planned phases: 12-15
+- Status: Active
+
 ## v0.2 CLI Distribution & Hot Update
 
 - Started: 2026-04-08
@@ -24,4 +31,4 @@
 - Archive: `.planning/milestones/v0.1-ROADMAP.md`, `.planning/milestones/v0.1-REQUIREMENTS.md`
 
 ---
-*Last updated: 2026-04-08 after archiving v0.2*
+*Last updated: 2026-04-08 after starting v0.3*

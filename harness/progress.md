@@ -2,6 +2,20 @@
 
 ## 2026-04-08
 
+- Started milestone `v0.3 Team Ops & Quality Hardening` as the next planning cycle after archiving v0.2.
+- Rewrote the active planning files for the new milestone:
+  - `.planning/PROJECT.md`
+  - `.planning/REQUIREMENTS.md`
+  - `.planning/ROADMAP.md`
+  - `.planning/STATE.md`
+  - `.planning/MILESTONES.md`
+- Scoped the next roadmap to four phases:
+  - Phase 12 `Batch control plane and status tracking`
+  - Phase 13 `Stage-owned team workflow execution`
+  - Phase 14 `Multi-pattern workbook validation`
+  - Phase 15 `Glossary intelligence expansion`
+- Mapped current milestone requirements 1:1 to phases using `TEAM-01`, `TEAM-02`, `QUAL-01`, and `QUAL-02`.
+
 - Formalized the follow-up AI orchestration work under GSD phases 10 and 11 instead of jumping straight from executor work into feedback mechanics.
 - Added repository-level workflow documentation:
   - `docs/ai-team-workflow.md`
@@ -38,6 +52,10 @@
   - `docapi --help` now highlights the recommended user flow first
   - help text now separates user-facing commands, advanced commands, and maintenance commands
   - added `docapi doctor` as a user-friendly alias of `docapi health`
+- Improved user-facing error messages for the product-layer CLI:
+  - `docapi run` now explains missing target selection in plain language and gives a concrete example command
+  - `docapi run` now explains multi-candidate non-interactive failures by pointing users to `--pick <n>` or `docapi scan`
+  - `docapi gate --latest` now explains missing run history by telling users to run `docapi run ...` first or pass `--run-dir`
 - `docapi init` now behaves more like a setup wizard in a real terminal:
   - detects a recommended provider from the current machine when available
   - uses that provider as the suggested default during setup
@@ -48,6 +66,9 @@
   - targeted regression suites now pass (`17 passed`, `15 passed`, and `31 passed` in broader earlier runs)
   - real command flow verified with `init --json`, `config --json`, `config --output-dir ... --provider openai --json`, and `config --reset --json`
   - verified `docapi --help` now shows the recommended user flow and `docapi doctor --json` works as a health alias
+- Verified the new user-facing error layer:
+  - targeted regression suite now passes with the new error tests (`20 passed`)
+  - confirmed real command output for `docapi run` with no target and `docapi gate --latest` with no runs now shows user guidance instead of raw internal wording
 - Extended the repo-local `skills/docapi-batch-runner/` skill with deterministic batch planning:
   - added `scripts/plan_docapi_batch.py`
   - added `references/target-list-format.md`
@@ -273,6 +294,8 @@
 - `python -m py_compile skills\docapi-batch-runner\scripts\ingest_docapi_feedback.py skills\docapi-batch-runner\scripts\classify_docapi_feedback.py`
 - `node C:\Users\ISI202502\.codex\get-shit-done\bin\gsd-tools.cjs phase complete 10`
 - `node C:\Users\ISI202502\.codex\get-shit-done\bin\gsd-tools.cjs phase complete 11`
+- `node C:\Users\ISI202502\.codex\get-shit-done\bin\gsd-tools.cjs init new-milestone`
+- `node C:\Users\ISI202502\.codex\get-shit-done\bin\gsd-tools.cjs milestone complete v0.2 --name "CLI Distribution & Hot Update"`
 - `python -m py_compile web-ui-spec-unpacked-20260327/scripts/generate_api_spec.py`
 - `python web-ui-spec-unpacked-20260327/scripts/generate_api_spec.py output/gaibudatatorikomi_show_api_config_v4.json -p web-ui-spec-unpacked-20260327/configs/project_config.json -o output/API設計書-外部データ取込-表示_修正版v5.xlsx`
 - `python web-ui-spec-unpacked-20260327/scripts/validate_api_workbook.py output/API設計書-外部データ取込-表示_修正版v5.xlsx -o output/API設計書-外部データ取込-表示_修正版v5_validation.json`
