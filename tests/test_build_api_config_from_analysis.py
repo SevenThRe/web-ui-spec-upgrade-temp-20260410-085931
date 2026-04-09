@@ -314,6 +314,100 @@ def test_build_api_config_specializes_concrete_gaibudatatorikomi_syainkoumoku_co
     assert detail_steps[2]["content"][1]["type"] == "mybatis_sql"
 
 
+def test_build_api_config_specializes_concrete_gaibudatatorikomi_syainkoumoku_error_check() -> None:
+    project_config = _load_json(PROJECT_CONFIG_PATH)
+    analysis_payload = {
+        "feature": "/api/gaibuDataTorikomiSyainKoumoku/errorCheck",
+        "request_params": [{"name": "functionId"}, {"name": "itemAssignment"}],
+        "response_params": [{"name": "data"}],
+    }
+
+    config = build_api_config(
+        analysis_payload,
+        project_config,
+        overrides={
+            "cover": {
+                "create_date": "2026-04-09",
+                "update_date": "2026-04-09",
+            }
+        },
+    )
+
+    assert config["cover"]["feature_name"] == "外部データ取込(社員項目)"
+    assert config["cover"]["api_name"] == "外部データ取込(社員項目)取込前エラーチェックを実行する"
+    assert config["cover"]["api_id"] == "api/gaibuDataTorikomiSyainKoumoku/errorCheck"
+    assert config["sequence"]["steps"][0]["communication"] == "errorCheck"
+    assert config["sequence"]["steps"][2]["description"] == "社員項目取込の履歴・代表項目・申請条件チェックを実行する"
+    assert config["sequence"]["steps"][4]["db_accesses"] == [
+        {"op": "w", "table": "process_results"},
+        {"op": "w", "table": "process_results_details"},
+        {"op": "r", "table": "process_results"},
+        {"op": "r", "table": "process_results_details"},
+    ]
+
+    assert [param["param_name"] for param in config["request_params"][:4]] == [
+        "functionId",
+        "subfunctionId",
+        "childSubfunctionId",
+        "syugyoTaikei",
+    ]
+    item_assignment = next(param for param in config["request_params"] if param["param_name"] == "itemAssignment")
+    assert [child["param_name"] for child in item_assignment["children"]] == [
+        "col",
+        "colName",
+        "key",
+        "isKey",
+        "targetItemName",
+        "dataTypeStoreJson",
+    ]
+    file_property = next(param for param in config["request_params"] if param["param_name"] == "fileProperty")
+    assert file_property["children"][0]["param_name"] == "fileCharset"
+    assert file_property["children"][-1]["param_name"] == "normalUpdate"
+
+    response_data = config["response_params"][0]
+    assert response_data["param_name"] == "data"
+    assert [child["param_name"] for child in response_data["children"][:7]] == [
+        "errorCheckProcessId",
+        "processId",
+        "processStatusClass",
+        "downloadable",
+        "successCount",
+        "warningCount",
+        "failCount",
+    ]
+    row_results = next(child for child in response_data["children"] if child["param_name"] == "rowResults")
+    row_store = next(child for child in row_results["children"] if child["param_name"] == "rowStore")
+    assert [child["param_name"] for child in row_store["children"]] == ["status", "value", "messagecd"]
+
+    detail_steps = config["processing_detail"]["steps"]
+    assert [step["title"] for step in detail_steps] == [
+        "エラーチェックリクエストを受信する",
+        "検証対象を正規化する",
+        "共通バリデーションを実行する",
+        "検証結果を後処理する",
+        "エラーチェック結果を永続化する",
+        "永続化済み結果を返却する",
+    ]
+    assert detail_steps[4]["content"][1]["type"] == "mybatis_sql"
+    assert detail_steps[4]["content"][2]["type"] == "mybatis_sql"
+
+
+def test_build_api_config_rejects_unknown_gaibudatatorikomi_error_check_without_specialization() -> None:
+    project_config = _load_json(PROJECT_CONFIG_PATH)
+    analysis_payload = {
+        "feature": "/api/gaibuDataTorikomiUnknown/errorCheck",
+        "request_params": [{"name": "functionId"}],
+        "response_params": [{"name": "data"}],
+    }
+
+    try:
+        build_api_config(analysis_payload, project_config)
+    except ValueError as exc:
+        assert "errorCheck API は generic fallback を禁止" in str(exc)
+    else:
+        raise AssertionError("expected ValueError for unsupported gaibuDataTorikomi errorCheck specialization")
+
+
 def test_build_api_config_rejects_unknown_gaibudatatorikomi_config_load_without_specialization() -> None:
     project_config = _load_json(PROJECT_CONFIG_PATH)
     analysis_payload = {

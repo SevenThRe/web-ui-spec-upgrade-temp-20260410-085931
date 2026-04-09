@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="docapi-grad" x1="10" x2="54" y1="10" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0f766e" />
+      <stop offset="1" stop-color="#f59e0b" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="18" fill="#111111" />
+  <path
+    fill="url(#docapi-grad)"
+    d="M18 16h18c10.49 0 18 7.42 18 16s-7.51 16-18 16H18zm14 10h-8v12h8c5.1 0 8.5-2.52 8.5-6s-3.4-6-8.5-6z"
+  />
+  <path
+    fill="#f4efe5"
+    d="M20 46h14.5c9.3 0 15.5-5.44 15.5-14S43.8 18 34.5 18H20v4h13.8c6.23 0 10.2 3.74 10.2 10s-3.97 10-10.2 10H20z"
+    opacity=".86"
+  />
+</svg>

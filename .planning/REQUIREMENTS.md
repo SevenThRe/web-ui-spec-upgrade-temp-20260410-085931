@@ -40,6 +40,11 @@
 - **QUAL-05**: Feedback-driven hardening can automatically update allowlisted writer or gate rule packs after approval.
 - **QUAL-06**: Historical workbook comparison can learn family baselines from more than one accepted output generation.
 
+### Shared Component UI Specifications
+
+- **QUAL-07**: The promoted `web-ui-spec` pipeline can generate a shared-component UI-spec workbook from curated workbook structure plus Vue component evidence, covering cover/header linkage, external overview, layout-object catalog, and internal prop/event/example blocks without forcing page/API-only assumptions.
+- **QUAL-08**: Component-mode validation can compare workbook contract blocks against extracted Vue evidence and report drift explicitly, including prop/event mismatches and unresolved illustration placeholders.
+
 ## Out of Scope
 
 | Feature | Reason |
@@ -58,6 +63,8 @@
 | QUAL-04 | Phase 19 | Complete |
 | QUAL-05 | Phase 30 | Complete |
 | QUAL-06 | Phase 30 | Complete |
+| QUAL-07 | Phase 31 | Planned |
+| QUAL-08 | Phase 31 | Planned |
 | PROD-05 | Phase 20 | Complete |
 | UX-03 | Phase 21 | Complete |
 | UX-04 | Phase 22 | Complete |
@@ -71,10 +78,10 @@
 
 **Coverage:**
 - v1 requirements: 5 total
-- v2 requirements: 11 total
-- Mapped to phases: 16
+- v2 requirements: 13 total
+- Mapped to phases: 18
 - Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-04-08*
-*Last updated: 2026-04-09 after completing Phase 30*
+*Last updated: 2026-04-09 after planning Phase 31*

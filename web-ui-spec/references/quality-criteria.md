@@ -17,3 +17,12 @@
 - [ ] エラー後の復帰動作が明記されている
 - [ ] API レスポンスの条件分岐（null時、フラグ値による表示切替等）が詳細
 - [ ] 境界条件が明記されている（最大件数、文字数制限等）
+
+## shared_component の品質ゲート
+
+- `shared_component` では `内部-処理詳細` に props、events、usage example、visual rules が揃っていることが必須
+- 必須 prop / event 行の欠落は `ERROR`
+- workbook 名とコード名の drift は `WARNING`
+  - canonical case: `repeatDrag` と `repeatDragFlag`
+- `[ILLUSTRATION PLACEHOLDER] ` で始まるセルは `WARNING`
+  - 図解がまだ未投入であることをレビュー時に明示し、後続差し替えを促す

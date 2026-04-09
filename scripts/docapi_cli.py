@@ -10,6 +10,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import warnings
 from datetime import datetime, timezone
@@ -34,6 +35,7 @@ from scripts.docapi_cli_runs import (
 from scripts.runtime_support import (
     DEFAULT_TOOL_VERSION,
     collect_health_report,
+    resolve_docapi_home,
     render_health_report,
     resolve_config_path,
     resolve_user_config_path,
@@ -639,6 +641,297 @@ def _normalize_optional_path(value: str | None) -> str | None:
     return _normalize_optional_path_impl(value)
 
 
+def normalize_optional_path(value: str | None) -> str | None:
+    return _normalize_optional_path(value)
+
+
+def load_aliases_config() -> dict[str, Any]:
+    alias_path = resolve_user_config_path("aliases.json")
+    if not alias_path.exists():
+        return {}
+    return load_json(alias_path)
+
+
+def empty_aliases_config() -> dict[str, Any]:
+    return {
+        "$schema": "aliases",
+        "$description": "User-local docapi aliases and integration defaults.",
+        "default_alias": "",
+        "roots": {
+            "front_root": "",
+            "back_root": "",
+        },
+        "gitnexus": {
+            "enabled": False,
+            "command": "",
+            "front_repo": "",
+            "back_repo": "",
+        },
+        "scopes": {},
+    }
+
+
+def load_aliases_config_or_default() -> dict[str, Any]:
+    payload = load_aliases_config()
+    if not payload:
+        return empty_aliases_config()
+    normalized = empty_aliases_config()
+    normalized.update(payload)
+    normalized["roots"] = {**empty_aliases_config()["roots"], **(payload.get("roots") or {})}
+    normalized["gitnexus"] = {**empty_aliases_config()["gitnexus"], **(payload.get("gitnexus") or {})}
+    normalized["scopes"] = dict(payload.get("scopes") or {})
+    return normalized
+
+
+def write_aliases_config(payload: dict[str, Any]) -> Path:
+    alias_path = resolve_user_config_path("aliases.json")
+    alias_path.parent.mkdir(parents=True, exist_ok=True)
+    alias_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return alias_path
+
+
+def default_alias_name(alias_payload: dict[str, Any]) -> str | None:
+    value = str(alias_payload.get("default_alias") or "").strip()
+    return value or None
+
+
+def find_candidate_roots(start: Path | None = None) -> dict[str, str | None]:
+    cursor = (start or Path.cwd()).expanduser().resolve()
+    search_roots = [cursor, *cursor.parents]
+    back_root: Path | None = None
+    front_root: Path | None = None
+
+    for base in search_roots:
+        candidates = [base]
+        try:
+            candidates.extend(child for child in base.iterdir() if child.is_dir())
+        except OSError:
+            continue
+        for candidate in candidates:
+            if back_root is None:
+                java_root = candidate / "src" / "main" / "java"
+                if java_root.exists():
+                    back_root = java_root.resolve()
+            if front_root is None:
+                for relative in (
+                    Path("src"),
+                    Path("front") / "src",
+                    Path("frontend") / "src",
+                    Path("web") / "src",
+                ):
+                    front_candidate = candidate / relative
+                    if front_candidate.exists():
+                        front_root = front_candidate.resolve()
+                        break
+            if back_root and front_root:
+                return {
+                    "back_root": str(back_root),
+                    "front_root": str(front_root),
+                }
+
+    return {
+        "back_root": str(back_root) if back_root else None,
+        "front_root": str(front_root) if front_root else None,
+    }
+
+
+def infer_target_mode(raw_target: str) -> str:
+    value = raw_target.strip()
+    lowered = value.lower()
+    if lowered.startswith("/api/") or lowered.startswith("api/"):
+        return "api"
+    if any(sep in value for sep in ("\\", "/")) or lowered.endswith(".java"):
+        return "path"
+    return "package"
+
+
+def _serialize_capability_default(value: Any) -> Any:
+    if value is argparse.SUPPRESS:
+        return None
+    if value is None:
+        return None
+    if isinstance(value, (bool, int, float)):
+        return value
+    if isinstance(value, str):
+        return value
+    if isinstance(value, (list, tuple)):
+        return [_serialize_capability_default(item) for item in value]
+    return str(value)
+
+
+def _serialize_capability_argument(action: argparse.Action) -> dict[str, Any] | None:
+    if isinstance(action, (argparse._HelpAction, argparse._VersionAction, argparse._SubParsersAction)):
+        return None
+
+    help_text = None if action.help in {None, argparse.SUPPRESS} else str(action.help)
+    positional = not bool(action.option_strings)
+    choices = None
+    if action.choices is not None and not isinstance(action.choices, dict):
+        choices = [str(choice) for choice in action.choices]
+
+    return {
+        "name": str(action.dest),
+        "flags": list(action.option_strings),
+        "required": bool(action.required),
+        "positional": positional,
+        "help": help_text,
+        "choices": choices,
+        "default": _serialize_capability_default(action.default),
+        "nargs": None if action.nargs is None else str(action.nargs),
+        "metavar": None if action.metavar is None else str(action.metavar),
+    }
+
+
+def _find_subparsers_action(parser: argparse.ArgumentParser) -> argparse._SubParsersAction | None:
+    for action in parser._actions:
+        if isinstance(action, argparse._SubParsersAction):
+            return action
+    return None
+
+
+def _serialize_command_capability(
+    parser: argparse.ArgumentParser,
+    *,
+    name: str,
+    parent_path: Sequence[str],
+    help_text: str | None,
+    hidden: bool,
+) -> dict[str, Any]:
+    path = [*parent_path, name]
+    subparsers_action = _find_subparsers_action(parser)
+    arguments = [
+        payload
+        for action in parser._actions
+        if (payload := _serialize_capability_argument(action)) is not None
+    ]
+    subcommands: list[dict[str, Any]] = []
+    if subparsers_action is not None:
+        hidden_by_name = {
+            str(choice.dest): choice.help == argparse.SUPPRESS
+            for choice in subparsers_action._choices_actions
+        }
+        help_by_name = {
+            str(choice.dest): None if choice.help == argparse.SUPPRESS else str(choice.help)
+            for choice in subparsers_action._choices_actions
+        }
+        for child_name, child_parser in subparsers_action.choices.items():
+            subcommands.append(
+                _serialize_command_capability(
+                    child_parser,
+                    name=child_name,
+                    parent_path=path,
+                    help_text=help_by_name.get(child_name),
+                    hidden=hidden_by_name.get(child_name, False),
+                )
+            )
+
+    return {
+        "name": name,
+        "path": path,
+        "command": " ".join(path),
+        "help": help_text,
+        "description": parser.description,
+        "hidden": hidden,
+        "arguments": arguments,
+        "subcommands": subcommands,
+        "leaf": len(subcommands) == 0,
+    }
+
+
+def build_capability_matrix(*, include_hidden: bool = False) -> dict[str, Any]:
+    parser = build_parser()
+    subparsers_action = _find_subparsers_action(parser)
+    if subparsers_action is None:
+        return {
+            "tool_name": TOOL_NAME,
+            "tool_version": TOOL_VERSION,
+            "commands": [],
+            "global_options": [],
+        }
+
+    global_options = [
+        payload
+        for action in parser._actions
+        if (payload := _serialize_capability_argument(action)) is not None
+    ]
+    hidden_by_name = {
+        str(choice.dest): choice.help == argparse.SUPPRESS
+        for choice in subparsers_action._choices_actions
+    }
+    help_by_name = {
+        str(choice.dest): None if choice.help == argparse.SUPPRESS else str(choice.help)
+        for choice in subparsers_action._choices_actions
+    }
+
+    commands: list[dict[str, Any]] = []
+    for name, child_parser in subparsers_action.choices.items():
+        hidden = hidden_by_name.get(name, False)
+        if hidden and not include_hidden:
+            continue
+        commands.append(
+            _serialize_command_capability(
+                child_parser,
+                name=name,
+                parent_path=[],
+                help_text=help_by_name.get(name),
+                hidden=hidden,
+            )
+        )
+
+    return {
+        "tool_name": TOOL_NAME,
+        "tool_version": TOOL_VERSION,
+        "commands": commands,
+        "global_options": global_options,
+    }
+
+
+def build_doctor_report() -> dict[str, Any]:
+    health_report = collect_health_report()
+    docapi_home = Path(health_report["docapi_home"])
+    bin_dir = docapi_home / "bin"
+    alias_path = resolve_user_config_path("aliases.json")
+    alias_payload = load_aliases_config()
+    alias_names = sorted((alias_payload.get("scopes") or {}).keys()) if alias_payload else []
+    default_alias = default_alias_name(alias_payload) if alias_payload else None
+    detected_roots = find_candidate_roots()
+
+    checks: list[dict[str, Any]] = list(health_report["checks"])
+    checks.append(
+        {
+            "name": "aliases",
+            "path": str(alias_path),
+            "required": False,
+            "status": "pass" if alias_path.exists() else "warn",
+        }
+    )
+
+    suggestions: list[str] = []
+    if not alias_path.exists():
+        suggestions.append("Create a portal workspace from the UI or write DOCAPI_HOME/aliases.json.")
+    if not detected_roots["back_root"]:
+        suggestions.append("Set a backend root in cli_config.json or create a portal workspace alias.")
+
+    status = health_report["status"]
+    if status == "pass" and any(check["status"] == "warn" for check in checks):
+        status = "warn"
+
+    return {
+        "status": status,
+        "tool_version": health_report["tool_version"],
+        "python_executable": health_report["python_executable"],
+        "python_version": health_report["python_version"],
+        "runtime_root": health_report["runtime_root"],
+        "docapi_home": health_report["docapi_home"],
+        "bin_dir": str(bin_dir),
+        "detected_roots": detected_roots,
+        "aliases": alias_names,
+        "default_alias": default_alias,
+        "checks": checks,
+        "suggestions": suggestions,
+    }
+
+
 def _normalize_choice(value: str | None, *, choices: set[str], field_name: str) -> str | None:
     return _normalize_choice_impl(value, choices=choices, field_name=field_name)
 
@@ -864,6 +1157,114 @@ def build_run_summary(run_dir: Path) -> dict[str, Any]:
     )
 
 
+def _upsert_alias_scope(
+    *,
+    alias_name: str,
+    back_root: str | None,
+    front_root: str | None,
+    label: str | None,
+    portal_visible: bool | None,
+    set_default: bool,
+) -> dict[str, Any]:
+    payload = load_aliases_config_or_default()
+    scope = dict(payload["scopes"].get(alias_name) or {})
+    roots = dict(scope.get("roots") or {})
+
+    if back_root is not None:
+        roots["back_root"] = back_root
+    if front_root is not None:
+        roots["front_root"] = front_root
+    scope["roots"] = roots
+
+    if label is not None:
+        scope["display_label"] = label
+    elif not scope.get("display_label"):
+        scope["display_label"] = alias_name
+
+    if portal_visible is not None:
+        scope["portal_visible"] = bool(portal_visible)
+    elif "portal_visible" not in scope:
+        scope["portal_visible"] = True
+
+    payload["scopes"][alias_name] = scope
+    if set_default or not payload.get("default_alias"):
+        payload["default_alias"] = alias_name
+
+    alias_path = write_aliases_config(payload)
+    return {
+        "path": str(alias_path),
+        "default_alias": payload.get("default_alias") or None,
+        "scope": scope,
+    }
+
+
+def run_alias_list_stage(args: argparse.Namespace) -> int:
+    payload = load_aliases_config_or_default()
+    aliases = payload.get("scopes") or {}
+    result = {
+        "aliases": sorted(aliases),
+        "default_alias": default_alias_name(payload),
+        "path": str(resolve_user_config_path("aliases.json")),
+    }
+    if getattr(args, "json", False):
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return 0
+
+    print(f"aliases file: {result['path']}")
+    if not result["aliases"]:
+        print("aliases: (none)")
+        return 0
+    print("aliases:")
+    for name in result["aliases"]:
+        marker = " (default)" if name == result["default_alias"] else ""
+        print(f"- {name}{marker}")
+    return 0
+
+
+def run_alias_show_stage(args: argparse.Namespace) -> int:
+    payload = load_aliases_config_or_default()
+    alias_name = str(args.name).strip()
+    scopes = payload.get("scopes") or {}
+    if alias_name not in scopes:
+        available = ", ".join(sorted(scopes)) if scopes else "(none)"
+        raise ValueError(f"Alias not found: {alias_name}\nAvailable aliases: {available}")
+    result = {
+        "name": alias_name,
+        "default": alias_name == default_alias_name(payload),
+        "config": scopes[alias_name],
+    }
+    if getattr(args, "json", False):
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return 0
+
+    print(f"name: {result['name']}")
+    print(f"default: {'yes' if result['default'] else 'no'}")
+    print(json.dumps(result["config"], ensure_ascii=False, indent=2))
+    return 0
+
+
+def run_alias_use_stage(args: argparse.Namespace) -> int:
+    payload = load_aliases_config_or_default()
+    alias_name = str(args.name).strip()
+    scopes = payload.get("scopes") or {}
+    if alias_name not in scopes:
+        available = ", ".join(sorted(scopes)) if scopes else "(none)"
+        raise ValueError(f"Alias not found: {alias_name}\nAvailable aliases: {available}")
+    payload["default_alias"] = alias_name
+    alias_path = write_aliases_config(payload)
+    result = {
+        "status": "completed",
+        "default_alias": alias_name,
+        "path": str(alias_path),
+    }
+    if getattr(args, "json", False):
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    else:
+        print(f"default alias: {alias_name}")
+        print(f"aliases file: {alias_path}")
+    return 0
+
+
 def run_init_stage(args: argparse.Namespace) -> int:
     source_config = resolve_config_path("project_config.json")
     target_config = resolve_user_config_path("project_config.json")
@@ -873,6 +1274,9 @@ def run_init_stage(args: argparse.Namespace) -> int:
 
     existing_cli_config = load_cli_config()
     interactive = not getattr(args, "json", False) and sys.stdin.isatty()
+    explicit_back_root = _normalize_optional_path(getattr(args, "back_root", None))
+    explicit_front_root = _normalize_optional_path(getattr(args, "front_root", None))
+    explicit_output_dir = _normalize_optional_path(getattr(args, "output_dir", None))
 
     if (not target_config.exists()) or getattr(args, "force", False):
         shutil.copy2(source_config, target_config)
@@ -883,10 +1287,26 @@ def run_init_stage(args: argparse.Namespace) -> int:
         cli_config = build_cli_config_payload(
             {
                 **existing_cli_config,
-                "output_dir": existing_cli_config.get("output_dir") or str((Path.cwd() / "output").resolve()),
+                "back_root": explicit_back_root or existing_cli_config.get("back_root"),
+                "front_root": explicit_front_root or existing_cli_config.get("front_root"),
+                "output_dir": explicit_output_dir
+                or existing_cli_config.get("output_dir")
+                or str((Path.cwd() / "output").resolve()),
             }
         )
     cli_config_path = save_cli_config(cli_config)
+
+    alias_meta: dict[str, Any] | None = None
+    alias_name = str(getattr(args, "alias_name", "") or "").strip()
+    if alias_name:
+        alias_meta = _upsert_alias_scope(
+            alias_name=alias_name,
+            back_root=explicit_back_root or cli_config.get("back_root"),
+            front_root=explicit_front_root or cli_config.get("front_root"),
+            label=str(getattr(args, "label", "") or "").strip() or None,
+            portal_visible=getattr(args, "portal_visible", None),
+            set_default=bool(getattr(args, "set_default", False)),
+        )
 
     payload = {
         "status": "initialized" if getattr(args, "force", False) or not had_cli_config else "exists",
@@ -895,11 +1315,17 @@ def run_init_stage(args: argparse.Namespace) -> int:
         "cli_config_path": str(cli_config_path),
         "cli_config": cli_config,
     }
+    if alias_meta is not None:
+        payload["aliases_path"] = alias_meta["path"]
+        payload["default_alias"] = alias_meta["default_alias"]
+        payload["alias_name"] = alias_name
     if getattr(args, "json", False):
         print(json.dumps(payload, ensure_ascii=False, indent=2))
     else:
         print(f"project config: {target_config}")
         print(f"cli config: {cli_config_path}")
+        if alias_meta is not None:
+            print(f"aliases: {alias_meta['path']}")
         print("")
         print(render_cli_config_summary(cli_config))
     return 0
@@ -2369,6 +2795,22 @@ def run_glossary_stage(args: argparse.Namespace) -> int:
     return 0
 
 
+def run_server_stage(args: argparse.Namespace) -> int:
+    from scripts.docapi_portal import serve_portal
+
+    serve_portal(
+        host=args.host,
+        port=args.port,
+        state_dir=args.state_dir,
+        artifact_ttl_seconds=args.artifact_ttl_seconds,
+    )
+    return 0
+
+
+def run_portal_stage(args: argparse.Namespace) -> int:
+    return run_server_stage(args)
+
+
 def run_cleanup_stage(args: argparse.Namespace) -> int:
     from scripts.workspace_cleanup import apply_cleanup_plan, build_cleanup_plan
 
@@ -2471,9 +2913,40 @@ def build_parser() -> argparse.ArgumentParser:
         help="Initialize editable user config under DOCAPI_HOME",
         description="Bootstrap project and CLI defaults under DOCAPI_HOME. In a normal terminal this behaves like a lightweight setup wizard.",
     )
+    init_parser.add_argument("--back-root", help="Optional backend root to store in cli_config and aliases.json")
+    init_parser.add_argument("--front-root", help="Optional frontend root to store in cli_config and aliases.json")
+    init_parser.add_argument("--output-dir", help="Optional output directory to store in cli_config")
+    init_parser.add_argument("--alias-name", default=None, help="Optional workspace alias to create/update in aliases.json")
+    init_parser.add_argument("--label", default=None, help="Human-friendly label stored with the alias for portal display")
+    visibility_group = init_parser.add_mutually_exclusive_group()
+    visibility_group.add_argument("--portal-visible", dest="portal_visible", action="store_true", help="Expose the alias in the portal workspace list")
+    visibility_group.add_argument("--portal-hidden", dest="portal_visible", action="store_false", help="Hide the alias from the portal workspace list")
+    init_parser.set_defaults(portal_visible=None)
+    init_parser.add_argument("--set-default", action="store_true", help="Set the created alias as the default alias")
     init_parser.add_argument("--force", action="store_true", help="Overwrite existing user project_config.json")
     init_parser.add_argument("--json", action="store_true", help="Render the init result as JSON")
     init_parser.set_defaults(handler=run_init_stage, command_name="init")
+
+    alias_parser = subparsers.add_parser(
+        "alias",
+        help="Manage saved portal workspace aliases",
+        description="Inspect or change DOCAPI_HOME/aliases.json.",
+    )
+    alias_subparsers = alias_parser.add_subparsers(dest="alias_command", required=True)
+
+    alias_list_parser = alias_subparsers.add_parser("list", help="List saved aliases")
+    alias_list_parser.add_argument("--json", action="store_true", help="Render aliases as JSON")
+    alias_list_parser.set_defaults(handler=run_alias_list_stage, command_name="alias")
+
+    alias_show_parser = alias_subparsers.add_parser("show", help="Show a saved alias")
+    alias_show_parser.add_argument("name", help="Alias name")
+    alias_show_parser.add_argument("--json", action="store_true", help="Render alias config as JSON")
+    alias_show_parser.set_defaults(handler=run_alias_show_stage, command_name="alias")
+
+    alias_use_parser = alias_subparsers.add_parser("use", help="Set the default alias")
+    alias_use_parser.add_argument("name", help="Alias name")
+    alias_use_parser.add_argument("--json", action="store_true", help="Render the update result as JSON")
+    alias_use_parser.set_defaults(handler=run_alias_use_stage, command_name="alias")
 
     config_parser = subparsers.add_parser(
         "config",
@@ -2518,6 +2991,27 @@ def build_parser() -> argparse.ArgumentParser:
     config_parser.add_argument("--wizard", action="store_true", help="Re-run the interactive setup wizard for CLI defaults")
     config_parser.add_argument("--json", action="store_true", help="Render the config payload as JSON")
     config_parser.set_defaults(handler=run_config_stage, command_name="config")
+
+    server_parser = subparsers.add_parser(
+        "server",
+        help="Start the internal docapi portal server",
+        description="Serve the integrated portal backend and static portal UI bundle.",
+    )
+    server_parser.add_argument("--host", default="0.0.0.0", help="Bind address for the docapi server")
+    server_parser.add_argument("--port", type=int, default=7777, help="Bind port for the docapi server")
+    server_parser.add_argument("--state-dir", default=None, help="Directory for portal SQLite state and retained artifacts")
+    server_parser.add_argument("--artifact-ttl-seconds", type=int, default=0, help="Expiry TTL for non-retained artifacts")
+    server_parser.set_defaults(handler=run_server_stage, command_name="server")
+
+    portal_parser = subparsers.add_parser(
+        "portal",
+        help=argparse.SUPPRESS,
+    )
+    portal_parser.add_argument("--host", default="0.0.0.0", help=argparse.SUPPRESS)
+    portal_parser.add_argument("--port", type=int, default=7777, help=argparse.SUPPRESS)
+    portal_parser.add_argument("--state-dir", default=None, help=argparse.SUPPRESS)
+    portal_parser.add_argument("--artifact-ttl-seconds", type=int, default=0, help=argparse.SUPPRESS)
+    portal_parser.set_defaults(handler=run_portal_stage, command_name="portal")
 
     runs_parser = subparsers.add_parser(
         "runs",

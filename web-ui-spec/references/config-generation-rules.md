@@ -59,6 +59,26 @@
 
 ## 7.3 processing.apis の生成ルール
 
+共有Vueコンポーネント由来の `内部-処理詳細` は、`processing.apis` ではなくトップレベルの `component_contract` を使用する。
+
+```json
+"component_contract": {
+  "mode": "shared_component",
+  "component_id": "itemBox",
+  "component_name": "項目表示ボックス（itemBox）",
+  "summary": "パラメータにより、活性・非活性、表示・非表示を制御する",
+  "props": [],
+  "events": [],
+  "usage_example": { "lines": [] },
+  "visual_rules": [],
+  "drift_candidates": []
+}
+```
+
+- `screens` / `screen_layouts` は引き続き `表紙` / `外部-機能概要` / `外部-画面レイアウト-*` の生成に使う
+- `component_contract` は `内部-処理詳細` の共有コンポーネント専用入口として使う
+- 共有コンポーネントのために `processing.apis` へ擬似的な API リクエスト/レスポンスを書いてはいけない
+
 ### `notes`（※注記行）の生成基準
 以下の条件のいずれかに該当する場合は**必ず**`notes`に追記する:
 
@@ -96,3 +116,17 @@ response_paramのAA列は「その行の表示条件」のみ記載する。
 | composable引数 / request body のキー | `request_params[].name` |
 | レスポンスの .then() での ref代入 | `response_params[].screen_item` + `response_param` |
 | v-if / v-show / 条件分岐 | `notes` または `response_params[].note` |
+
+## 7.5 shared_component の追加ルール
+
+`component_contract.mode == "shared_component"` の場合は以下を守る:
+
+| コード/参照元 | Configの対応フィールド |
+|-------------|----------------------|
+| `defineProps(...)` | `component_contract.props[]` |
+| `defineEmits(...)` + `emit(...)` 呼び出し | `component_contract.events[]` |
+| 利用例コード | `component_contract.usage_example.lines[]` |
+| 背景色・幅設定などの表示ルール | `component_contract.visual_rules[]` |
+| ワークブック名とコード名の差分 | `component_contract.drift_candidates[]` |
+
+特に `itemBox` では、ワークブックの `repeatDrag` とコードの `repeatDragFlag` を別名のまま保持し、`drift_candidates` で明示する。

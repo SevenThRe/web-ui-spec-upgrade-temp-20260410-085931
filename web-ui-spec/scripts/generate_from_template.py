@@ -64,6 +64,9 @@ LAYOUT_PROTO = {
 
 # マージパターン（E:Q + R:AT の同一行マージ）
 MERGE_EQ_RAT = [('E', 'Q'), ('R', 'AT')]
+COMPONENT_PROP_ROWS = [row for row in range(14, 42) if row not in (22, 40)]
+COMPONENT_USAGE_ROWS = list(range(67, 87))
+COMPONENT_FAMILY_START_ROW = 123
 
 # 分页境界線の間隔（行数）と最初の境界行
 PAGE_SEP_FIRST = 51    # 最初の分页境界行（ヘッダー7行 + コンテンツ44行）
@@ -157,6 +160,7 @@ class TemplateGenerator:
 
     def __init__(self, config, template_path=None):
         self.config = config
+        self.shared_component_mode = self._is_shared_component_mode()
 
         if template_path is None:
             template_path = Path(__file__).parent.parent / "assets" / "template_clean.xlsx"
@@ -178,7 +182,8 @@ class TemplateGenerator:
             None,
         )
 
-        self._strip_images()
+        if not self.shared_component_mode:
+            self._strip_images()
 
     def _strip_images(self):
         """全シートから画像を除去"""
@@ -186,6 +191,10 @@ class TemplateGenerator:
             ws = self.wb[sname]
             if hasattr(ws, '_images'):
                 ws._images = []
+
+    def _is_shared_component_mode(self):
+        component_contract = self.config.get("component_contract", {}) or {}
+        return component_contract.get("mode") == "shared_component"
 
     # ----------------------------------------------------------------
     # プロトタイプ行操作
@@ -309,6 +318,7 @@ class TemplateGenerator:
             return
         ws = self.wb["外部-機能概要"]
         overview = self.config.get("overview", {})
+        self._clear_overview_dynamic_values(ws)
 
         # H9: 機能概要説明文
         description = overview.get("description", "")
@@ -336,6 +346,42 @@ class TemplateGenerator:
             ws["H19"].alignment = Alignment(horizontal="left", vertical="top",
                                             wrap_text=True)
 
+    def _clear_overview_dynamic_values(self, ws):
+        for row in range(12, 41):
+            ws.cell(row=row, column=3).value = None
+        for row in range(9, 61):
+            ws.cell(row=row, column=8).value = None
+
+    def fill_revision_history(self):
+        if "改定履歴" not in self.wb.sheetnames:
+            return
+
+        ws = self.wb["改定履歴"]
+        cover = self.config.get("cover", {}) or {}
+        revision = self.config.get("revision_history", {}) or {}
+
+        for col in range(1, 12):
+            ws.cell(row=8, column=col).value = None
+
+        operation = str(revision.get("operation") or revision.get("type") or "new").lower()
+        default_content = "初版作成" if operation in {"new", "create", "initial", "first"} else "仕様変更"
+
+        ws["A8"] = revision.get("ticket_no", "")
+        ws["B8"] = revision.get("sheet_name", "全体")
+        ws["C8"] = revision.get("description") or revision.get("change_summary") or default_content
+        ws["J8"] = format_date(
+            revision.get("date")
+            or cover.get("update_date")
+            or cover.get("create_date")
+            or ""
+        )
+        ws["K8"] = (
+            revision.get("author")
+            or cover.get("update_author")
+            or cover.get("author")
+            or "${username}"
+        )
+
     # ----------------------------------------------------------------
     # 画面レイアウトシート名の変数差し替え
     # ----------------------------------------------------------------
@@ -360,12 +406,38 @@ class TemplateGenerator:
             例) "外部-画面レイアウト-現職エリア", "外部-画面レイアウト-経歴モーダル"
         """
         screen_layouts = self.config.get("screen_layouts", [])
+        available_layout_sheets = [
+            name for name in self.wb.sheetnames
+            if name.startswith("外部-画面レイアウト-")
+        ]
+        used_sources = set()
         for layout in screen_layouts:
             tpl_name = layout.get("template_sheet", "")
             out_name = layout.get("output_name", "")
-            if tpl_name and out_name and tpl_name in self.wb.sheetnames:
-                ws = self.wb[tpl_name]
+            source_name = tpl_name if tpl_name in self.wb.sheetnames else None
+            if not source_name and out_name in self.wb.sheetnames:
+                source_name = out_name
+            if not source_name:
+                source_name = next(
+                    (name for name in available_layout_sheets if name not in used_sources and name != out_name),
+                    None,
+                )
+            if source_name and out_name and source_name in self.wb.sheetnames:
+                ws = self.wb[source_name]
                 ws.title = out_name
+                used_sources.add(out_name)
+
+    def prune_unused_layout_sheets(self):
+        screen_layouts = list(self.config.get("screen_layouts", []) or [])
+        if not screen_layouts:
+            return
+        expected = {
+            layout.get("output_name") or layout.get("template_sheet")
+            for layout in screen_layouts
+        }
+        for sheet_name in list(self.wb.sheetnames):
+            if sheet_name.startswith("外部-画面レイアウト-") and sheet_name not in expected:
+                self.wb.remove(self.wb[sheet_name])
 
     def generate_screen_layouts(self):
         """外部-画面レイアウトシートへ画面ID・初期表示・オブジェクト定義を書き込む"""
@@ -426,12 +498,7 @@ class TemplateGenerator:
             or (layout.get("output_name") or "").replace("外部-画面レイアウト-", "")
             or f"画面{index}"
         )
-        screen_id = str(
-            screen.get("id")
-            or screen.get("screen_id")
-            or layout.get("screen_id")
-            or self._derive_screen_id(screen_name, index)
-        )
+        screen_id = self._resolve_layout_screen_id(screen, layout, screen_name, index)
 
         row = 46
         self._copy_layout_proto_row(ws, row, 'screen_id', values={'C': '画面ID', 'H': screen_id})
@@ -468,6 +535,19 @@ class TemplateGenerator:
             row = self._write_layout_detail_lines(ws, row, detail_lines)
             row += 1
 
+    def _resolve_layout_screen_id(self, screen, layout, screen_name, index):
+        if self.shared_component_mode:
+            shared_component_id = self._shared_component_id()
+            if shared_component_id:
+                return shared_component_id
+
+        return str(
+            screen.get("id")
+            or screen.get("screen_id")
+            or layout.get("screen_id")
+            or self._derive_screen_id(screen_name, index)
+        )
+
     def _derive_screen_id(self, screen_name, index):
         ascii_name = ''.join(ch.lower() if ch.isalnum() else '_' for ch in str(screen_name))
         normalized = '_'.join(part for part in ascii_name.split('_') if part)
@@ -476,6 +556,17 @@ class TemplateGenerator:
 
         base = str(self.config.get("cover", {}).get("function_id") or "screen")
         return f"{base}_{index}"
+
+    def _shared_component_id(self):
+        contract = self.config.get("component_contract", {}) or {}
+        for candidate in (
+            contract.get("component_id"),
+            contract.get("component_file"),
+            self.config.get("cover", {}).get("function_id"),
+        ):
+            if candidate:
+                return Path(str(candidate)).stem
+        return ""
 
     def _build_initial_layout_lines(self, screen):
         lines = []
@@ -619,6 +710,10 @@ class TemplateGenerator:
             return
 
         ws = self.wb["内部-処理詳細"]
+        if self.shared_component_mode:
+            self.generate_component_processing()
+            return
+
         processing = self.config.get("processing", {})
         apis = processing.get("apis", [])
         component_name = processing.get("component_name", "")
@@ -753,6 +848,402 @@ class TemplateGenerator:
         if total_rows > 0 and total_rows != sep_row - PAGE_SEP_INTERVAL:
             apply_page_separator(ws, total_rows)
 
+    def generate_component_processing(self):
+        contract = self.config.get("component_contract", {}) or {}
+        if not contract:
+            return
+
+        ws = self.wb["内部-処理詳細"]
+        self._prepare_component_processing_sheet(ws)
+
+        profile = self._resolve_component_processing_profile(contract)
+        if profile == "family":
+            self._generate_component_processing_family(ws, contract)
+            return
+
+        self._generate_component_processing_simple(ws, contract)
+
+    def _prepare_component_processing_sheet(self, ws):
+        for mc in list(ws.merged_cells.ranges):
+            if mc.min_row >= 8:
+                ws.unmerge_cells(str(mc))
+
+        max_col = ws.max_column
+        for row in range(8, ws.max_row + 1):
+            clear_row_values(ws, row, max_col)
+
+    def _resolve_component_processing_profile(self, contract):
+        explicit = str(contract.get("profile") or "").strip().lower()
+        if explicit in {"simple", "family"}:
+            return explicit
+
+        composition_mode = str(contract.get("composition_mode") or "").strip().lower()
+        if composition_mode == "family" or contract.get("nested_components"):
+            return "family"
+
+        return "simple"
+
+    def _write_component_processing_header(self, ws, contract):
+        self._copy_proto_row(ws, 9, 9, values={"B": contract.get("component_name", "")})
+        self._copy_proto_row(ws, 10, 10, values={"C": contract.get("summary", "")})
+        self._copy_proto_row(ws, 12, 12, values={"D": "パラメーター一覧"})
+        self._copy_proto_row(ws, 13, 13, values={"E": "パラメーター"})
+
+    def _write_component_props(self, ws, contract):
+        show_prop_metadata = bool(contract.get("show_prop_metadata_in_rows", False))
+        for row, prop in zip(COMPONENT_PROP_ROWS, contract.get("props", [])):
+            values = {"E": prop.get("name", "")}
+            if show_prop_metadata:
+                details = []
+                if prop.get("type"):
+                    details.append(f"type: {prop['type']}")
+                if prop.get("default") is not None:
+                    details.append(f"default: {prop['default']}")
+                if prop.get("description"):
+                    details.append(prop["description"])
+                if details:
+                    values["H"] = " / ".join(details)
+            self._copy_proto_row(ws, row, 14, values=values)
+
+    def _write_component_events(self, ws, contract, start_row=45, note_value_mode="note_text"):
+        heading_row = start_row
+        circled_numbers = ["①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧", "⑨", "⑩"]
+        self._copy_proto_row(ws, heading_row, 45, values={"D": contract.get("events_heading", "イベント")})
+        current_row = heading_row + 1
+        for index, event in enumerate(contract.get("events", []), start=1):
+            if current_row > 62 and start_row == 45:
+                break
+            self._copy_proto_row(
+                ws,
+                current_row,
+                46,
+                values={
+                    "E": circled_numbers[index - 1] if index <= len(circled_numbers) else str(index),
+                    "F": event.get("name", ""),
+                },
+            )
+            row = current_row + 1
+            payload_labels = event.get("payload_labels", []) or []
+            for payload_index, label in enumerate(payload_labels, start=1):
+                if row > 62 and start_row == 45:
+                    break
+                payload_values = {"F": f"戻り値{payload_index}"}
+                if note_value_mode == "payload_label" and label:
+                    payload_values["G"] = label
+                self._copy_proto_row(ws, row, 47, values=payload_values)
+                row += 1
+            for note_line in event.get("notes", []) or []:
+                if row > 62 and start_row == 45:
+                    break
+                self._copy_proto_row(ws, row, 48, values={"F": "※", "G": note_line})
+                row += 1
+            current_row = row + 1
+
+    def _write_component_usage_example(self, ws, contract, start_row=65, profile="simple"):
+        default_heading = "◆共通コンポーネントの簡単な実装例" if profile == "simple" else "◆ポップアップ呼出例"
+        self._copy_proto_row(
+            ws,
+            start_row,
+            65,
+            values={"D": contract.get("usage_example_heading", default_heading)},
+        )
+        usage_lines = (contract.get("usage_example", {}) or {}).get("lines", [])
+        usage_rows = COMPONENT_USAGE_ROWS if start_row == 65 else list(range(start_row + 2, start_row + 2 + len(usage_lines)))
+        for row, line in zip(usage_rows, usage_lines):
+            usage_value = line
+            usage_col = "E"
+            if isinstance(line, dict):
+                usage_value = line.get("text", "")
+                usage_col = line.get("column", "E")
+            self._copy_proto_row(ws, row, 67, values={usage_col: usage_value})
+
+    def _write_wide_table_section(self, ws, row, label, header_left, header_right, entries, note_key=None):
+        if label:
+            self._copy_proto_row(ws, row, 14, values={"D": label})
+            row += 1
+        self._copy_proto_row(
+            ws,
+            row,
+            15,
+            values={"E": header_left, "R": header_right},
+            merges=MERGE_EQ_RAT,
+        )
+        row += 1
+        for entry in entries:
+            values = {
+                "E": entry.get("left", ""),
+                "R": entry.get("right", ""),
+            }
+            note_value = entry.get(note_key or "note", "")
+            if note_value:
+                values["AA"] = note_value
+            self._copy_proto_row(ws, row, 16, values=values, merges=MERGE_EQ_RAT)
+            row += 1
+        return row
+
+    def _generate_component_processing_simple(self, ws, contract):
+        self._write_component_processing_header(ws, contract)
+        self._write_component_props(ws, contract)
+        self._write_component_events(ws, contract)
+        self._write_component_usage_example(ws, contract, profile="simple")
+        self._render_component_visual_rules(ws, contract.get("visual_rules", []) or [], profile="simple")
+
+    def _generate_component_processing_family(self, ws, contract):
+        self._write_component_processing_header(ws, contract)
+        self._write_component_props(ws, contract)
+        self._write_component_events(ws, contract)
+        self._write_component_usage_example(ws, contract, profile="family")
+        self._render_component_visual_rules(ws, contract.get("visual_rules", []) or [], profile="family")
+        self._render_family_nested_components(ws, contract)
+
+    def _render_component_visual_rules(self, ws, visual_rules, profile="simple"):
+        has_images = len(getattr(ws, "_images", [])) > 0
+        if profile == "family":
+            slots = [
+                {
+                    "heading_row": 90,
+                    "heading_col": "D",
+                    "line_rows": [91, 92, 93, 94, 95, 96],
+                    "line_cols": ["E", "F", "F", "F", "F", "F"],
+                    "example_label_row": 98,
+                    "example_label_col": "F",
+                    "placeholder_row": 99,
+                    "placeholder_col": "F",
+                },
+                {
+                    "index_row": 110,
+                    "index_col": "B",
+                    "heading_row": 110,
+                    "heading_col": "C",
+                    "line_rows": [111],
+                    "line_cols": ["E"],
+                    "example_label_row": 112,
+                    "example_label_col": "D",
+                    "placeholder_row": 113,
+                    "placeholder_col": "E",
+                    "expandable": True,
+                    "max_content_row": COMPONENT_FAMILY_START_ROW - 3,
+                },
+            ]
+        else:
+            slots = [
+                {
+                    "heading_row": 90,
+                    "heading_col": "D",
+                    "line_rows": [91, 92, 93, 94, 95, 96],
+                    "line_cols": ["E", "F", "F", "F", "F", "F"],
+                    "example_label_row": 98,
+                    "example_label_col": "F",
+                    "placeholder_row": 99,
+                    "placeholder_col": "F",
+                },
+                {
+                    "index_row": 110,
+                    "index_col": "B",
+                    "heading_row": 110,
+                    "heading_col": "C",
+                    "line_rows": [111],
+                    "line_cols": ["E"],
+                    "example_label_row": 112,
+                    "example_label_col": "D",
+                    "placeholder_row": 113,
+                    "placeholder_col": "E",
+                },
+            ]
+
+        for slot, rule in zip(slots, visual_rules):
+            heading_values = {slot["heading_col"]: rule.get("heading", "")}
+            if "index_row" in slot and rule.get("index") is not None and slot["index_row"] == slot["heading_row"]:
+                heading_values[slot["index_col"]] = rule.get("index")
+            elif "index_row" in slot and rule.get("index") is not None:
+                self._copy_proto_row(
+                    ws,
+                    slot["index_row"],
+                    slot["index_row"],
+                    values={slot["index_col"]: rule.get("index")},
+                )
+            self._copy_proto_row(
+                ws,
+                slot["heading_row"],
+                slot["heading_row"],
+                values=heading_values,
+            )
+            line_rows = list(slot["line_rows"])
+            line_cols = list(slot["line_cols"])
+            example_label_row = slot["example_label_row"]
+            placeholder_row = slot["placeholder_row"]
+
+            lines = rule.get("lines", []) or []
+            if slot.get("expandable") and len(lines) > len(line_rows):
+                start_row = line_rows[0]
+                max_content_row = slot.get("max_content_row", start_row + len(lines))
+                expanded_rows = list(range(start_row, min(start_row + len(lines), max_content_row + 1)))
+                line_rows = expanded_rows
+                line_cols = [line_cols[0]] * len(expanded_rows)
+                example_label_row = min(expanded_rows[-1] + 2, max_content_row + 1)
+                placeholder_row = min(example_label_row + 1, max_content_row + 2)
+
+            for row, col, line in zip(line_rows, line_cols, lines):
+                self._copy_proto_row(ws, row, slot["line_rows"][0], values={col: line})
+            self._copy_proto_row(
+                ws,
+                example_label_row,
+                slot["example_label_row"],
+                values={slot['example_label_col']: rule.get("example_label", "")},
+            )
+            if not has_images:
+                self._copy_proto_row(
+                    ws,
+                    placeholder_row,
+                    slot["placeholder_row"],
+                    values={
+                        slot['placeholder_col']: (
+                            f"[ILLUSTRATION PLACEHOLDER] {rule.get('placeholder', 'illustration required')}"
+                        )
+                    },
+                )
+
+    def _render_family_nested_components(self, ws, contract):
+        composition_mode = str(contract.get("composition_mode") or "family").lower()
+        include_nested = contract.get("include_nested_components")
+        if include_nested is None:
+            include_nested = not bool(contract.get("skip_internal_component_fill", False))
+
+        nested_components = list(contract.get("nested_components", []) or [])
+        if composition_mode != "family" or not include_nested or not nested_components:
+            return
+
+        current_row = COMPONENT_FAMILY_START_ROW
+        self._copy_proto_row(
+            ws,
+            current_row,
+            65,
+            values={"D": contract.get("family_heading", "◆内部コンポーネント構成")},
+        )
+        current_row += 2
+
+        for nested_index, nested in enumerate(nested_components, start=1):
+            current_row = self._render_nested_component_block(ws, current_row, nested, nested_index)
+            current_row += 2
+
+    def _render_nested_component_block(self, ws, start_row, nested, nested_index):
+        current_row = start_row
+
+        component_name = nested.get("component_name") or nested.get("name") or f"内部コンポーネント{nested_index}"
+        self._copy_proto_row(ws, current_row, 9, values={"B": component_name})
+        current_row += 1
+
+        summary = nested.get("summary") or nested.get("description") or ""
+        self._copy_proto_row(ws, current_row, 10, values={"C": summary})
+        current_row += 2
+
+        param_entries = []
+        for prop in nested.get("props", []) or []:
+            if isinstance(prop, dict):
+                detail_bits = []
+                if prop.get("description"):
+                    detail_bits.append(prop["description"])
+                if prop.get("type"):
+                    detail_bits.append(f"type: {prop['type']}")
+                if prop.get("default") is not None:
+                    detail_bits.append(f"default: {prop['default']}")
+                param_entries.append({
+                    "left": prop.get("name", ""),
+                    "right": " / ".join(detail_bits),
+                })
+            elif prop:
+                param_entries.append({"left": str(prop), "right": ""})
+
+        current_row = self._write_wide_table_section(
+            ws,
+            current_row,
+            nested.get("parameter_heading", "委譲パラメーター"),
+            nested.get("parameter_label", "パラメーター"),
+            nested.get("parameter_value_label", "内容"),
+            param_entries,
+        )
+
+        responsibility_entries = [
+            {"left": str(index), "right": line}
+            for index, line in enumerate(nested.get("responsibilities", []) or [], start=1)
+        ]
+        if responsibility_entries:
+            current_row += 1
+            current_row = self._write_wide_table_section(
+                ws,
+                current_row,
+                nested.get("responsibility_heading", "内部責務"),
+                nested.get("responsibility_label", "処理項目"),
+                nested.get("responsibility_value_label", "内容"),
+                responsibility_entries,
+            )
+
+        current_row += 1
+        self._copy_proto_row(
+            ws,
+            current_row,
+            45,
+            values={"D": nested.get("events_heading", "イベント")},
+        )
+        current_row += 1
+
+        circled_numbers = ["①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧", "⑨", "⑩"]
+        for event_index, event in enumerate(nested.get("events", []) or [], start=1):
+            self._copy_proto_row(
+                ws,
+                current_row,
+                46,
+                values={
+                    "E": circled_numbers[event_index - 1] if event_index <= len(circled_numbers) else str(event_index),
+                    "F": event.get("name", ""),
+                },
+            )
+            current_row += 1
+
+            for payload_index, label in enumerate(event.get("payload_labels", []) or [], start=1):
+                self._copy_proto_row(
+                    ws,
+                    current_row,
+                    47,
+                    values={"F": f"戻り値{payload_index}"},
+                )
+                current_row += 1
+
+            for note_line in event.get("notes", []) or []:
+                self._copy_proto_row(ws, current_row, 48, values={"F": "※", "G": note_line})
+                current_row += 1
+
+            current_row += 1
+
+        self._copy_proto_row(
+            ws,
+            current_row,
+            65,
+            values={"D": nested.get("usage_heading", "◆親コンポーネントとの連携")},
+        )
+        current_row += 1
+
+        usage_lines = (
+            (nested.get("usage_example", {}) or {}).get("lines")
+            or nested.get("behavior_lines")
+            or nested.get("integration_lines")
+            or []
+        )
+        usage_entries = [
+            {"left": str(index), "right": line}
+            for index, line in enumerate(usage_lines, start=1)
+        ]
+        current_row = self._write_wide_table_section(
+            ws,
+            current_row,
+            None,
+            nested.get("usage_table_label", "連携項目"),
+            nested.get("usage_table_value_label", "内容"),
+            usage_entries,
+        )
+
+        return current_row
+
     # ----------------------------------------------------------------
     # 保存
     # ----------------------------------------------------------------
@@ -788,7 +1279,9 @@ class TemplateGenerator:
         """全シートを生成してファイルを保存する"""
         self.fill_cover()
         self.fill_overview()
+        self.fill_revision_history()
         self.rename_layout_sheets()
+        self.prune_unused_layout_sheets()
         self.generate_screen_layouts()
         self.generate_processing()
         self.prune_unused_optional_sheets()

@@ -1,0 +1,194 @@
+{
+  "cover": {
+    "company": "テスト会社",
+    "project": "共有コンポーネントUI設計書標準化",
+    "system": "Socia2026",
+    "function_name": "項目表示ボックス",
+    "function_id": "itemBox",
+    "author": "${username}",
+    "create_date": "2026-04-09",
+    "update_date": "2026-04-09",
+    "update_author": "${username}"
+  },
+  "overview": {
+    "description": "項目表示ボックスの共通コンポーネント仕様を定義する。\n・パラメータにより、活性・非活性、表示・非表示を制御する\n・ドラッグ、幅設定、ソート、チェックボックス変更のイベントを外部へ通知する",
+    "screens": [
+      {
+        "name": "項目表示ボックス（itemBox）",
+        "descriptions": [
+          "項目グループ名、項目名、各種アイコン、ソート操作、幅設定、チェックボックスの表示状態を props に応じて切り替える"
+        ]
+      }
+    ],
+    "flow_description": "・共有コンポーネント利用の流れを以下に示す。\n1. 呼出元から props を受け取る\n2. itemBox が表示状態と幅設定状態を描画する\n3. 操作イベントを emit して呼出元へ通知する"
+  },
+  "screen_layouts": [
+    {
+      "template_sheet": "外部-画面レイアウト-現職エリア",
+      "output_name": "外部-画面レイアウト-項目表示ボックス"
+    }
+  ],
+  "screens": [
+    {
+      "name": "項目表示ボックス",
+      "objects": [
+        {
+          "no": 1,
+          "name": "項目グループ名",
+          "type": "ラベル",
+          "attributes": [
+            "itemTileType に応じて文字色を切り替える"
+          ],
+          "actions": [
+            "groupName を表示する"
+          ],
+          "display_controls": [
+            "常時表示する"
+          ],
+          "error_definitions": []
+        },
+        {
+          "no": 2,
+          "name": "項目個別設定アイコン",
+          "type": "アイコン",
+          "attributes": [
+            "settingDsp=true の場合のみ表示"
+          ],
+          "actions": [
+            "クリック時に operateClick を emit する"
+          ],
+          "display_controls": [
+            "settingDsp=false の場合は非表示にする"
+          ],
+          "error_definitions": []
+        },
+        {
+          "no": 3,
+          "name": "幅設定エリア",
+          "type": "SVGグリッド",
+          "attributes": [
+            "12分割の配置状態を widthBoxes で描画する"
+          ],
+          "actions": [
+            "クリック時に widthSetting を emit する"
+          ],
+          "display_controls": [
+            "widthSettingFlag=false の場合は非表示にする"
+          ],
+          "error_definitions": []
+        }
+      ]
+    }
+  ],
+  "component_contract": {
+    "mode": "shared_component",
+    "profile": "simple",
+    "component_id": "itemBox",
+    "component_name": "項目表示ボックス（itemBox）",
+    "summary": "パラメータにより、活性・非活性、表示・非表示を制御する",
+    "props": [
+      { "name": "groupName", "type": "String", "default": null, "description": "項目グループ名" },
+      { "name": "itemName", "type": "String", "default": null, "description": "項目名" },
+      { "name": "productType", "type": "String", "default": null, "description": "製品区分" },
+      { "name": "widthSettingFlag", "type": "Boolean", "default": "commonConstant.ITEM_BOX.WIDTH_SETTING_FLAG", "description": "幅設定フラグ 1:幅設定あり 0:幅設定なし" },
+      { "name": "settingDsp", "type": "Boolean", "default": "commonConstant.ITEM_BOX.SETTINGDSP_FLAG", "description": "項目個別設定表示フラグ" },
+      { "name": "deleteDsp", "type": "Boolean", "default": "commonConstant.ITEM_BOX.DELETEDSP_FLAG", "description": "項目削除表示フラグ" },
+      { "name": "checkBoxDsp", "type": "Boolean", "default": "commonConstant.ITEM_BOX.CHECKBOX_DSP", "description": "チェックボックス表示フラグ" },
+      { "name": "selectMarkUsed", "type": "Boolean", "default": "commonConstant.ITEM_BOX.SELECT_MARK_USED", "description": "選択マークアイコン使用フラグ" },
+      { "name": "selectMarkDsp", "type": "Number", "default": "commonConstant.ITEM_BOX.SELECT_MARK_FLAG", "description": "選択マーク表示フラグ" },
+      { "name": "appendClass", "type": "String", "default": null, "description": "追加クラス名" },
+      { "name": "itemKey", "type": "String", "default": null, "description": "項目キー" },
+      { "name": "itemTileType", "type": "Number", "default": null, "description": "項目タイル区分" },
+      { "name": "itemGroupType", "type": "Number", "default": null, "description": "項目グループ区分" },
+      { "name": "backgroundColorUsed", "type": "Boolean", "default": "commonConstant.ITEM_BOX.BACKGROUND_COLOR_USED", "description": "背景色使用フラグ" },
+      { "name": "structureType", "type": "Number", "default": null, "description": "保持方式区分" },
+      { "name": "keyWord", "type": "String", "default": null, "description": "検索キーワード(キーワードを変色)" },
+      { "name": "multiFlag", "type": "Number", "default": null, "description": "マルチ項目フラグ" },
+      { "name": "reservedFlag", "type": "Number", "default": null, "description": "システム予約フラグ" },
+      { "name": "widthOption", "type": "Object", "default": null, "description": "12分割の配置情報" },
+      { "name": "firstFlag", "type": "Boolean", "default": null, "description": "一行中最初の項目" },
+      { "name": "lastFlag", "type": "Boolean", "default": null, "description": "一行中最後の項目" },
+      { "name": "sortOrderFlag", "type": "Boolean", "default": "commonConstant.ITEM_BOX.SORT_ORDER_FLAG", "description": "ソート設定フラグ" },
+      { "name": "sortOrderType", "type": "Number", "default": null, "description": "ソート種類区分" },
+      { "name": "itemCategory", "type": "Number", "default": null, "description": "項目カテゴリ" },
+      { "name": "repeatDrag", "type": "Boolean", "default": null, "description": "アイテムは繰り返しドラッグフラグ" },
+      { "name": "checkBoxStatus", "type": "Boolean", "default": "commonConstant.ITEM_BOX.CHECKBOX_STATUS", "description": "チェックボックス状態" }
+    ],
+    "events": [
+      {
+        "name": "operateClick",
+        "payload_labels": ["ITEM_SETTING"],
+        "notes": ["emit(\"operateClick\", commonConstant.ITEM_BOX_CLICK_TYPE.ITEM_SETTING)"]
+      },
+      {
+        "name": "widthSetting",
+        "payload_labels": ["widthOptionNew", "newWidth"],
+        "notes": ["emit(\"widthSetting\", widthOptionNew, newWidth)"]
+      },
+      {
+        "name": "sortOrderClick",
+        "payload_labels": ["sortOrderType"],
+        "notes": ["emit(\"sortOrderClick\", sortOrderType)"]
+      },
+      {
+        "name": "checkBoxOnChange",
+        "payload_labels": ["chkVal", "isChecked"],
+        "notes": ["emit(\"checkBoxOnChange\", chkVal, isChecked)"]
+      }
+    ],
+    "usage_example": {
+      "lines": [
+        "import itembox from \"@/view/components/itembox.vue\";",
+        "",
+        "<itembox ",
+        "  :groupName=\"item.groupName\" ",
+        "  :itemName=\"item.displayName\" ",
+        "  :itemKey=\"item.itemKey\"",
+        "  :productType=\"item.productType\"",
+        "  :itemCategory=\"item.itemGroupType\"",
+        "  :itemTileType=\"item.itemTileType\"",
+        "  :settingDsp=\"false\" ",
+        "  :deleteDsp=\"false\" ",
+        "  :selectMarkUsed=\"true\" ",
+        "  :keyWord=\"searchKeyWord\"",
+        "  :reservedFlag=\"item.reserved\"",
+        "  :multiFlag=\"item.multiFlag\"",
+        "  :repeatDragFlag=\"repeatDragFlag\"",
+        "  :checkBoxStatus=\"itemCheckedInfos?.[item.itemKey] == '1'?true:false\"",
+        "  :selectMarkDsp=\"itemSelectedMap[item.itemKey] != '1'?0:1\"",
+        "  @checkBoxOnChange=\"(chkVal,isChecked) => checkBoxChangeStatus(isChecked,item.itemKey)\">",
+        "</itembox>"
+      ]
+    },
+    "visual_rules": [
+      {
+        "heading": "◎項目の背景色",
+        "lines": [
+          "■項目グループ区分「itemGroupType」、マルチ項目フラグ「multiFlag」、項目タイル区分「itemTileType」により、背景色を制御する",
+          "・項目グループ区分が「発令」の場合、背景色：rgba(59, 129, 197, 0.30)",
+          "・項目グループ区分が「給与」の場合、背景色：rgba(244, 154, 85, 0.30)",
+          "・項目グループ区分が「就業」の場合、背景色：rgba(146, 182, 93, 0.30)",
+          "・マルチ項目フラグが「1」の場合、背景色：rgba(59, 129, 197, 0.10)",
+          "・項目タイル区分が「ブラック(9)」の場合、背景色：rgba(128, 128, 128, 0.30)"
+        ],
+        "example_label": "例：",
+        "placeholder": "項目背景色の例図をここに貼り付ける"
+      },
+      {
+        "index": 10,
+        "heading": "12分割の配置",
+        "lines": [],
+        "example_label": "■幅設定の例：",
+        "placeholder": "12分割の配置例をここに貼り付ける"
+      }
+    ],
+    "drift_candidates": [
+      {
+        "type": "prop_name_drift",
+        "workbook_name": "repeatDrag",
+        "code_name": "repeatDragFlag",
+        "reason": "Workbook-derived row uses repeatDrag while Vue prop uses repeatDragFlag"
+      }
+    ]
+  }
+}

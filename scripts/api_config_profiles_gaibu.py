@@ -36,6 +36,7 @@ UNCERTAINTY_MARKERS = (
 
 GAIBUDATA_SHOW_PATH_RE = re.compile(r"^/api/(?P<function_id>[^/]+)/show$", re.IGNORECASE)
 GAIBUDATA_CONFIG_LOAD_PATH_RE = re.compile(r"^/api/(?P<function_id>[^/]+)/config/load$", re.IGNORECASE)
+GAIBUDATA_ERROR_CHECK_PATH_RE = re.compile(r"^/api/(?P<function_id>[^/]+)/errorCheck$", re.IGNORECASE)
 GAIBUDATA_SHOW_CONTEXTS: dict[str, dict[str, str]] = {
     "gaibudatatorikomi": {
         "function_id": "gaiBuDataTorikomi",
@@ -63,6 +64,7 @@ GAIBUDATA_SHOW_CONTEXTS: dict[str, dict[str, str]] = {
     },
 }
 GAIBUDATA_CONFIG_CONTEXTS = GAIBUDATA_SHOW_CONTEXTS
+GAIBUDATA_ERROR_CHECK_CONTEXTS = GAIBUDATA_SHOW_CONTEXTS
 
 
 def load_json(path: Path) -> dict[str, Any]:
@@ -433,6 +435,13 @@ def _specialized_overrides(
             url=url,
             config_context=gaibudata_config_load_context,
         )
+    gaibudata_error_check_context = _parse_gaibudata_error_check_context(url)
+    if gaibudata_error_check_context:
+        return _build_gaibudata_error_check_overrides(
+            method=method,
+            url=url,
+            error_check_context=gaibudata_error_check_context,
+        )
     return None
 
 
@@ -475,6 +484,26 @@ def _parse_gaibudata_config_load_context(url: str) -> dict[str, str] | None:
     if normalized_key.startswith("gaibudatatorikomi"):
         raise ValueError(
             "gaibuDataTorikomi 系の config/load API は generic fallback を禁止しています: "
+            f"{raw_function_id}"
+        )
+    return None
+
+
+def _parse_gaibudata_error_check_context(url: str) -> dict[str, str] | None:
+    raw_url = _normalized_url(url)
+    match = GAIBUDATA_ERROR_CHECK_PATH_RE.match(raw_url)
+    if not match:
+        return None
+
+    raw_function_id = match.group("function_id")
+    normalized_key = raw_function_id.lower()
+    context = GAIBUDATA_ERROR_CHECK_CONTEXTS.get(normalized_key)
+    if context:
+        return dict(context)
+
+    if normalized_key.startswith("gaibudatatorikomi"):
+        raise ValueError(
+            "gaibuDataTorikomi 系の errorCheck API は generic fallback を禁止しています: "
             f"{raw_function_id}"
         )
     return None
@@ -1089,6 +1118,402 @@ def _specialize_gaibudata_show_config(
         processing_detail["steps"] = detail_steps
 
     return config
+
+
+def _build_gaibudata_error_check_overrides(
+    *,
+    method: str,
+    url: str,
+    error_check_context: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    context = dict(error_check_context or {})
+    feature_name = context.get("feature_name") or "外部データ取込"
+    function_id = context.get("function_id") or ""
+    branch = context.get("branch", "generic")
+
+    request_params = [
+        _param_row(
+            "functionId",
+            "機能ID",
+            description="外部データ取込の対象機能IDを指定する。",
+            data_type="String",
+            data_length="255",
+            required="○",
+            example=function_id,
+        ),
+        _param_row(
+            "subfunctionId",
+            "取込種類ID",
+            description="現在選択中の取込種類IDを指定する。",
+            data_type="Integer",
+            required="○",
+            example="1",
+        ),
+        _param_row(
+            "childSubfunctionId",
+            "子取込種類ID",
+            description="子取込種類を持つ機能で使用するID。",
+            data_type="Integer",
+            required="△",
+        ),
+        _param_row(
+            "syugyoTaikei",
+            "就業体系コード",
+            description="就業勤務データ取込で参照する就業体系コード。",
+            data_type="String",
+            data_length="64",
+            required="△",
+            note="functionId = gaibuDataTorikomiSyugyoKinmu の場合に使用する",
+        ),
+        _param_row(
+            "syugyoTani",
+            "就業単位",
+            description="就業勤務データ取込で使用する単位。",
+            data_type="String",
+            data_length="16",
+            required="△",
+            note="functionId = gaibuDataTorikomiSyugyoKinmu の場合に使用する",
+        ),
+        _param_row(
+            "syuukeiTani",
+            "集計単位",
+            description="就業勤務データ取込で使用する集計単位。",
+            data_type="String",
+            data_length="16",
+            required="△",
+            note="functionId = gaibuDataTorikomiSyugyoKinmu の場合に使用する",
+        ),
+        _array_param_row(
+            "itemAssignment",
+            "項目割当一覧",
+            description="取込列と反映先項目の対応一覧。",
+            required="○",
+            children=[
+                _param_row("col", "取込列番号", description="取込ファイル上の列番号。", data_type="Integer", required="○"),
+                _param_row("colName", "取込列名", description="取込ファイル上の列見出し。", data_type="String", required="○"),
+                _param_row("key", "反映先項目キー", description="反映先項目を識別するキー。", data_type="String", data_length="255", required="○"),
+                _param_row("isKey", "キー項目フラグ", description="重複判定キー列かどうか。", data_type="Boolean", required="△"),
+                _param_row("targetItemName", "反映先項目名", description="画面表示用の反映先項目名。", data_type="String", data_length="255", required="△"),
+                _param_row("dataTypeStoreJson", "項目型設定格納値JSON", description="必須・桁数・選択肢定義を持つ data_type_store_json。", data_type="String", required="△"),
+            ],
+        ),
+        _object_param_row(
+            "fileProperty",
+            "ファイルプロパティ",
+            description="取込ファイル解析とエラーチェックに使用する設定。",
+            required="○",
+            children=[
+                _param_row("fileCharset", "ファイル文字コード", description="取込ファイルの文字コード。", data_type="Integer", required="○"),
+                _param_row("charsetMode", "文字コード選択モード", description="文字コードの判定モード。", data_type="String", data_length="16", required="○"),
+                _param_row("excludeColumns", "列除外有無", description="列除外を有効にするかどうか。", data_type="Boolean", required="△"),
+                _param_row("excludeColumnsPrefix", "列除外接頭辞", description="除外対象列の接頭辞。", data_type="String", data_length="16", required="△"),
+                _param_row("hasNullUpdateString", "NULL更新文字列有無", description="NULL更新文字列を利用するかどうか。", data_type="Boolean", required="△"),
+                _param_row("nullUpdateString", "NULL更新文字列", description="NULL更新文字列。", data_type="String", data_length="32", required="△"),
+                _param_row("updateEmpty", "項目値を空白に更新", description="空白値更新を許可するかどうか。", data_type="Integer", required="○"),
+                _param_row("updateCondition", "空白更新の条件", description="空白更新時の条件コード。", data_type="Integer", required="△"),
+                _param_row("dataOverwrite", "データの上書き", description="既存値を上書きするかどうか。", data_type="Integer", required="△"),
+                _param_row("duplicateOrder", "重複データの更新順", description="重複行を処理する優先順。", data_type="Integer", required="△"),
+                _param_row("optionMatch", "選択肢の照合", description="選択肢値の照合方式。", data_type="Integer", required="△"),
+                _param_row("duplicateAssign", "反映先項目の重複割当", description="同一項目への重複割当を許可するかどうか。", data_type="Integer", required="△"),
+                _param_row("errorCheck", "エラーチェック方式", description="先頭行基準か各行基準かを示す方式。", data_type="Integer", required="○"),
+                _param_row("errorStop", "エラー検出時に中断", description="エラー検出時に取込開始を止めるかどうか。", data_type="Integer", required="△"),
+                _param_row("normalUpdate", "正常値の更新", description="正常行のみ更新対象とするかどうか。", data_type="Integer", required="△"),
+            ],
+        ),
+        _array_param_row(
+            "torikomiRows",
+            "取込行データ一覧",
+            description="プレビュー済み取込データを直接渡す場合の行データ一覧。",
+            required="△",
+            note="fileId または previewCacheKey を指定しない場合に使用する",
+            children=[
+                _param_row("rowNum", "取込行番号", description="取込ファイル上の行番号。", data_type="Integer", required="△"),
+                _param_row("001〜999", "列値", description="3桁列番号をキーにしたセル値。", data_type="String", required="△"),
+            ],
+        ),
+        _param_row("fileId", "ファイルID", description="files.fileid。S3 上の取込元ファイルを特定する。", data_type="Long", required="△"),
+        _param_row("objectKey", "S3オブジェクトキー", description="既存互換用の S3 オブジェクトキー。fileId を優先して使用する。", data_type="String", required="△"),
+        _param_row("previewCacheKey", "プレビューキャッシュキー", description="プレビュー済み取込行キャッシュのキー。", data_type="String", data_length="255", required="△"),
+        _object_param_row(
+            "torikomiCondition",
+            "取込条件",
+            description="申請事由や項目割当を含む取込条件ブロック。",
+            required="△",
+            children=[
+                _param_row("itemAssignment", "項目割当一覧", description="torikomiCondition 内に保持した項目割当一覧。", data_type="Array", required="△"),
+                _param_row("syainKoumoku", "社員項目条件", description="社員項目取込の更新条件。", data_type="Object", required="△"),
+                _param_row("koteiKoumoku", "固定項目条件", description="固定項目取込の更新条件。", data_type="Object", required="△"),
+            ],
+        ),
+        _array_param_row(
+            "targets",
+            "チェック対象セル一覧",
+            description="セル単位で直接検証対象を指定する一覧。",
+            required="△",
+            children=[
+                _param_row("rowNumber", "取込行番号", description="取込ファイル上の行番号。", data_type="Integer", required="○"),
+                _param_row("positionKey", "セル位置キー", description="行番号と列番号を表すセル位置キー。", data_type="String", data_length="32", required="○"),
+                _param_row("multiTitle", "複数選択補助表示名", description="マルチタイトルなどの補助表示名。", data_type="String", data_length="255", required="△"),
+                _param_row("itemName", "項目名称", description="検証対象の項目名称。", data_type="String", data_length="255", required="△"),
+                _param_row("itemKey", "反映先項目キー", description="保存済み key または targetItemKey。", data_type="String", data_length="255", required="○"),
+                _param_row("dataTypeStore", "項目型設定格納値JSON", description="data_type_store の JSON 文字列。", data_type="String", required="△"),
+                _param_row("updValue", "更新値", description="検証対象セルの入力値。", data_type="Object", required="△"),
+                _param_row("reflectHidden", "反映項未設定非表示フラグ", description="選択肢の未設定行を非表示にするフラグ。", data_type="String", data_length="1", required="△"),
+            ],
+        ),
+    ]
+    response_params = [
+        _object_param_row(
+            "data",
+            "レスポンスデータ",
+            description="successResponse で包まれたエラーチェック結果。",
+            required="○",
+            children=[
+                _param_row("errorCheckProcessId", "エラーチェック処理ID", description="永続化した errorCheck の処理ID。", data_type="Long", required="○"),
+                _param_row("processId", "処理ID", description="処理結果参照に使用する processId 文字列。", data_type="String", data_length="20", required="○"),
+                _param_row("processStatusClass", "処理状態種別", description="0:処理中 1:正常 2:警告 3:エラー。", data_type="Integer", required="○"),
+                _param_row("downloadable", "ダウンロード可否", description="結果ダウンロードが可能かどうか。", data_type="Boolean", required="○"),
+                _param_row("successCount", "正常件数", description="正常判定となった行数。", data_type="Integer", required="○"),
+                _param_row("warningCount", "警告件数", description="警告判定となった行数。", data_type="Integer", required="○"),
+                _param_row("failCount", "エラー件数", description="エラー判定となった行数。", data_type="Integer", required="○"),
+                _array_param_row(
+                    "headerRow",
+                    "ヘッダ行",
+                    description="結果一覧の列ヘッダ row_store。",
+                    required="○",
+                    children=[
+                        _param_row("status", "セル状態", description="ヘッダ行では null 固定。", data_type="Integer", required="○"),
+                        _param_row("value", "セル値", description="列名。", data_type="String", required="○"),
+                        _param_row("messagecd", "メッセージコード", description="ヘッダ行では null 固定。", data_type="String", required="○"),
+                    ],
+                ),
+                _array_param_row(
+                    "rowResults",
+                    "行別チェック結果一覧",
+                    description="永続化済みの行別チェック結果。",
+                    required="○",
+                    children=[
+                        _param_row("lineNo", "取込行番号", description="取込ファイル上の行番号。", data_type="Integer", required="○"),
+                        _param_row("importStatusClass", "取込状態区分", description="1:正常 2:警告 3:エラー。", data_type="Integer", required="○"),
+                        _param_row("errorMessage", "行エラーメッセージ", description="行全体に対するエラーメッセージ。", data_type="String", required="△"),
+                        _array_param_row(
+                            "rowStore",
+                            "セル結果一覧",
+                            description="列順固定の row_store 配列。",
+                            required="○",
+                            children=[
+                                _param_row("status", "セル状態", description="0:処理中 1:正常 2:警告 3:エラー。", data_type="Integer", required="○"),
+                                _param_row("value", "セル値", description="セル値。", data_type="String", required="○"),
+                                _param_row("messagecd", "メッセージコード", description="MSG_XXXXX または MSG_XXXXX,表示文言。", data_type="String", required="△"),
+                            ],
+                        ),
+                    ],
+                ),
+                _param_row("totalCount", "総件数", description="フィルタなしの全行件数。", data_type="Long", required="○"),
+                _param_row("currentPage", "現在ページ", description="現在ページ番号。", data_type="Integer", required="○"),
+                _param_row("pageSize", "ページサイズ", description="返却した行件数。", data_type="Integer", required="○"),
+                _param_row("ownerValidated", "オーナー検証済みフラグ", description="結果所有者の検証が完了したかどうか。", data_type="Boolean", required="○"),
+            ],
+        ),
+    ]
+
+    validation_description = "取込対象データの共通エラーチェックを実行する"
+    validation_detail = "ValidationEngine.validate(request) を実行して共通バリデーションを行う。"
+    if branch == "payment":
+        validation_description = "支給データ取込の重複・選択肢・社員存在チェックを実行する"
+        validation_detail = "ValidationEngine.validate(request) を実行し、支給体系・支給年月・社員存在の整合を検証する。"
+    elif branch == "syugyo":
+        validation_description = "就業勤務データ取込の日付・勤務体系・社員存在チェックを実行する"
+        validation_detail = "ValidationEngine.validate(request) を実行し、就業体系・勤務日・社員存在の整合を検証する。"
+    elif branch == "syain":
+        validation_description = "社員項目取込の履歴・代表項目・申請条件チェックを実行する"
+        validation_detail = "ValidationEngine.validate(request) を実行し、社員項目の履歴整合・代表項目・申請条件を検証する。"
+
+    return {
+        "cover": {
+            "api_name": f"{feature_name}取込前エラーチェックを実行する",
+            "feature_name": feature_name,
+            "operation_name": "エラーチェック",
+        },
+        "api_info": {
+            "description": f"{feature_name}の取込開始前に入力データと項目割当を検証し、永続化済みのチェック結果を返却する。",
+            "response_note": "successResponse 形式で返却する",
+        },
+        "request_params": request_params,
+        "response_params": response_params,
+        "overview": {
+            "summary": f"{feature_name}の取込開始前に共通バリデーションを実行し、行別チェック結果を永続化して返却するAPI。",
+            "flow_steps": [
+                {"label": "開始", "type": "terminal"},
+                {"label": "エラーチェック要求受信", "type": "process"},
+                {"label": "対象セル・取込行を正規化", "type": "process"},
+                {"label": "共通バリデーション実行", "type": "process"},
+                {"label": "結果後処理・永続化", "type": "process"},
+                {"label": "永続化済み結果返却", "type": "process"},
+                {"label": "終了", "type": "terminal"},
+            ],
+        },
+        "sequence": {
+            "client_component": f"{feature_name}画面",
+            "api_title": f"{feature_name}エラーチェックAPI",
+            "steps": [
+                {
+                    "type": "request",
+                    "step_no": 1,
+                    "trigger": "エラーチェック実行",
+                    "communication": "errorCheck",
+                    "description": "項目割当、ファイル設定、取込データを指定してエラーチェックAPIを呼び出す",
+                    "params": ["functionId", "subfunctionId", "itemAssignment", "fileProperty", "torikomiRows", "targets"],
+                    "details": [],
+                    "db_accesses": [],
+                },
+                {
+                    "type": "backend",
+                    "step_no": 2,
+                    "description": "normalizeRequest を実行し、targets 未設定時は取込行からチェック対象セルを構築する",
+                    "db_accesses": [],
+                    "details": [],
+                },
+                {
+                    "type": "backend",
+                    "step_no": 3,
+                    "description": validation_description,
+                    "db_accesses": [],
+                    "details": [],
+                },
+                {
+                    "type": "backend",
+                    "step_no": 4,
+                    "description": "updateEmpty 設定に応じて警告降格を適用し、rowStore を補完する",
+                    "db_accesses": [],
+                    "details": [],
+                },
+                {
+                    "type": "backend",
+                    "step_no": 5,
+                    "description": "errorCheck 結果を process_results / process_results_details へ永続化し、集計済み結果を再読込する",
+                    "db_accesses": [
+                        {"op": "w", "table": "process_results"},
+                        {"op": "w", "table": "process_results_details"},
+                        {"op": "r", "table": "process_results"},
+                        {"op": "r", "table": "process_results_details"},
+                    ],
+                    "details": [],
+                },
+                {
+                    "type": "response",
+                    "step_no": 6,
+                    "trigger": "チェック結果反映",
+                    "status": "httpレスポンス:200",
+                    "description": "永続化済みのエラーチェック結果を返却する",
+                    "params": ["data"],
+                },
+            ],
+        },
+        "processing_detail": {
+            "steps": [
+                {
+                    "title": "エラーチェックリクエストを受信する",
+                    "content": [
+                        f"{method} {url} を受け付ける。",
+                        "リクエストボディから functionId、subfunctionId、itemAssignment、fileProperty を取得する。",
+                    ],
+                },
+                {
+                    "title": "検証対象を正規化する",
+                    "content": [
+                        "commonService.normalizeRequest(functionId, request) を実行する。",
+                        "targets が未設定の場合、buildErrorCheckTargetsFromRequest で itemAssignment と取込行からチェック対象セルを構築する。",
+                        "torikomiRows が未設定の場合、fileId または previewCacheKey から取込行を復元する。",
+                    ],
+                },
+                {
+                    "title": "共通バリデーションを実行する",
+                    "content": [
+                        validation_detail,
+                        "SubfunctionValidationRule の分岐ごとに業務チェックを適用する。",
+                    ],
+                },
+                {
+                    "title": "検証結果を後処理する",
+                    "content": [
+                        "fileProperty.updateEmpty = 0 の場合、空白セル必須エラーを警告へ降格する。",
+                        "hydrateRowStoreFromTargets により rowStore を全列固定構造へ補完する。",
+                    ],
+                },
+                {
+                    "title": "エラーチェック結果を永続化する",
+                    "content": [
+                        "persistErrorCheckProcessTransactionally を実行する。",
+                        {
+                            "type": "mybatis_sql",
+                            "mapper_xml": r"E:\WorkSpace\socia2026\back\back\src\main\java\jp\co\fminc\socia\kyuyo\gaibudatatorikomi\result\mapper\GaibuProcessResultsMapper.xml",
+                            "statement_ids": [
+                                "insert",
+                                "updateStatusClass",
+                                "selectByProcessId",
+                            ],
+                            "table_labels": {
+                                "process_results": "処理結果",
+                            },
+                            "column_labels": {
+                                "processid": "処理ID",
+                                "accountid": "アカウントID",
+                                "process_type": "処理種別",
+                                "title": "タイトル",
+                                "functionid": "機能ID",
+                                "process_status_class": "処理状態種別",
+                                "process_detail": "処理詳細JSON",
+                                "created_at": "作成日時",
+                                "updated_at": "更新日時",
+                            },
+                            "param_labels": {
+                                "processid": "処理ID",
+                                "processStatusClass": "処理状態種別",
+                                "functionId": "機能ID",
+                                "accountId": "アカウントID",
+                            },
+                        },
+                        {
+                            "type": "mybatis_sql",
+                            "mapper_xml": r"E:\WorkSpace\socia2026\back\back\src\main\java\jp\co\fminc\socia\kyuyo\gaibudatatorikomi\result\mapper\GaibuProcessResultsDetailsMapper.xml",
+                            "statement_ids": [
+                                "batchInsert",
+                                "countByStatus",
+                                "selectHeaderRow",
+                                "selectDataPageByProcessId",
+                            ],
+                            "table_labels": {
+                                "process_results_details": "処理結果明細",
+                            },
+                            "column_labels": {
+                                "processdetailsid": "処理結果明細ID",
+                                "processid": "処理ID",
+                                "line_no": "行番号",
+                                "import_status_class": "取込状態区分",
+                                "error_message": "行エラーメッセージ",
+                                "row_store": "行明細JSON",
+                                "created_at": "作成日時",
+                                "updated_at": "更新日時",
+                            },
+                            "param_labels": {
+                                "processid": "処理ID",
+                                "importStatusClass": "取込状態区分",
+                                "rows": "永続化対象行一覧",
+                            },
+                        },
+                    ],
+                },
+                {
+                    "title": "永続化済み結果を返却する",
+                    "content": [
+                        "loadPersistedErrorCheckResult(processId) で集計済み結果を再読込する。",
+                        "取得した結果を successResponse で包装して返却する。",
+                    ],
+                },
+            ]
+        },
+    }
 
 
 def _build_gaibudata_config_load_overrides(

@@ -79,6 +79,7 @@ python scripts/validate_spec.py output.xlsx
 | `python scripts/generate_from_template.py config.json -o out.xlsx` | 出力ファイル指定 |
 | `python scripts/validate_spec.py output.xlsx` | 品質検証 |
 | `python scripts/validate_spec.py output.xlsx \| grep ERROR` | エラーのみ表示 |
+| `python scripts/analyze_code.py --component-file tests/fixtures/components/itembox.vue --component-id itemBox -o tmp_component_itembox_analysis.json` | 共有Vueコンポーネント契約の抽出 |
 
 ---
 
@@ -173,9 +174,14 @@ python scripts/validate_spec.py output.xlsx
 # 包括的なサンプルを使用
 python scripts/generate_from_template.py samples/comprehensive_sample.json -o test_output.xlsx
 
+# 共有コンポーネント itemBox のサンプルを使用
+python scripts/generate_from_template.py web-ui-spec/samples/component_itembox_sample.json -o tmp_component_itembox.xlsx
+
 # 検証
 python scripts/validate_spec.py test_output.xlsx
 ```
+
+共有コンポーネントの自動テストは repo-local fixture `tests/fixtures/components/itembox.vue` を使う。実運用の手動確認では、引き続き Socia2026 側の live component を参照元として扱う。
 
 ---
 

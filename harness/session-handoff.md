@@ -2,6 +2,78 @@
 
 ## Current State
 
+- This repository is now the canonical DocAPI source and the two managed mirrors are physically converged, not just logically aligned:
+  - `C:\Users\ISI202502\Desktop\docapi-tools`
+  - `C:\Users\ISI202502\.docapi\runtime\Lib\site-packages`
+- `scripts/docapi_live_sync.ps1` now supports `-PurgeExtras` for manifest-scoped cleanup only.
+- Latest managed-surface audit result:
+  - `live_repo`: `in_sync`
+  - `runtime`: `in_sync`
+- Portal and CLI are now structurally confirmed to share one backend pipeline:
+  - CLI `server` enters through `scripts.docapi_portal.serve_portal()`
+  - portal task execution calls `discover_scan_candidates()` and `run_generate_pipeline()` from `scripts/docapi_service_layer.py`
+
+- The DocAPI product source is no longer intentionally split between this repo and `C:\Users\ISI202502\Desktop\docapi-tools`.
+- This repository now contains the missing product surfaces directly:
+  - `pyproject.toml`
+  - `portal-web/`
+  - `data/`
+  - `scripts/docapi_portal.py`
+  - `scripts/docapi_portal_store.py`
+  - `scripts/docapi_service_layer.py`
+  - `scripts/docapi_common.py`
+  - `scripts/static/portal-ui/`
+- `scripts/docapi_cli.py` now exposes the minimum merged product surface needed for the portal/backend path:
+  - `alias list|show|use`
+  - `server`
+  - hidden `portal`
+  - portal-support helpers for capability introspection, alias config, doctor payload, and workspace root detection
+- `init` can now create/update a portal workspace alias when called with `--alias-name`.
+- The merged portal path is verified against the canonical generator:
+  - `python -m pytest tests\test_docapi_portal.py tests\test_build_api_config_from_analysis.py -q`
+  - result: `29 passed`
+- The canonical repo can now build the package wheel itself:
+  - `python -m pip wheel . --no-deps -w dist_test_current`
+  - result included `docapi_tools-0.1.4-py3-none-any.whl`
+- Managed deployment surfaces now have explicit control scripts:
+  - `scripts/docapi_managed_surfaces.json`
+  - `scripts/docapi_live_sync.ps1`
+  - `scripts/docapi_live_audit.ps1`
+- The installed runtime was synchronized from this repo:
+  - target: `C:\Users\ISI202502\.docapi\runtime\Lib\site-packages`
+- The live product repo was also synchronized from this repo:
+  - target: `C:\Users\ISI202502\Desktop\docapi-tools`
+- The earlier managed-surface drift note is closed:
+  - legacy `extra` files under mirror `scripts/` were purged through manifest-scoped cleanup
+  - current mirrors now audit clean without tolerated leftovers
+
+- The shared-component follow-up after the first `shoriresultpopup` previews has moved into the new donor-learning direction, not just one-off workbook tweaking.
+- `web-ui-spec/scripts/generate_from_template.py` now additionally supports:
+  - shared-component layout `画面ID` derived from `component_contract.component_id` / component file stem
+  - explicit `イベント` and `◆共通コンポーネントの簡単な実装例` headings in component-mode `内部-処理詳細`
+  - default family-style nested component rendering from `component_contract.nested_components`
+  - opt-out nested rendering via `include_nested_components=false` or `skip_internal_component_fill=true`
+  - fallback layout donor selection when `screen_layouts[].template_sheet` no longer matches the base template workbook
+- The latest manual preview the user should review is:
+  - `output/UI設計書-共通部品-処理結果ポップアップ-family-v5.xlsx`
+- The preview config driving that workbook is:
+  - `output/shoriresultpopup_ui_spec_config.json`
+  - it now includes `shoriresulttable` as a nested family component with props / responsibilities / events / integration lines
+- Additional tightening completed after the user called out `内部-処理詳細` as still non-standard:
+  - `改定履歴` row 8 is now generated explicitly with blank `チケットNo.`, `全体`, and `初版作成` defaults
+  - `外部-機能概要` donor residue is cleared before writing
+  - shared-component `内部-処理詳細` now rewrites the top sections by copying prototype rows, not by leaving donor formatting in place
+  - component usage examples can now render with per-line columns, so popup examples can use reference-style indentation
+  - popup preview `family-v5` has a denser second behavior block and a reformatted implementation-example block
+- Latest validation state for that preview:
+  - `python web-ui-spec/scripts/validate_spec.py .\output\UI設計書-共通部品-処理結果ポップアップ-family-v5.xlsx`
+  - result: `pass`
+  - remaining warnings are only illustration placeholders at `F99` and `E119`
+- If the user asks for the next refinement, the most likely remaining work is:
+  - tighten the row wording/order of the family block to match the updated reference more closely
+  - decide whether nested components also need their own visual-rule/example blocks
+  - promote this family-profile logic upstream into analyzer/config generation so preview JSON no longer needs manual enrichment
+
 - Phase 30 is now fully executed and marked complete:
   - `.planning/phases/30-controlled-self-learning-upgrade-surface-for-docapi/30-01-SUMMARY.md`
   - `.planning/phases/30-controlled-self-learning-upgrade-surface-for-docapi/30-02-SUMMARY.md`
@@ -9,14 +81,32 @@
 - `QUAL-05` and `QUAL-06` are both now implemented in the promoted repo-root runtime:
   - governed writer/gate proposal lifecycle with immutable snapshots and explicit alias activation
   - curated accepted-baseline family storage with copied workbooks, provenance, and automatic compare/gate resolution
-- The next concrete action after Phase 30 is Phase 31:
-  - `reference-workbook UI-spec standardization for shared Vue components`
-  - continue with `$gsd-plan-phase 31` if the UI-spec standardization track stays active
+- Phase 31 planning is now complete and is the next concrete execution target:
+  - `.planning/phases/31-reference-workbook-ui-spec-standardization-for-shared-vue-co/31-RESEARCH.md`
+  - `.planning/phases/31-reference-workbook-ui-spec-standardization-for-shared-vue-co/31-VALIDATION.md`
+  - `.planning/phases/31-reference-workbook-ui-spec-standardization-for-shared-vue-co/31-01-PLAN.md`
+  - `.planning/phases/31-reference-workbook-ui-spec-standardization-for-shared-vue-co/31-02-PLAN.md`
+  - `.planning/phases/31-reference-workbook-ui-spec-standardization-for-shared-vue-co/31-03-PLAN.md`
+- Phase 31 is now mapped to:
+  - `QUAL-07`
+  - `QUAL-08`
+- The locked Phase 31 plan split is:
+  - `31-01` `component_contract` extraction, repo-local `itembox.vue` fixture, canonical sample/config, and docs
+  - `31-02` component-mode workbook generation plus deterministic example-block behavior
+  - `31-03` component-mode validation plus workbook-to-code drift and placeholder reporting
+- The key locked design decisions for Phase 31 are:
+  - external sheets remain on the current `overview` / `screens` / `layouts` path
+  - `内部-処理詳細` must branch on `component_contract.mode = "shared_component"`
+  - `analyze_code.py` must gain `--component-file`
+  - `validate_spec.py` must gain optional `--analysis-json`
+  - missing example imagery must surface as `[ILLUSTRATION PLACEHOLDER] ...`
+- The next concrete action after planning is now:
+  - run `$gsd-execute-phase 31`
 - One non-blocking workflow note from closeout:
   - `node ... gsd-tools.cjs phase complete 30` advanced the phase successfully, but warned that `STATE.md` is missing the expected field names `Current Phase Name` and `Last Activity Description`
   - if later GSD state automation behaves oddly, inspect the current `STATE.md` structure before assuming the Phase 30 metadata is wrong
 
-- Phase 31 `Reference-workbook UI-spec standardization for shared Vue components` has been added as a queued follow-up after the current Phase 30 execution track.
+- Phase 31 `Reference-workbook UI-spec standardization for shared Vue components` is no longer just queued; it is fully planned and ready for execution.
 - The phase context artifact now exists at:
   - `.planning/phases/31-reference-workbook-ui-spec-standardization-for-shared-vue-co/31-CONTEXT.md`
 - The first canonical reference pair for that phase is now fixed:
@@ -31,9 +121,9 @@
 - The first explicit source mismatch to preserve for planning is:
   - workbook parameter `repeatDrag`
   - live prop / usage-example name `repeatDragFlag`
-- Current priority order is still:
-  - continue or finish Phase 30 execution first
-  - then plan Phase 31 with `$gsd-plan-phase 31` if the user wants to continue the UI-spec standardization track
+- Current priority order is now:
+  - execute Phase 31 when the shared-component UI-spec standardization track should move from planning into implementation
+  - use the reference workbook and live `itembox.vue` pair as the canonical manual review source during execution
 
 - The live portal/runtime regression that produced low-quality gaibudata-family API workbooks has now been traced and corrected on the actual execution surfaces, not just in this repo:
   - source portal/runtime: `C:\Users\ISI202502\Desktop\docapi-tools\scripts\`
@@ -77,9 +167,9 @@
   - `.planning/phases/30-controlled-self-learning-upgrade-surface-for-docapi/30-VALIDATION.md`
   - `.planning/phases/30-controlled-self-learning-upgrade-surface-for-docapi/30-01-PLAN.md`
   - `.planning/phases/30-controlled-self-learning-upgrade-surface-for-docapi/30-02-PLAN.md`
-- The next action is now concrete:
-  - run `/gsd-execute-phase 30`
-  - keep the implementation scope on governed rule-pack promotion and curated accepted-baseline families
+- Phase 30 planning references remain on disk for auditability, but the next milestone action has moved on:
+  - Phase 30 is already executed and verified
+  - current implementation follow-up is `$gsd-execute-phase 31`
 - Keep the Phase 30 boundary explicit:
   - do not add portal-native feedback UI in this phase
   - do not allow autonomous runtime/code mutation
@@ -499,10 +589,23 @@
 - Whether the same fail-fast policy should be extended beyond `gaibuDataTorikomi*/show` to other high-risk API families where a generic fallback workbook is worse than a hard error.
 - Whether additional concrete gaibudata variants (`gaibuDataTorikomiPayment`, `gaibuDataTorikomiSyugyoKinmu`, and future function IDs) should get further branch-specific narrowing instead of the current “shared specialized builder + per-branch pruning” level.
 - Whether `config/show|load|save` for `GaiBuDataTorikomiController` should get dedicated analyzer narrowing based on request DTO + called service method, so dynamic-route condition APIs stop inheriting broad family-level parameters.
-- A queued shared-component follow-up phase now exists in the milestone:
+- A planned shared-component follow-up phase now exists in the milestone:
   - Phase 31 `Reference-workbook UI-spec standardization for shared Vue components`
   - directory: `.planning/phases/31-reference-workbook-ui-spec-standardization-for-shared-vue-co/`
-  - next planning action after the current Phase 30 execution track: `$gsd-plan-phase 31`
+  - next execution action in the current milestone: `$gsd-execute-phase 31`
+- Phase 31 has now been executed and verified:
+  - analyzer: `web-ui-spec/scripts/analyze_code.py` supports `--component-file` and emits `component_contract`, `layout_hints`, and `drift_candidates`
+  - generator: `web-ui-spec/scripts/generate_from_template.py` supports `component_contract.mode = "shared_component"` and writes deterministic `[ILLUSTRATION PLACEHOLDER] ...` rows when donor images are absent
+  - validator: `web-ui-spec/scripts/validate_spec.py` supports `--analysis-json`, component-mode validation, `component_prop_name_mismatch`, and `component_example_placeholder`
+  - canonical sample/fixture/tests added:
+    - `web-ui-spec/samples/component_itembox_sample.json`
+    - `tests/fixtures/components/itembox.vue`
+    - `tests/test_component_contract_analysis.py`
+    - `tests/test_component_template_generation.py`
+    - `tests/test_component_spec_validation.py`
+- Current shared-component manual follow-up, if needed:
+  - compare `tmp_component_itembox.xlsx` against `reference/21.UI設計書-共通部品(項目表示ボックス).xlsx` for final human-readability judgment
+  - if donor images should be preserved instead of placeholder text, rerun generation with a template path that carries the workbook illustrations
 
 ## Resume Checklist
 
@@ -521,6 +624,11 @@
 5. Pick one track from `harness/feature-list.json`
 6. If continuing the shared-component UI-spec standardization track, read:
    - `.planning/phases/31-reference-workbook-ui-spec-standardization-for-shared-vue-co/31-CONTEXT.md`
+   - `.planning/phases/31-reference-workbook-ui-spec-standardization-for-shared-vue-co/31-RESEARCH.md`
+   - `.planning/phases/31-reference-workbook-ui-spec-standardization-for-shared-vue-co/31-VALIDATION.md`
+   - `.planning/phases/31-reference-workbook-ui-spec-standardization-for-shared-vue-co/31-01-PLAN.md`
+   - `.planning/phases/31-reference-workbook-ui-spec-standardization-for-shared-vue-co/31-02-PLAN.md`
+   - `.planning/phases/31-reference-workbook-ui-spec-standardization-for-shared-vue-co/31-03-PLAN.md`
    - `reference/21.UI設計書-共通部品(項目表示ボックス).xlsx`
    - `E:\WorkSpace\socia2026\front\front\src\view\components\itembox.vue`
 7. Read `docs/ai-team-product-spec.md`, `docs/product-surface-ia.md`, and `docs/product-language-system.md` before changing operator surface, feedback automation, historical comparison, or later product-surface behavior, and treat them as the canonical product contract + UX references

@@ -2,6 +2,182 @@
 
 ## 2026-04-09
 
+- Completed managed-surface physical convergence for the DocAPI mirrors:
+  - `scripts/docapi_live_sync.ps1` now supports `-PurgeExtras`, but only within manifest-managed destination trees under the declared target root
+  - purged legacy extra files from:
+    - `C:\Users\ISI202502\Desktop\docapi-tools`
+    - `C:\Users\ISI202502\.docapi\runtime\Lib\site-packages`
+  - current audit result is now fully clean:
+    - `live_repo`: `in_sync`
+    - `runtime`: `in_sync`
+- Re-verified that the portal and CLI are structurally on the same backend path:
+  - portal worker dispatches to `discover_scan_candidates()` and `run_generate_pipeline()` in `scripts/docapi_service_layer.py`
+  - CLI `server` command dispatches to `scripts.docapi_portal.serve_portal()`
+- Verification evidence for this convergence closeout:
+  - `powershell -File C:\Users\ISI202502\.codex\scripts\skills-routing-audit.ps1`
+  - `powershell -File scripts/init-harness.ps1`
+  - `powershell -File scripts/docapi_live_sync.ps1 -Target live_repo -PurgeExtras -Json`
+  - `powershell -File scripts/docapi_live_sync.ps1 -Target runtime -PurgeExtras -Json`
+  - `powershell -File scripts/docapi_live_audit.ps1 -Target live_repo -Json`
+  - `powershell -File scripts/docapi_live_audit.ps1 -Target runtime -Json`
+  - `python -m scripts.docapi_cli server --help`
+  - `rg -n "run_generate_pipeline|discover_scan_candidates|create_portal_app|serve_portal" scripts/docapi_portal.py scripts/docapi_service_layer.py`
+  - `rg -n "def run_server_stage|serve_portal\(" scripts/docapi_cli.py`
+
+- Converged the DocAPI product source back into this repository so frontend/backend/package code no longer depend on `C:\Users\ISI202502\Desktop\docapi-tools` as a separate mutable source.
+- Promoted the missing live product files into the canonical repo:
+  - `pyproject.toml`
+  - `data/business_glossary.sqlite`
+  - `portal-web/`
+  - `scripts/docapi_common.py`
+  - `scripts/docapi_portal.py`
+  - `scripts/docapi_portal_store.py`
+  - `scripts/docapi_service_layer.py`
+  - `scripts/docapi_services.py`
+  - `scripts/local-docapi.ps1`
+  - `scripts/register-docapi-portal.ps1`
+  - `scripts/static/portal-ui/`
+  - `tests/test_docapi_portal.py`
+- Extended the current canonical `scripts/docapi_cli.py` instead of replacing it:
+  - added portal-support helpers required by the merged backend surface (`aliases.json` helpers, root discovery, capability-matrix serialization, doctor payload)
+  - added `alias list|show|use`
+  - added `server` / hidden `portal` entrypoints
+  - upgraded `init` so it can also create/update portal-visible workspace aliases when `--alias-name` is supplied
+- Fixed post-merge regressions so the merged portal path stays aligned with the current deterministic generator:
+  - `scripts/docapi_service_layer.py` now keeps the narrowed backend-project-root behavior instead of widening to the front/back common ancestor
+  - portal-side provider resolution now defaults to `none` unless explicitly requested, preventing unwanted OpenAI provider activation during normal deterministic generation
+  - portal-side export handling now derives the published workbook name from the current canonical writer contract when `export_api_workbook()` does not return `published_file_name`
+- Added managed deployment-surface control so `docapi-tools` and installed runtime can no longer drift silently:
+  - `scripts/docapi_managed_surfaces.json`
+  - `scripts/docapi_live_sync.ps1`
+  - `scripts/docapi_live_audit.ps1`
+- Rewrote the repo `README.md` to declare this repository as the canonical DocAPI product source and document the managed sync/audit path.
+- Verified the canonical repo itself can now build the product wheel directly:
+  - `docapi_tools-0.1.4-py3-none-any.whl`
+- Synced managed runtime files into:
+  - `C:\Users\ISI202502\.docapi\runtime\Lib\site-packages`
+- Synced managed live-repo files into:
+  - `C:\Users\ISI202502\Desktop\docapi-tools`
+- Current managed-surface audit result after sync:
+  - runtime: core managed files are aligned, but audit still reports `extra` legacy files under runtime `scripts/` that are not present in the canonical repo
+  - live repo: managed files are aligned except for legacy `extra` scripts left in `C:\Users\ISI202502\Desktop\docapi-tools\scripts\`
+- Verification evidence for this convergence slice:
+  - `powershell -File scripts/init-harness.ps1`
+  - `python -m py_compile scripts\docapi_cli.py scripts\docapi_common.py scripts\docapi_portal_store.py scripts\docapi_service_layer.py scripts\docapi_portal.py tests\test_docapi_portal.py`
+  - `python -m pytest tests\test_docapi_portal.py tests\test_build_api_config_from_analysis.py -q`
+  - result: `29 passed`
+  - `python -m scripts.docapi_cli server --help`
+  - `python -m scripts.docapi_cli alias list --json`
+  - `python -m pip wheel . --no-deps -w dist_test_current`
+  - `powershell -File scripts\docapi_live_sync.ps1 -Target runtime -Json`
+  - `powershell -File scripts\docapi_live_audit.ps1 -Target runtime -Json`
+  - `powershell -File scripts\docapi_live_sync.ps1 -Target live_repo -Json`
+  - `powershell -File scripts\docapi_live_audit.ps1 -Target live_repo -Json`
+
+- Continued the `ui-spec-core` lane for the new shared-component direction after manual review of the first `shoriresultpopup` previews.
+- Hardened shared-component workbook generation in `web-ui-spec/scripts/generate_from_template.py`:
+  - `外部-画面レイアウト-*` `画面ID` now prefers `component_contract.component_id` / component file stem for shared components
+  - shared-component `内部-処理詳細` now writes explicit `イベント` and `◆共通コンポーネントの簡単な実装例` headings
+  - shared components now default to family-style nested component rendering via `component_contract.nested_components`
+  - nested component filling can be skipped with `include_nested_components=false` or `skip_internal_component_fill=true`
+  - layout-sheet rename now falls back to an available donor sheet if `template_sheet` drifts from the base template
+- Tightened the component-sheet standard after user review of `内部-処理詳細`:
+  - `改定履歴` row 8 is now generated explicitly instead of inheriting dirty template values
+  - `外部-機能概要` dynamic cells are cleared before writing, preventing donor residue such as `H46`
+  - shared-component `内部-処理詳細` now rewrites rows by copying donor prototype styles, not just overwriting values in-place
+  - component implementation examples now support per-line output columns for reference-style indentation
+  - visual-rule section 2 now expands to multiple lines for richer popup/family behavior documentation
+- Extended regression coverage in `tests/test_component_template_generation.py` for:
+  - shared-component `画面ID` derivation from component file stem
+  - family-style nested component section generation in `内部-処理詳細`
+  - revision-history defaults and overview residue cleanup
+  - indented component usage-example rendering
+- Refreshed the manual preview config at `output/shoriresultpopup_ui_spec_config.json` with `shoriresulttable` family content and regenerated:
+  - `output/UI設計書-共通部品-処理結果ポップアップ-family-v3.xlsx`
+  - `output/UI設計書-共通部品-処理結果ポップアップ-family-v4.xlsx`
+  - `output/UI設計書-共通部品-処理結果ポップアップ-family-v5.xlsx`
+- Latest verification evidence for this follow-up slice:
+  - `powershell -File C:\Users\ISI202502\.codex\scripts\skills-routing-audit.ps1`
+  - `powershell -File scripts/init-harness.ps1`
+  - `python -m py_compile web-ui-spec/scripts/generate_from_template.py tests/test_component_template_generation.py`
+  - `python -m pytest tests/test_component_template_generation.py tests/test_ui_template_generation.py -q`
+  - `python -m pytest tests/test_component_contract_analysis.py tests/test_component_template_generation.py tests/test_component_spec_validation.py -q`
+  - `python web-ui-spec/scripts/generate_from_template.py output/shoriresultpopup_ui_spec_config.json -o output/UI設計書-共通部品-処理結果ポップアップ-family-v3.xlsx`
+  - `python web-ui-spec/scripts/generate_from_template.py output/shoriresultpopup_ui_spec_config.json -o output/UI設計書-共通部品-処理結果ポップアップ-family-v4.xlsx`
+  - `python web-ui-spec/scripts/generate_from_template.py output/shoriresultpopup_ui_spec_config.json -o output/UI設計書-共通部品-処理結果ポップアップ-family-v5.xlsx`
+  - `python web-ui-spec/scripts/validate_spec.py .\output\UI設計書-共通部品-処理結果ポップアップ-family-v3.xlsx`
+  - `python web-ui-spec/scripts/validate_spec.py .\output\UI設計書-共通部品-処理結果ポップアップ-family-v4.xlsx`
+  - `python web-ui-spec/scripts/validate_spec.py .\output\UI設計書-共通部品-処理結果ポップアップ-family-v5.xlsx`
+  - `python -` workbook row inspection for `reference/21.UI設計書-共通部品(項目表示ボックス).xlsx`, `reference/03.共通部品/...`, and the regenerated `family-v3` workbook
+
+- Planned Phase 31 `Reference-workbook UI-spec standardization for shared Vue components` under the `ui-spec-core` lane.
+- Added the Phase 31 planning artifacts:
+  - `.planning/phases/31-reference-workbook-ui-spec-standardization-for-shared-vue-co/31-RESEARCH.md`
+  - `.planning/phases/31-reference-workbook-ui-spec-standardization-for-shared-vue-co/31-VALIDATION.md`
+  - `.planning/phases/31-reference-workbook-ui-spec-standardization-for-shared-vue-co/31-01-PLAN.md`
+  - `.planning/phases/31-reference-workbook-ui-spec-standardization-for-shared-vue-co/31-02-PLAN.md`
+  - `.planning/phases/31-reference-workbook-ui-spec-standardization-for-shared-vue-co/31-03-PLAN.md`
+- Mapped the new shared-component requirements:
+  - `QUAL-07` shared-component workbook generation from curated workbook structure plus Vue evidence
+  - `QUAL-08` component-mode validation and workbook-to-code drift reporting
+- Locked the Phase 31 execution split:
+  - `31-01` = `component_contract` extraction, repo-local `itembox.vue` fixture, canonical sample/config, and docs
+  - `31-02` = component-mode workbook generation and deterministic example-block behavior
+  - `31-03` = validator support, `--analysis-json` drift reporting, and placeholder warnings
+- Locked the main implementation decisions for the phase:
+  - external sheets stay on the current `overview` / `screens` / `layouts` model
+  - `内部-処理詳細` moves to a new top-level `component_contract.mode = "shared_component"` model instead of abusing `processing.apis`
+  - `analyze_code.py` must gain `--component-file` and emit `component_contract`, `layout_hints`, and `drift_candidates`
+  - missing donor illustrations must be rendered as explicit `[ILLUSTRATION PLACEHOLDER] ...` text so validation can report them
+  - workbook/code drift must stay explicit, starting with `repeatDrag` vs `repeatDragFlag`
+- Executed Phase 31 end-to-end under the `ui-spec-core` lane:
+  - `31-01`: promoted `component_contract` extraction, repo-local `itembox.vue` fixture, canonical `component_itembox_sample.json`, and shared-component docs
+  - `31-02`: promoted shared-component workbook generation for `内部-処理詳細`, layout-sheet pruning, and deterministic `[ILLUSTRATION PLACEHOLDER] ...` fallback behavior
+  - `31-03`: promoted component-aware validation with `--analysis-json`, drift codes, and explicit illustration-placeholder warnings
+- Added the Phase 31 execution artifacts:
+  - `.planning/phases/31-reference-workbook-ui-spec-standardization-for-shared-vue-co/31-01-SUMMARY.md`
+  - `.planning/phases/31-reference-workbook-ui-spec-standardization-for-shared-vue-co/31-02-SUMMARY.md`
+  - `.planning/phases/31-reference-workbook-ui-spec-standardization-for-shared-vue-co/31-03-SUMMARY.md`
+- Phase 31 verification evidence:
+  - `python -m pytest tests/test_component_contract_analysis.py -q`
+  - `python -m py_compile web-ui-spec/scripts/analyze_code.py tests/test_component_contract_analysis.py`
+  - `python web-ui-spec/scripts/analyze_code.py --component-file tests/fixtures/components/itembox.vue --component-id itemBox -o tmp_component_itembox_analysis.json`
+  - `python -m pytest tests/test_component_contract_analysis.py tests/test_component_template_generation.py tests/test_ui_template_generation.py -q`
+  - `python -m py_compile web-ui-spec/scripts/generate_from_template.py tests/test_component_template_generation.py`
+  - `python web-ui-spec/scripts/generate_from_template.py web-ui-spec/samples/component_itembox_sample.json -o tmp_component_itembox.xlsx`
+  - `python -m pytest tests/test_component_contract_analysis.py tests/test_component_template_generation.py tests/test_component_spec_validation.py tests/test_ui_template_generation.py -q`
+  - `python -m py_compile web-ui-spec/scripts/validate_spec.py tests/test_component_spec_validation.py`
+  - `python web-ui-spec/scripts/validate_spec.py tmp_component_itembox.xlsx --analysis-json tmp_component_itembox_analysis.json`
+  - `python -m pytest tests -q`
+  - `python -m py_compile web-ui-spec/scripts/analyze_code.py web-ui-spec/scripts/generate_from_template.py web-ui-spec/scripts/validate_spec.py tests/test_component_contract_analysis.py tests/test_component_template_generation.py tests/test_component_spec_validation.py`
+- Synced planning metadata for the now-planned phase in:
+  - `.planning/REQUIREMENTS.md`
+  - `.planning/ROADMAP.md`
+  - `.planning/STATE.md`
+- Verification evidence for this Phase 31 planning slice:
+  - `powershell -File C:\Users\ISI202502\.codex\scripts\skills-routing-audit.ps1`
+  - `powershell -File scripts/init-harness.ps1`
+  - `Get-Content .planning\phases\31-reference-workbook-ui-spec-standardization-for-shared-vue-co\31-CONTEXT.md`
+  - `Get-Content .planning\ROADMAP.md`
+  - `Get-Content .planning\REQUIREMENTS.md`
+  - `Get-Content .planning\STATE.md`
+  - `Get-Content harness\progress.md`
+  - `Get-Content harness\session-handoff.md`
+  - `Get-Content .planning\phases\30-controlled-self-learning-upgrade-surface-for-docapi\30-RESEARCH.md`
+  - `Get-Content .planning\phases\30-controlled-self-learning-upgrade-surface-for-docapi\30-VALIDATION.md`
+  - `Get-Content .planning\phases\30-controlled-self-learning-upgrade-surface-for-docapi\30-01-PLAN.md`
+  - `Get-Content .planning\phases\30-controlled-self-learning-upgrade-surface-for-docapi\30-02-PLAN.md`
+  - `Get-Content E:\WorkSpace\socia2026\front\front\src\view\components\itembox.vue`
+  - `python -` workbook inspection against `reference\21.UI設計書-共通部品(項目表示ボックス).xlsx`
+  - `Get-Content C:\Users\ISI202502\.codex\skills\gsd-plan-phase\SKILL.md`
+  - `Get-Content C:\Users\ISI202502\.codex\get-shit-done\workflows\plan-phase.md`
+  - `node C:\Users\ISI202502\.codex\get-shit-done\bin\gsd-tools.cjs init plan-phase 31`
+  - `node C:\Users\ISI202502\.codex\get-shit-done\bin\gsd-tools.cjs roadmap get-phase 31`
+  - `git diff --check -- .planning/phases/31-reference-workbook-ui-spec-standardization-for-shared-vue-co/31-RESEARCH.md .planning/phases/31-reference-workbook-ui-spec-standardization-for-shared-vue-co/31-VALIDATION.md .planning/phases/31-reference-workbook-ui-spec-standardization-for-shared-vue-co/31-01-PLAN.md .planning/phases/31-reference-workbook-ui-spec-standardization-for-shared-vue-co/31-02-PLAN.md .planning/phases/31-reference-workbook-ui-spec-standardization-for-shared-vue-co/31-03-PLAN.md .planning/REQUIREMENTS.md .planning/ROADMAP.md .planning/STATE.md`
+  - `Get-ChildItem .planning\phases\31-reference-workbook-ui-spec-standardization-for-shared-vue-co\*-PLAN.md | Select-String -Pattern '<read_first>|<acceptance_criteria>|<threat_model>|must_haves:'`
+  - `rg -n "QUAL-07|QUAL-08|31-01|31-02|31-03|component_contract|shared-component" .planning/REQUIREMENTS.md .planning/ROADMAP.md .planning/STATE.md .planning/phases/31-reference-workbook-ui-spec-standardization-for-shared-vue-co/31-RESEARCH.md .planning/phases/31-reference-workbook-ui-spec-standardization-for-shared-vue-co/31-VALIDATION.md`
+  - `Get-ChildItem .planning\phases\31-reference-workbook-ui-spec-standardization-for-shared-vue-co`
+
 - Completed Phase 30 `Controlled self-learning upgrade surface for docapi`.
 - Added Phase 30 Wave 2 / `30-02` `QUAL-06` deliverables:
   - `scripts/baseline_family_registry.py`

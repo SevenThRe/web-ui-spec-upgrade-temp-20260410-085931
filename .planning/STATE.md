@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v0.4
 milestone_name: Promotion & Historical Quality Intelligence
 status: ready
-stopped_at: Phase 30 is complete; next action is `$gsd-plan-phase 31`
-last_updated: "2026-04-09T01:25:00.000Z"
-last_activity: 2026-04-09
+stopped_at: Phase 31 planning is complete; next action is `$gsd-execute-phase 31`
+last_updated: "2026-04-09T10:27:58.4863212+09:00"
+last_activity: 2026-04-09 -- Phase 31 planned with shared-component contract, generator, and validator waves
 progress:
   total_phases: 16
   completed_phases: 15
-  total_plans: 16
+  total_plans: 19
   completed_plans: 16
-  percent: 100
+  percent: 84
 ---
 
 # State
@@ -26,13 +26,13 @@ See: `.planning/PROJECT.md` (updated 2026-04-08)
 ## Current Position
 
 Phase: 31
-Plan: Not started
-Status: Ready for planning
-Last activity: 2026-04-09
+Plan: 0 of 3 planned
+Status: Ready to execute Phase 31
+Last activity: 2026-04-09 -- Phase 31 planned with 31-01/31-02/31-03 and QUAL-07/QUAL-08 mapping
 
 ## Session State
 
-Stopped at: Phase 30 is complete; next action is `$gsd-plan-phase 31`
+Stopped at: Phase 31 planning is complete; next action is `$gsd-execute-phase 31`
 Resume file: `None`
 
 ## Accumulated Context
@@ -60,9 +60,13 @@ Resume file: `None`
 - Generate and repair stages now both persist `workbook_validation.json` so workbook fidelity can be assessed without opening Excel manually.
 - Workbook lifecycle handling now closes `openpyxl` objects explicitly, eliminating the Windows/Python 3.13 access violation that previously hit `docapi repair`.
 - Full API-spec regression suite is green: `30 passed`.
-- A queued Phase 31 now targets shared-component UI-spec standardization using `reference/21.UI設計書-共通部品(項目表示ボックス).xlsx` and `E:\WorkSpace\socia2026\front\front\src\view\components\itembox.vue` as the first canonical pair.
+- Phase 31 now targets shared-component UI-spec standardization using `reference/21.UI設計書-共通部品(項目表示ボックス).xlsx` and `E:\WorkSpace\socia2026\front\front\src\view\components\itembox.vue` as the first canonical pair.
 - That reference pair shows a component-spec pattern distinct from API sheets: cover/header linkage, external overview, object-level layout contract, prop/event contract, usage snippet, visual-rule prose, and embedded example images.
 - The first explicit extraction hazard is source drift between workbook parameter `repeatDrag` and the live Vue prop `repeatDragFlag`; the future generator/gate should report this instead of silently aliasing it.
+- Phase 31 is now planned as three waves:
+  - `31-01` adds `component_contract` extraction, canonical sample/config, and analyzer support via `--component-file`
+  - `31-02` renders shared-component workbooks from that contract and makes example blocks deterministic with donor-image preservation or `[ILLUSTRATION PLACEHOLDER]` text
+  - `31-03` adds component-mode validation plus workbook-to-code drift reporting through optional `--analysis-json`
 
 ### Roadmap Evolution
 
@@ -106,3 +110,4 @@ Resume file: `None`
 - Phase 28 executed: `docapi-tools/portal-web/src/lib/i18n.ts` and shared route components now align homepage and operator app around one bilingual product language and visual system
 - Phase 29 executed: the real SPA was built, tested, browser-validated through `docapi server`, documented as the frontend source of truth, and recorded as the authoritative surface instead of the prototype thread
 - Phase 31 added: Reference-workbook UI-spec standardization for shared Vue components
+- Phase 31 planned: `31-01` defines the shared-component contract/analyzer/sample surface, `31-02` renders the workbook, and `31-03` validates workbook-to-code drift and example placeholders

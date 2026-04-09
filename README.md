@@ -1,63 +1,101 @@
-# DocAPI Product Surface Prototype
+# DocAPI Canonical Source
 
-This repository now includes a static product-surface prototype for the DocAPI homepage and operator workspace.
+This repository is now the canonical source for the DocAPI product.
 
-## Routes
+It owns:
 
-- `/` → product homepage
-- `/app` → operator workspace
+- the deterministic API workbook generation pipeline
+- the portal backend (`FastAPI` + worker + artifact store)
+- the portal frontend source (`portal-web/`)
+- the packaged runtime assets (`assets/`, `configs/`, `data/`, `scripts/static/portal-ui`)
+- the release/build metadata (`pyproject.toml`)
 
-The prototype lives under `product-surface/` and is intentionally framework-free so it can be reviewed quickly alongside the planning artifacts for Phases 21-25.
+`C:\Users\ISI202502\Desktop\docapi-tools` and `%USERPROFILE%\.docapi\runtime` are no longer treated as separate development sources.
+They are managed deployment surfaces that must be synchronized from this repository.
 
-## Quick Launch
+## Product Shape
 
-From the repo root:
+DocAPI exists for teams that still need Excel-based API design artifacts, but do not want the result to depend on one operator's machine, local scratch scripts, or manual workbook tweaking.
+
+The product has two operator surfaces:
+
+- `docapi` CLI
+- `docapi server` portal
+
+Both must run the same generation logic and the same quality rules.
+
+## Canonical Source Rule
+
+Edit product code here first.
+
+Do not hand-edit these deployment surfaces:
+
+- `C:\Users\ISI202502\Desktop\docapi-tools`
+- `C:\Users\ISI202502\.docapi\runtime\Lib\site-packages`
+
+After canonical changes, use the managed sync and audit scripts:
 
 ```powershell
-python -m http.server 4173 --directory product-surface
+powershell -File .\scripts\docapi_live_audit.ps1
+powershell -File .\scripts\docapi_live_sync.ps1
 ```
 
-Then open:
-
-- `http://127.0.0.1:4173/`
-- `http://127.0.0.1:4173/app/`
-
-## Workspace Cleanup
-
-This repo now includes a safe cleanup command for transient runs and probe directories.
-
-Preview the cleanup plan:
+To target only one surface:
 
 ```powershell
-python -m scripts.docapi_cli cleanup --prune-versioned-output-dirs --prune-loose-output-files --json
+powershell -File .\scripts\docapi_live_sync.ps1 -Target live_repo
+powershell -File .\scripts\docapi_live_sync.ps1 -Target runtime
 ```
 
-Apply the cleanup:
+The managed surface contract lives in [scripts/docapi_managed_surfaces.json](/C:/Users/ISI202502/Desktop/web-ui-spec-upgrade/scripts/docapi_managed_surfaces.json).
+
+## Local Development
+
+Run the CLI directly from this repository:
 
 ```powershell
-python -m scripts.docapi_cli cleanup --prune-versioned-output-dirs --prune-loose-output-files --apply --json
+python -m scripts.docapi_cli --version
+python -m scripts.docapi_cli health
+python -m scripts.docapi_cli runs
 ```
 
-The cleanup keeps the latest versioned `team_demo_*` output directory per prefix, deletes known loose output garbage such as one-off batch plans and duplicate root-published workbooks, and does not touch final artifact packages unless you delete them explicitly.
+Start the integrated portal from this repository:
 
-## Key Docs
+```powershell
+python -m scripts.docapi_cli server
+```
 
-- `docs/product-surface-ia.md` — route model and IA contract
-- `docs/product-language-system.md` — bilingual terminology and design-system rules
-- `docs/product-surface-acceptance.md` — acceptance checklist and prototype limits
+The same server entry can also be reached through the installed command:
 
-## Current Scope
+```powershell
+docapi server
+```
 
-The prototype focuses on:
+## Frontend Source
 
-- homepage positioning
-- flow-centric narrative
-- operator workspace information architecture
-- shared English/Japanese terminology
-- acceptance-ready visual polish
+The portal frontend source now belongs in this repository:
 
-It does not yet include:
+- `portal-web/src/pages/LandingPage.tsx`
+- `portal-web/src/pages/AppPage.tsx`
+- `portal-web/src/lib/i18n.ts`
 
-- live backend data
-- a browser-first orchestration backend
-- formal portal-native feedback intake
+The served bundle lives under:
+
+- `scripts/static/portal-ui/`
+
+If frontend code changes, rebuild the portal bundle before syncing/publishing it.
+
+## Packaging
+
+This repository now contains the package metadata needed to build the product directly:
+
+- [pyproject.toml](/C:/Users/ISI202502/Desktop/web-ui-spec-upgrade/pyproject.toml)
+
+That means product packaging, portal/backend code, and workbook generation are no longer split across multiple repos by design.
+
+## Harness Note
+
+This repository still carries harness/planning material for iterative development.
+Those files are repo-local workflow artifacts, not deployment artifacts.
+
+The deployment sync scripts intentionally promote only the managed product surface, not the full harness/planning tree.

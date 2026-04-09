@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "targets": [
+    {
+      "name": "live_repo",
+      "root": "C:\\Users\\ISI202502\\Desktop\\docapi-tools",
+      "entries": [
+        { "type": "file", "source": "pyproject.toml", "destination": "pyproject.toml" },
+        { "type": "file", "source": "README.md", "destination": "README.md" },
+        { "type": "dir", "source": "assets", "destination": "assets" },
+        { "type": "dir", "source": "configs", "destination": "configs" },
+        { "type": "dir", "source": "data", "destination": "data" },
+        { "type": "dir", "source": "portal-web", "destination": "portal-web" },
+        { "type": "dir", "source": "scripts", "destination": "scripts" },
+        { "type": "file", "source": "tests/test_build_api_config_from_analysis.py", "destination": "tests/test_build_api_config_from_analysis.py" },
+        { "type": "file", "source": "tests/test_docapi_portal.py", "destination": "tests/test_docapi_portal.py" }
+      ]
+    },
+    {
+      "name": "runtime",
+      "root": "C:\\Users\\ISI202502\\.docapi\\runtime\\Lib\\site-packages",
+      "entries": [
+        { "type": "dir", "source": "assets", "destination": "assets" },
+        { "type": "dir", "source": "configs", "destination": "configs" },
+        { "type": "dir", "source": "data", "destination": "data" },
+        { "type": "dir", "source": "scripts", "destination": "scripts" }
+      ]
+    }
+  ]
+}

@@ -12,16 +12,20 @@ from typing import Any, Callable
 try:
     from scripts.api_config_profiles_gaibu import (
         _build_gaibudata_config_load_overrides,
+        _build_gaibudata_error_check_overrides,
         _build_gaibudata_show_overrides,
         _parse_gaibudata_config_load_context,
+        _parse_gaibudata_error_check_context,
         _parse_gaibudata_show_context,
     )
     from scripts.project_glossary import normalize_glossary_key
 except ModuleNotFoundError:  # pragma: no cover - script execution fallback
     from api_config_profiles_gaibu import (
         _build_gaibudata_config_load_overrides,
+        _build_gaibudata_error_check_overrides,
         _build_gaibudata_show_overrides,
         _parse_gaibudata_config_load_context,
+        _parse_gaibudata_error_check_context,
         _parse_gaibudata_show_context,
     )
     from project_glossary import normalize_glossary_key
@@ -181,6 +185,20 @@ def _build_gaibudata_config_load_profile(
     )
 
 
+def _build_gaibudata_error_check_profile(
+    *,
+    method: str,
+    url: str,
+    context: dict[str, Any] | None = None,
+    **_: Any,
+) -> dict[str, Any]:
+    return _build_gaibudata_error_check_overrides(
+        method=method,
+        url=url,
+        error_check_context=context,
+    )
+
+
 def _build_flat_param_rows(
     params: list[dict[str, Any]],
     *,
@@ -310,6 +328,11 @@ API_CONFIG_FACT_ADAPTERS = (
         name="gaibuDataTorikomi.config.load",
         resolve_context=_parse_gaibudata_config_load_context,
         builder=_build_gaibudata_config_load_profile,
+    ),
+    ApiFactAdapter(
+        name="gaibuDataTorikomi.errorCheck",
+        resolve_context=_parse_gaibudata_error_check_context,
+        builder=_build_gaibudata_error_check_profile,
     ),
 )
 

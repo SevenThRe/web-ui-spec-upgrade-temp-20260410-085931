@@ -15,7 +15,7 @@
 ## Current Milestone Summary
 
 - Phases: 16
-- Requirements mapped: 16 / 16 current milestone requirements, plus 1 appended TBD UI-spec standardization follow-up
+- Requirements mapped: 18 / 18 current milestone requirements
 - Starting phase number: 16
 
 ## Milestone Checklist
@@ -55,8 +55,8 @@
 | 27 | 1 / 1 | Completed | 2026-04-08 |
 | 28 | 1 / 1 | Completed | 2026-04-08 |
 | 29 | 1 / 1 | Completed | 2026-04-08 |
-| 30 | 2/2 | Complete    | 2026-04-09 |
-| 31 | 0 / 0 | Not planned | 2026-04-09 |
+| 30 | 2/2 | Complete | 2026-04-09 |
+| 31 | 0 / 3 | Planned | 2026-04-09 |
 
 ## Current Milestone Phases
 
@@ -77,7 +77,7 @@
 | 28 | Production design system and bilingual content integration | Consolidate the shipped SPA around one bilingual design system, shared copy model, and reusable visual primitives | UX-10 | 4 |
 | 29 | Production acceptance, cutover, and removal of prototype drift | Finalize acceptance, documentation, and cleanup so the real SPA replaces the prototype thread cleanly | UX-11 | 4 |
 | 30 | Controlled self-learning upgrade surface for docapi | Add a governed local learning control plane for approved writer/gate rule-pack promotion and curated accepted-baseline family memory without making runtime behavior self-modifying | QUAL-05, QUAL-06 | 4 |
-| 31 | Reference-workbook UI-spec standardization for shared Vue components | Standardize extraction and generation of shared Vue component UI specs from reference workbooks, including layout objects, prop/event contracts, and example rule blocks | TBD | 3 |
+| 31 | Reference-workbook UI-spec standardization for shared Vue components | Standardize extraction and generation of shared Vue component UI specs from reference workbooks, including layout objects, prop/event contracts, and example rule blocks | QUAL-07, QUAL-08 | 3 |
 
 ## Current Status
 
@@ -92,12 +92,13 @@ Milestone `v0.4 Promotion & Historical Quality Intelligence` now has three compl
 - Phases 21-25 completed a static product-surface prototype for `/` and `/app`, plus the supporting IA, language-system, acceptance, and rollout docs.
 - Phases 26-29 are now completed in the real `docapi-tools` SPA rather than in the earlier prototype thread.
 - The live homepage and operator app were browser-validated through `docapi server`, and the real frontend now acts as the authoritative product surface.
-- Phase 30 is now completed as a two-wave learning-governance follow-up:
-  - Plan `30-01` governs writer/gate rule-pack proposals, promotion, activation, and rollback
-  - Plan `30-02` adds curated accepted-baseline family adoption and automatic resolution for compare/gate flows
-- Phase 31 is now queued as a shared-component UI-spec follow-up driven by the `itemBox` reference workbook and the real `itembox.vue` implementation.
+- Phase 30 is now completed and verified against `QUAL-05` and `QUAL-06`.
+- Phase 31 is now planned as a three-wave shared-component UI-spec follow-up driven by the `itemBox` reference workbook and the real `itembox.vue` implementation:
+  - Plan `31-01` defines the component contract model, analyzer path, canonical sample, and docs
+  - Plan `31-02` renders component-mode workbooks from that contract, including deterministic example-block handling
+  - Plan `31-03` validates component-mode workbooks and reports workbook-to-code drift explicitly
 
-Next action: plan Phase 31 for the shared-component UI-spec standardization track, or discuss that phase first if the workbook/component extraction contract needs refinement.
+Next action: review the new Phase 31 plan set, then run `$gsd-execute-phase 31` when ready to implement the shared-component UI-spec standardization track.
 
 ### Phase 16: Promote API-spec tooling into the primary package
 
@@ -315,12 +316,14 @@ Plans:
 ### Phase 31: Reference-workbook UI-spec standardization for shared Vue components
 
 **Goal:** Define a deterministic extraction and generation standard for shared Vue component UI specs from curated reference workbooks such as `itemBox`, covering layout objects, prop/event contracts, visual rules, and example blocks.
-**Requirements**: TBD
+**Requirements**: QUAL-07, QUAL-08
 **Depends on:** Phase 30
-**Plans:** 0 plans
+**Plans:** 3 plans
 
 Plans:
-- [ ] TBD (run /gsd-plan-phase 31 to break down)
+- [ ] 31-01: Define component-mode contract extraction and the canonical `itemBox` sample/config surface
+- [ ] 31-02: Render component-mode shared Vue workbooks from the canonical contract
+- [ ] 31-03: Validate component-mode workbooks and report workbook-to-code drift
 
 **Success criteria:**
 1. The repository defines one component-mode UI-spec standard that covers cover/header linkage, external overview, object-level layout contract, and revision-history scaffolding without treating the component as a full screen or API flow.
@@ -328,4 +331,4 @@ Plans:
 3. Source-of-truth mismatches between the workbook and component implementation, such as `repeatDrag` vs `repeatDragFlag`, are surfaced explicitly instead of being silently normalized away.
 
 ---
-*Roadmap updated on 2026-04-09 after starting milestone v0.4*
+*Roadmap updated on 2026-04-09 after planning Phase 31*
