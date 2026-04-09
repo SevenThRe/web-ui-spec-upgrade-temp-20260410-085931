@@ -4,7 +4,7 @@
     "project": "SociaX",
     "system": "",
     "api_name": "status to confirm",
-    "api_id": "aplAprList/status",
+    "api_id": "api/aplAprList/status",
     "author": "isi",
     "create_date": "2026-04-07",
     "update_date": "2026-04-07",

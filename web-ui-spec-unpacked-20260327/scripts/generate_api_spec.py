@@ -37,10 +37,13 @@ from pathlib import Path
 from copy import copy
 from datetime import datetime
 from xml.etree import ElementTree as ET
+from importlib import resources
 
 import openpyxl
 from openpyxl.styles import Font, Alignment, Border, Side, PatternFill
 from openpyxl.utils import get_column_letter
+
+from scripts.runtime_support import resolve_user_config_path
 
 # ---------------------------------------------------------------------------
 # Constants
@@ -59,6 +62,17 @@ FONT_TITLE  = Font(name='Kosugi', size=20)   # sheet title (row 1)
 ALIGN_VCL   = Alignment(vertical='center', horizontal='left', wrap_text=False)
 ALIGN_VCC   = Alignment(vertical='center', horizontal='center', wrap_text=False)
 ALIGN_VTL   = Alignment(vertical='top', horizontal='left', wrap_text=False)
+
+JAPANESE_CHAR_RE = re.compile(r'[\u3040-\u30ff\u31f0-\u31ff\u3400-\u4dbf\u4e00-\u9fff\u3005\u30fc]')
+# Common Simplified-Chinese phrases that should not appear in Japanese-facing prose.
+DISALLOWED_SIMPLIFIED_PHRASES = (
+    '代码',
+    '数据',
+    '对象',
+    '页面',
+    '请求参数',
+    '响应参数',
+)
 
 # 処理詳細: indent column mapping
 # depth 0 → col B(2), depth 1 → col C(3), ..., depth 6 → col H(8)
@@ -177,6 +191,135 @@ def sanitize_filename(name: str) -> str:
     return re.sub(r'[\\/:*?"<>|]', '_', name).strip()
 
 
+def format_workbook_date(value) -> str:
+    text = str(value or '').strip()
+    if not text:
+        return ''
+    if re.fullmatch(r'\d{4}-\d{2}-\d{2}', text):
+        return text.replace('-', '/')
+    if re.fullmatch(r'\d{4}/\d{2}/\d{2}', text):
+        return text
+    return text
+
+
+def format_sequence_api_id(value: str) -> str:
+    text = str(value or '').strip().lstrip('/')
+    if text.lower().startswith('api/'):
+        return text[4:]
+    return text
+
+
+def _contains_japanese_text(value: str) -> bool:
+    return bool(JAPANESE_CHAR_RE.search(value or ''))
+
+
+def _find_disallowed_simplified_phrases(value: str) -> list[str]:
+    text = value or ''
+    return [phrase for phrase in DISALLOWED_SIMPLIFIED_PHRASES if phrase in text]
+
+
+def validate_japanese_content(config: dict):
+    """Fail fast when human-facing prose is not written in Japanese."""
+    violations = []
+
+    def check_text(path: str, value, *, required=False):
+        if value is None:
+            return
+        if not isinstance(value, str):
+            return
+        text = value.strip()
+        if not text:
+            return
+
+        disallowed = _find_disallowed_simplified_phrases(text)
+        if disallowed:
+            violations.append(
+                f'{path}: 日本語文言に使用しない簡体字語句を含みます ({",".join(disallowed)})'
+            )
+
+        if required and not _contains_japanese_text(text):
+            violations.append(f'{path}: 日本語文言が必須です')
+
+    cover = config.get('cover', {}) or {}
+    api_info = config.get('api_info', {}) or {}
+    overview = config.get('overview', {}) or {}
+    sequence = config.get('sequence', {}) or {}
+    processing_detail = config.get('processing_detail', {}) or {}
+
+    check_text('cover.api_name', cover.get('api_name'), required=True)
+    check_text('api_info.description', api_info.get('description'), required=True)
+    check_text('api_info.response_note', api_info.get('response_note'), required=False)
+    check_text('overview.summary', overview.get('summary'), required=True)
+
+    for idx, step in enumerate(overview.get('flow_steps', []) or [], 1):
+        if isinstance(step, dict):
+            check_text(f'overview.flow_steps[{idx}].label', step.get('label'), required=True)
+
+    for idx, param in enumerate(config.get('request_params', []) or [], 1):
+        if not isinstance(param, dict):
+            continue
+        check_text(f'request_params[{idx}].description', param.get('description'), required=True)
+        check_text(f'request_params[{idx}].note', param.get('note'), required=False)
+
+    for idx, param in enumerate(config.get('response_params', []) or [], 1):
+        if not isinstance(param, dict):
+            continue
+        check_text(f'response_params[{idx}].description', param.get('description'), required=True)
+        check_text(f'response_params[{idx}].note', param.get('note'), required=False)
+
+    check_text('sequence.client_component', sequence.get('client_component'), required=True)
+    check_text('sequence.api_title', sequence.get('api_title'), required=True)
+    for idx, step in enumerate(sequence.get('steps', []) or [], 1):
+        if not isinstance(step, dict):
+            continue
+        check_text(f'sequence.steps[{idx}].trigger', step.get('trigger'), required=False)
+        check_text(f'sequence.steps[{idx}].description', step.get('description'), required=True)
+        check_text(f'sequence.steps[{idx}].status', step.get('status'), required=False)
+        for detail_idx, detail in enumerate(step.get('details', []) or [], 1):
+            check_text(
+                f'sequence.steps[{idx}].details[{detail_idx}]',
+                detail,
+                required=True,
+            )
+
+    for idx, step in enumerate(processing_detail.get('steps', []) or [], 1):
+        if not isinstance(step, dict):
+            continue
+        check_text(f'processing_detail.steps[{idx}].title', step.get('title'), required=True)
+        for content_idx, content in enumerate(step.get('content', []) or [], 1):
+            if isinstance(content, str):
+                check_text(
+                    f'processing_detail.steps[{idx}].content[{content_idx}]',
+                    content,
+                    required=True,
+                )
+                continue
+            if not isinstance(content, dict):
+                continue
+            content_type = content.get('type')
+            if content_type in {'sql', 'sql_structured', 'mybatis_sql', 'call', 'assign'}:
+                continue
+            if content_type == 'sub':
+                check_text(
+                    f'processing_detail.steps[{idx}].content[{content_idx}].text',
+                    content.get('text'),
+                    required=True,
+                )
+            else:
+                check_text(
+                    f'processing_detail.steps[{idx}].content[{content_idx}].text',
+                    content.get('text'),
+                    required=True,
+                )
+
+    if violations:
+        joined = '\n'.join(f'  - {item}' for item in violations)
+        raise ValueError(
+            '日本語必須チェックに失敗しました。以下の文言を日本語へ修正してください。\n'
+            f'{joined}'
+        )
+
+
 def normalize_match_text(value: str) -> str:
     if value is None:
         return ''
@@ -223,60 +366,63 @@ def build_output_name_from_progress_workbook(config: dict) -> str | None:
     wb = openpyxl.load_workbook(workbook_file, data_only=True)
     best = None
 
-    for sheet_name in wb.sheetnames:
-        if sheet_name == '改定履歴':
-            continue
-        ws = wb[sheet_name]
-        current_feature_name = ''
-        current_feature_id = ''
-        feature_matched = not feature_id_norm
-
-        for row_idx in range(1, ws.max_row + 1):
-            feature_name = ws.cell(row_idx, 2).value
-            feature_id = ws.cell(row_idx, 3).value
-            detail_name = ws.cell(row_idx, 4).value
-            detail_id = ws.cell(row_idx, 5).value
-
-            if feature_name and feature_id:
-                current_feature_name = str(feature_name).strip()
-                current_feature_id = str(feature_id).strip()
-                feature_matched = (
-                    not feature_id_norm
-                    or normalize_match_text(current_feature_id) == feature_id_norm
-                )
-
-            if not feature_matched or not detail_name:
+    try:
+        for sheet_name in wb.sheetnames:
+            if sheet_name == '改定履歴':
                 continue
+            ws = wb[sheet_name]
+            current_feature_name = ''
+            current_feature_id = ''
+            feature_matched = not feature_id_norm
 
-            score = 0
-            detail_name_norm = normalize_match_text(detail_name)
-            detail_id_norm_row = normalize_match_text(detail_id)
+            for row_idx in range(1, ws.max_row + 1):
+                feature_name = ws.cell(row_idx, 2).value
+                feature_id = ws.cell(row_idx, 3).value
+                detail_name = ws.cell(row_idx, 4).value
+                detail_id = ws.cell(row_idx, 5).value
 
-            if detail_id_norm and detail_id_norm == detail_id_norm_row:
-                score += 100
-            if detail_title_norm and detail_title_norm in detail_name_norm:
-                score += 50
-            if detail_title_norm:
-                title_tokens = [tok for tok in re.split(r'[・_＿\-]', str(detail_title_hint)) if tok]
-                for token in title_tokens:
-                    token_norm = normalize_match_text(token)
-                    if token_norm and token_norm in detail_name_norm:
-                        score += 10
+                if feature_name and feature_id:
+                    current_feature_name = str(feature_name).strip()
+                    current_feature_id = str(feature_id).strip()
+                    feature_matched = (
+                        not feature_id_norm
+                        or normalize_match_text(current_feature_id) == feature_id_norm
+                    )
 
-            if score <= 0:
-                continue
+                if not feature_matched or not detail_name:
+                    continue
 
-            candidate = {
-                'score': score,
-                'feature_name': current_feature_name,
-                'feature_id': current_feature_id,
-                'detail_name': str(detail_name).strip(),
-                'detail_id': str(detail_id).strip() if detail_id else '',
-                'sheet_name': sheet_name,
-                'row': row_idx,
-            }
-            if best is None or candidate['score'] > best['score']:
-                best = candidate
+                score = 0
+                detail_name_norm = normalize_match_text(detail_name)
+                detail_id_norm_row = normalize_match_text(detail_id)
+
+                if detail_id_norm and detail_id_norm == detail_id_norm_row:
+                    score += 100
+                if detail_title_norm and detail_title_norm in detail_name_norm:
+                    score += 50
+                if detail_title_norm:
+                    title_tokens = [tok for tok in re.split(r'[・_＿\-]', str(detail_title_hint)) if tok]
+                    for token in title_tokens:
+                        token_norm = normalize_match_text(token)
+                        if token_norm and token_norm in detail_name_norm:
+                            score += 10
+
+                if score <= 0:
+                    continue
+
+                candidate = {
+                    'score': score,
+                    'feature_name': current_feature_name,
+                    'feature_id': current_feature_id,
+                    'detail_name': str(detail_name).strip(),
+                    'detail_id': str(detail_id).strip() if detail_id else '',
+                    'sheet_name': sheet_name,
+                    'row': row_idx,
+                }
+                if best is None or candidate['score'] > best['score']:
+                    best = candidate
+    finally:
+        wb.close()
 
     if not best:
         return None
@@ -293,10 +439,58 @@ def build_output_name_from_progress_workbook(config: dict) -> str | None:
     return sanitize_filename(f'{detail_name}.xlsx')
 
 
+def derive_operation_label_from_api_id(api_id: str) -> str:
+    last = api_id.split('/')[-1] if api_id else '表示'
+    lowered = last.lower()
+    if 'showblock' in lowered or 'show' in lowered or lowered in {'get', 'detail'}:
+        return '表示'
+    if 'init' in lowered or 'reload' in lowered:
+        return '初期表示'
+    if 'search' in lowered or 'list' in lowered:
+        return '検索'
+    if 'save' in lowered or 'regist' in lowered or 'create' in lowered:
+        return '登録'
+    if 'update' in lowered:
+        return '更新'
+    if 'delete' in lowered or 'remove' in lowered:
+        return '削除'
+    if 'setting' in lowered:
+        return '設定'
+    return last
+
+
+def derive_feature_name(config: dict) -> str:
+    cover = config.get('cover', {}) or {}
+    api_info = config.get('api_info', {}) or {}
+    return (
+        cover.get('feature_name')
+        or cover.get('function_name')
+        or api_info.get('feature_name')
+        or ''
+    ).strip()
+
+
+def derive_operation_name(config: dict) -> str:
+    cover = config.get('cover', {}) or {}
+    api_info = config.get('api_info', {}) or {}
+    explicit = (
+        cover.get('operation_name')
+        or api_info.get('operation_name')
+        or ''
+    ).strip()
+    if explicit:
+        return explicit
+
+    api_id = (cover.get('api_id') or '').strip()
+    if api_id:
+        return derive_operation_label_from_api_id(api_id)
+    return ''
+
+
 def build_default_output_name(config: dict) -> str:
     progress_name = build_output_name_from_progress_workbook(config)
     if progress_name:
-        return progress_name
+        return str((Path.cwd() / 'output' / progress_name).resolve())
 
     cover = config.get('cover', {})
     spec_no = (
@@ -305,13 +499,49 @@ def build_default_output_name(config: dict) -> str:
         or cover.get('number')
         or ''
     )
-    api_name = cover.get('api_name') or cover.get('function_name') or 'API'
-    safe_api_name = sanitize_filename(api_name)
+    feature_name = derive_feature_name(config)
+    operation_name = derive_operation_name(config)
+    api_name = cover.get('api_name') or feature_name or 'API'
+    name_parts = ['API設計書']
+    if feature_name:
+        name_parts.append(feature_name)
+    if operation_name and operation_name != feature_name:
+        name_parts.append(operation_name)
+    elif not feature_name:
+        name_parts.append(api_name)
+    safe_api_name = sanitize_filename('-'.join(part for part in name_parts if part))
     prefix = str(spec_no).strip()
     if prefix:
         prefix = prefix.rstrip('.')
-        return f'{prefix}.API設計書-{safe_api_name}.xlsx'
-    return f'API設計書-{safe_api_name}.xlsx'
+        filename = f'{prefix}.{safe_api_name}.xlsx'
+    else:
+        filename = f'{safe_api_name}.xlsx'
+    return str((Path.cwd() / 'output' / filename).resolve())
+
+
+def resolve_project_config_path(project_config_path: str | None = None) -> Path | None:
+    if project_config_path:
+        candidate = Path(project_config_path).expanduser().resolve()
+        if candidate.exists():
+            return candidate
+        raise ValueError(f"project config not found: {candidate}")
+
+    user_candidate = resolve_user_config_path("project_config.json")
+    if user_candidate.exists():
+        return user_candidate
+
+    repo_candidate = Path(__file__).parent.parent / 'configs' / 'project_config.json'
+    if repo_candidate.exists():
+        return repo_candidate
+
+    try:
+        packaged_root = Path(str(resources.files("scripts").parent))
+        packaged_candidate = packaged_root / "configs" / "project_config.json"
+        if packaged_candidate.exists():
+            return packaged_candidate
+    except Exception:
+        pass
+    return None
 
 
 # ===================================================================
@@ -654,6 +884,7 @@ class ApiSpecGenerator:
         self.wb = openpyxl.load_workbook(template_path)
         self._style_reference_wb = self._load_style_reference_workbook(template_path)
         self._sql_translation = self._build_sql_translation()
+        self._ddl_table_labels = self._load_ddl_table_labels()
         # Track arrow positions for post-processing
         self._seq_request_rows = []
         self._seq_response_rows = []
@@ -690,6 +921,103 @@ class ApiSpecGenerator:
                 print(f'  [warn] 参照ブックを読めません: {candidate} ({exc})')
         return None
 
+    def _iter_candidate_ddl_roots(self):
+        seen = set()
+
+        explicit_roots = self.config.get('ddl_roots', []) or []
+        if isinstance(explicit_roots, str):
+            explicit_roots = [explicit_roots]
+
+        for root in explicit_roots:
+            path = Path(root)
+            if path.exists():
+                resolved = path.resolve()
+                if resolved not in seen:
+                    seen.add(resolved)
+                    yield resolved
+
+        mapper_paths = set()
+        mapper_xml = self.config.get('mapper_xml')
+        if mapper_xml:
+            mapper_paths.add(mapper_xml)
+
+        for item in self._walk_processing_detail_items():
+            if isinstance(item, dict) and item.get('type') == 'mybatis_sql':
+                xml_path = item.get('mapper_xml')
+                if xml_path:
+                    mapper_paths.add(xml_path)
+
+        for xml_path in mapper_paths:
+            path = Path(xml_path)
+            if not path.exists():
+                continue
+            for parent in path.parents:
+                if (parent / 'db' / 'createtable').exists() or (parent / 'db' / 'createview').exists():
+                    resolved = (parent / 'db').resolve()
+                    if resolved not in seen:
+                        seen.add(resolved)
+                        yield resolved
+                    break
+
+    def _load_ddl_table_labels(self):
+        labels = {}
+        for db_root in self._iter_candidate_ddl_roots():
+            for folder_name in ('createtable', 'createview'):
+                folder = db_root / folder_name
+                if not folder.exists():
+                    continue
+                for sql_file in folder.glob('Crt_*.sql'):
+                    try:
+                        text = sql_file.read_text(encoding='utf-8')
+                    except UnicodeDecodeError:
+                        text = sql_file.read_text(encoding='utf-8', errors='ignore')
+
+                    physical_match = re.search(
+                        r'create\s+(?:table|view)\s+`?([A-Za-z_][A-Za-z0-9_]*)`?',
+                        text,
+                        re.IGNORECASE,
+                    )
+                    if not physical_match:
+                        continue
+                    physical_name = physical_match.group(1)
+
+                    logical_name = ''
+                    table_name_match = re.search(r'TableName:\s*(.+)', text, re.IGNORECASE)
+                    if table_name_match:
+                        logical_name = table_name_match.group(1).strip()
+                    if not logical_name:
+                        comment_match = re.search(r'COMMENT\s*=\s*\'([^\']+)\'', text, re.IGNORECASE)
+                        if comment_match:
+                            logical_name = comment_match.group(1).strip()
+                    if not logical_name:
+                        continue
+
+                    labels.setdefault(physical_name, logical_name)
+        return labels
+
+    def _format_sequence_table_name(self, table_name):
+        text = str(table_name or '').strip()
+        if not text or re.search(r'（.*）|\(.*\)', text):
+            return text
+
+        logical_name = (
+            self._ddl_table_labels.get(text)
+            or self._sql_translation.get('tables', {}).get(text)
+        )
+        if logical_name and logical_name != text:
+            return f'{logical_name}({text})'
+        return text
+
+    def _write_detail_text_cell(self, ws, cell_ref, value, *, horizontal='left'):
+        ws[cell_ref] = value
+        ws[cell_ref].font = FONT_NORMAL
+        ws[cell_ref].alignment = Alignment(
+            vertical='center',
+            horizontal=horizontal,
+            wrap_text=False,
+            shrink_to_fit=False,
+        )
+
     # ------------------------------------------------------------------
     # 表紙
     # ------------------------------------------------------------------
@@ -704,9 +1032,9 @@ class ApiSpecGenerator:
             'C7': cover.get('api_name', ''),
             'C8': cover.get('api_id', ''),
             # C9: 原版は空白。api_url が明示指定された場合のみ書き込む
-            'C11': cover.get('create_date', ''),
+            'C11': format_workbook_date(cover.get('create_date', '')),
             'C12': cover.get('author', ''),
-            'C13': cover.get('update_date', datetime.now().strftime('%Y-%m-%d')),
+            'C13': format_workbook_date(cover.get('update_date', datetime.now().strftime('%Y-%m-%d'))),
             'C14': cover.get('update_author', cover.get('author', '')),
             # D16: コピーライト表示 = "©" + 会社名（テンプレートの固定値を上書き）
             'D16': f'©{company}' if company else '',
@@ -726,13 +1054,23 @@ class ApiSpecGenerator:
         api = self.config.get('api_info', {})
         cover = self.config.get('cover', {})
 
-        self._prepare_request_param_sheet(ws)
+        donor_max_row = self._prepare_request_param_sheet(ws)
         ws['A8'] = api.get('method', 'POST')
         ws['B8'] = api.get('url', '').lstrip('/')
         ws['J8'] = api.get('description', '')
-        ws['L8'] = cover.get('update_date', cover.get('create_date', ''))
+        ws['L8'] = format_workbook_date(cover.get('update_date', cover.get('create_date', '')))
         ws['M8'] = cover.get('update_author', cover.get('author', ''))
         params = self.config.get('request_params', [])
+        flat = self._flatten_params(params)
+        end_row = 12 + max(len(flat) - 1, 0)
+        self._ensure_sheet_row_capacity(
+            ws,
+            start_row=12,
+            end_row=end_row,
+            template_row=12,
+            max_col=20,
+            donor_max_row=donor_max_row,
+        )
         self._write_request_param_table(ws, params, start_row=12)
 
     def fill_response_params(self):
@@ -740,24 +1078,38 @@ class ApiSpecGenerator:
         cover = self.config.get('cover', {})
         api = self.config.get('api_info', {})
 
-        self._prepare_response_param_sheet(ws)
+        donor_max_row = self._prepare_response_param_sheet(ws)
         ws['A8'] = api.get('content_type', 'application/json')
         ws['Q8'] = api.get('response_note', '')
-        ws['S8'] = cover.get('update_date', cover.get('create_date', ''))
+        ws['S8'] = format_workbook_date(cover.get('update_date', cover.get('create_date', '')))
         ws['T8'] = cover.get('update_author', cover.get('author', ''))
         response_label = api.get('response_label', self.config.get('response_label', ''))
         if response_label:
             ws['B12'] = response_label
         params = self.config.get('response_params', [])
+        flat = self._flatten_params(params)
+        end_row = 13 + max(len(flat) - 1, 0)
+        self._ensure_sheet_row_capacity(
+            ws,
+            start_row=13,
+            end_row=end_row,
+            template_row=13,
+            max_col=20,
+            donor_max_row=donor_max_row,
+        )
         self._write_response_param_table(ws, params, start_row=13)
+        self._normalize_response_param_rows(ws, start_row=13, end_row=end_row)
 
     def _prepare_request_param_sheet(self, ws):
         """Align request sheet to the reference workbook layout."""
+        donor_max_row = ws.max_row
         if self._style_reference_wb and 'リクエストAPIパラメーター' in self._style_reference_wb.sheetnames:
             donor = self._style_reference_wb['リクエストAPIパラメーター']
             self._clone_sheet_layout(donor, ws)
+            donor_max_row = donor.max_row
             self._clear_sheet_values(ws, start_row=8, end_row=8, max_col=20)
             self._clear_sheet_values(ws, start_row=12, end_row=max(ws.max_row, donor.max_row), max_col=20)
+            self._unmerge_ranges_from_row(ws, start_row=12)
         else:
             self._reset_sheet_merges(ws, [
                 'B7:I7',
@@ -792,14 +1144,18 @@ class ApiSpecGenerator:
                 ws[cell_ref] = value
                 ws[cell_ref].font = FONT_HEADER
                 ws[cell_ref].alignment = ALIGN_VCC
+        return donor_max_row
 
     def _prepare_response_param_sheet(self, ws):
         """Align response sheet to the reference workbook layout."""
+        donor_max_row = ws.max_row
         if self._style_reference_wb and 'レスポンスAPIパラメーター' in self._style_reference_wb.sheetnames:
             donor = self._style_reference_wb['レスポンスAPIパラメーター']
             self._clone_sheet_layout(donor, ws)
+            donor_max_row = donor.max_row
             self._clear_sheet_values(ws, start_row=8, end_row=8, max_col=20)
             self._clear_sheet_values(ws, start_row=12, end_row=max(ws.max_row, donor.max_row), max_col=20)
+            self._unmerge_ranges_from_row(ws, start_row=13)
         else:
             self._reset_sheet_merges(ws, [
                 'A7:K7',
@@ -834,6 +1190,7 @@ class ApiSpecGenerator:
             ws['C11'] = 'パラメータ名/階層'
             ws['C11'].font = FONT_HEADER
             ws['C11'].alignment = ALIGN_VCC
+        return donor_max_row
 
     def _clone_sheet_layout(self, donor_ws, target_ws):
         """Clone widths, row heights, merges, formulas, and styles from donor to target."""
@@ -864,6 +1221,19 @@ class ApiSpecGenerator:
                 if isinstance(cell, openpyxl.cell.cell.MergedCell):
                     continue
                 cell.value = None
+
+    def _unmerge_ranges_from_row(self, ws, start_row):
+        """Unmerge data-area ranges so row writers do not hit read-only merged cells."""
+        merges = [str(rng) for rng in ws.merged_cells.ranges if rng.min_row >= start_row]
+        for merge in merges:
+            ws.unmerge_cells(merge)
+
+    def _ensure_sheet_row_capacity(self, ws, *, start_row, end_row, template_row, max_col, donor_max_row):
+        """Extend template row styling when generated rows exceed the donor sheet height."""
+        if end_row <= donor_max_row:
+            return
+        for row_idx in range(max(donor_max_row + 1, start_row), end_row + 1):
+            copy_row_style(ws, template_row, row_idx, start_col=1, end_col=max_col)
 
     def _reset_sheet_merges(self, ws, target_merges):
         current_merges = [str(rng) for rng in ws.merged_cells.ranges]
@@ -901,11 +1271,11 @@ class ApiSpecGenerator:
             ws[f'B{row}'].font = FONT_NORMAL
             ws[f'B{row}'].alignment = ALIGN_VCC
 
-            ws[f'C{row}'] = prefix + (display_name or '')
+            ws[f'C{row}'] = prefix + (param_name or '')
             ws[f'C{row}'].font = FONT_NORMAL
             ws[f'C{row}'].alignment = ALIGN_VCL
 
-            ws[f'D{row}'] = param_name or ''
+            ws[f'D{row}'] = display_name or ''
             ws[f'D{row}'].font = FONT_NORMAL
             ws[f'D{row}'].alignment = ALIGN_VCL
 
@@ -1013,6 +1383,54 @@ class ApiSpecGenerator:
 
         print(f'  [ok] パラメーター: {len(flat)}行書き込み')
 
+    def _find_response_name_col(self, ws, row):
+        for col in range(3, 11):
+            cell = ws.cell(row=row, column=col)
+            if cell.value not in (None, ''):
+                return get_column_letter(col)
+        return None
+
+    def _has_table_border(self, ws, row):
+        for col in ('K', 'L', 'N', 'O', 'P', 'Q'):
+            if ws[f'{col}{row}'].border.left.style == 'thin':
+                return True
+        return False
+
+    def _normalize_response_param_rows(self, ws, start_row, end_row):
+        """Reapply stable row templates so dirty donor rows do not leak into output."""
+        template_rows = {}
+        for row in range(start_row, end_row + 1):
+            name_col = self._find_response_name_col(ws, row)
+            if not name_col or not self._has_table_border(ws, row):
+                continue
+            template_rows.setdefault(name_col, row)
+
+        fallback_templates = {
+            'C': start_row,
+            'D': start_row + 1,
+            'E': start_row + 4,
+            'F': start_row + 5,
+        }
+        for name_col, fallback_row in fallback_templates.items():
+            if name_col in template_rows:
+                continue
+            if fallback_row <= end_row:
+                template_rows[name_col] = fallback_row
+
+        for row in range(start_row, end_row + 1):
+            name_col = self._find_response_name_col(ws, row)
+            if not name_col:
+                continue
+            template_row = template_rows.get(name_col)
+            if template_row is None:
+                continue
+            for col in range(2, 21):
+                copy_cell_style(
+                    ws.cell(row=template_row, column=col),
+                    ws.cell(row=row, column=col),
+                )
+            ws.row_dimensions[row].height = ws.row_dimensions[template_row].height
+
     def _pick_param_value(self, param, *keys):
         for key in keys:
             value = param.get(key)
@@ -1026,7 +1444,12 @@ class ApiSpecGenerator:
         for p in params:
             flat = dict(p)
             explicit_depth = flat.pop('depth', None)
-            flat['depth'] = explicit_depth if explicit_depth is not None else depth
+            if explicit_depth is None:
+                flat['depth'] = depth
+            elif explicit_depth == 0 and depth > 0:
+                flat['depth'] = depth
+            else:
+                flat['depth'] = explicit_depth
             children = flat.pop('children', [])
             result.append(flat)
             if children:
@@ -1437,19 +1860,28 @@ class ApiSpecGenerator:
     def fill_sequence(self):
         ws = self.wb['APIシーケンス&DFD']
         seq = self._build_sequence_config()
+        cover = self.config.get('cover', {}) or {}
+        api_info = self.config.get('api_info', {}) or {}
 
-        # Row 9: Component name
-        ws['A9'] = seq.get('client_component', '')
-        ws['A9'].font = FONT_NORMAL
-        ws['A9'].alignment = ALIGN_VCL
+        sequence_api_id = format_sequence_api_id(
+            cover.get('api_id') or api_info.get('url', '')
+        )
+        if sequence_api_id:
+            ws['C9'] = sequence_api_id
+            ws['C9'].font = FONT_NORMAL
+            ws['C9'].alignment = ALIGN_VCL
 
-        row = 10
+        ws['A10'] = seq.get('client_component', '')
+        ws['A10'].font = FONT_NORMAL
+        ws['A10'].alignment = ALIGN_VCL
+
         title = seq.get('api_title', '')
         if title:
-            ws[f'C{row}'] = title
-            ws[f'C{row}'].font = FONT_NORMAL
-            ws[f'C{row}'].alignment = ALIGN_VCL
-            row += 1
+            ws['C10'] = title
+            ws['C10'].font = FONT_NORMAL
+            ws['C10'].alignment = ALIGN_VCL
+
+        row = 11
 
         steps = seq.get('steps', [])
         for step in steps:
@@ -1475,15 +1907,17 @@ class ApiSpecGenerator:
                     ws[f'E{row}'].font = FONT_NORMAL
                     ws[f'E{row}'].alignment = ALIGN_VCL
 
-                db_accesses = step.get('db_accesses', [])
+                db_accesses = self._expand_sequence_db_accesses(step)
                 if db_accesses:
                     first_access = db_accesses[0]
                     ws[f'G{row}'] = first_access.get('op', '')
                     ws[f'G{row}'].font = FONT_NORMAL
                     ws[f'G{row}'].alignment = ALIGN_VCL
-                    ws[f'H{row}'] = first_access.get('table', '')
-                    ws[f'H{row}'].font = FONT_NORMAL
-                    ws[f'H{row}'].alignment = ALIGN_VCL
+                    self._write_detail_text_cell(
+                        ws,
+                        f'H{row}',
+                        self._format_sequence_table_name(first_access.get('table', '')),
+                    )
 
                 params = step.get('params', [])
                 details = step.get('details', [])
@@ -1503,9 +1937,11 @@ class ApiSpecGenerator:
                         ws[f'G{row}'] = db_accesses[db_idx].get('op', '')
                         ws[f'G{row}'].font = FONT_NORMAL
                         ws[f'G{row}'].alignment = ALIGN_VCL
-                        ws[f'H{row}'] = db_accesses[db_idx].get('table', '')
-                        ws[f'H{row}'].font = FONT_NORMAL
-                        ws[f'H{row}'].alignment = ALIGN_VCL
+                        self._write_detail_text_cell(
+                            ws,
+                            f'H{row}',
+                            self._format_sequence_table_name(db_accesses[db_idx].get('table', '')),
+                        )
                 row += 1
 
             elif step_type == 'backend':
@@ -1517,23 +1953,36 @@ class ApiSpecGenerator:
                 ws[f'E{row}'] = step.get('description', '')
                 ws[f'E{row}'].font = FONT_NORMAL
                 ws[f'E{row}'].alignment = ALIGN_VCL
-                # DB access
-                db_op = step.get('db_op', '')
-                db_table = step.get('db_table', '')
-                if db_op:
-                    ws[f'G{row}'] = db_op
+                db_accesses = self._expand_sequence_db_accesses(step)
+                if db_accesses:
+                    first_access = db_accesses[0]
+                    ws[f'G{row}'] = first_access.get('op', '')
                     ws[f'G{row}'].font = FONT_NORMAL
                     ws[f'G{row}'].alignment = ALIGN_VCL
-                if db_table:
-                    ws[f'H{row}'] = db_table
-                    ws[f'H{row}'].font = FONT_NORMAL
-                    ws[f'H{row}'].alignment = ALIGN_VCL
-                # Sub-details
-                for detail in step.get('details', []):
+                    self._write_detail_text_cell(
+                        ws,
+                        f'H{row}',
+                        self._format_sequence_table_name(first_access.get('table', '')),
+                    )
+
+                details = step.get('details', [])
+                extra_rows = max(len(details), max(len(db_accesses) - 1, 0))
+                for extra_idx in range(extra_rows):
                     row += 1
-                    ws[f'E{row}'] = f'　{detail}'
-                    ws[f'E{row}'].font = FONT_NORMAL
-                    ws[f'E{row}'].alignment = ALIGN_VCL
+                    if extra_idx < len(details):
+                        ws[f'E{row}'] = f'　{details[extra_idx]}'
+                        ws[f'E{row}'].font = FONT_NORMAL
+                        ws[f'E{row}'].alignment = ALIGN_VCL
+                    db_idx = extra_idx + 1
+                    if db_idx < len(db_accesses):
+                        ws[f'G{row}'] = db_accesses[db_idx].get('op', '')
+                        ws[f'G{row}'].font = FONT_NORMAL
+                        ws[f'G{row}'].alignment = ALIGN_VCL
+                        self._write_detail_text_cell(
+                            ws,
+                            f'H{row}',
+                            self._format_sequence_table_name(db_accesses[db_idx].get('table', '')),
+                        )
                 row += 1
 
             elif step_type == 'response':
@@ -1562,6 +2011,21 @@ class ApiSpecGenerator:
                 row += 1
 
         print(f'  [ok] APIシーケンス&DFD: {len(steps)}ステップ, {row - 10}行')
+
+    def _expand_sequence_db_accesses(self, step):
+        db_accesses = list(step.get('db_accesses', []) or [])
+        if db_accesses:
+            return db_accesses
+
+        db_op = step.get('db_op', '')
+        db_table = step.get('db_table', '')
+        if db_op in (None, '') or db_table in (None, ''):
+            return []
+
+        tables = [part.strip() for part in str(db_table).split('/') if part.strip()]
+        if not tables:
+            return []
+        return [{'op': db_op, 'table': table} for table in tables]
 
     def _build_sequence_config(self):
         seq = dict(self.config.get('sequence', {}) or {})
@@ -1714,9 +2178,7 @@ class ApiSpecGenerator:
             # Write step number and title
             ws[f'{num_col}{row}'] = num
             ws[f'{num_col}{row}'].font = FONT_NORMAL
-            ws[f'{content_col}{row}'] = title
-            ws[f'{content_col}{row}'].font = FONT_NORMAL
-            # ★ No wrap_text, no alignment set → text overflows naturally
+            self._write_detail_text_cell(ws, f'{content_col}{row}', title)
             row += 1
 
             # blank line after title
@@ -1742,9 +2204,7 @@ class ApiSpecGenerator:
         for item in items:
             if isinstance(item, str):
                 col = get_column_letter(base_col_num)
-                ws[f'{col}{row}'] = item
-                ws[f'{col}{row}'].font = FONT_NORMAL
-                # ★ No wrap_text set → text overflows
+                self._write_detail_text_cell(ws, f'{col}{row}', item)
                 row += 1
 
             elif isinstance(item, dict):
@@ -1752,30 +2212,25 @@ class ApiSpecGenerator:
 
                 if item_type == 'sub':
                     col = get_column_letter(base_col_num)
-                    ws[f'{col}{row}'] = f"◎{item.get('text', '')}"
-                    ws[f'{col}{row}'].font = FONT_NORMAL
+                    self._write_detail_text_cell(ws, f'{col}{row}', f"◎{item.get('text', '')}")
                     row += 1
 
                 elif item_type == 'call':
                     col = get_column_letter(base_col_num)
-                    ws[f'{col}{row}'] = item.get('method', '')
-                    ws[f'{col}{row}'].font = FONT_NORMAL
+                    self._write_detail_text_cell(ws, f'{col}{row}', item.get('method', ''))
                     row += 1
                     param_col = get_column_letter(base_col_num + 1)
                     for p in item.get('params', []):
-                        ws[f'{param_col}{row}'] = f'・{p}'
-                        ws[f'{param_col}{row}'].font = FONT_NORMAL
+                        self._write_detail_text_cell(ws, f'{param_col}{row}', f'・{p}')
                         row += 1
 
                 elif item_type == 'sql':
                     col = get_column_letter(base_col_num)
-                    ws[f'{col}{row}'] = '[取得SQL]'
-                    ws[f'{col}{row}'].font = FONT_NORMAL
+                    self._write_detail_text_cell(ws, f'{col}{row}', '[取得SQL]')
                     row += 1
                     sql_col = get_column_letter(base_col_num + 1)
                     for line in item.get('lines', []):
-                        ws[f'{sql_col}{row}'] = line
-                        ws[f'{sql_col}{row}'].font = FONT_NORMAL
+                        self._write_detail_text_cell(ws, f'{sql_col}{row}', line)
                         row += 1
                     row += 1  # blank after SQL
 
@@ -1784,21 +2239,18 @@ class ApiSpecGenerator:
                     keyword_col = get_column_letter(base_col_num + 1)
                     detail_col = get_column_letter(base_col_num + 2)
 
-                    ws[f'{title_col}{row}'] = item.get('title', '[取得SQL]')
-                    ws[f'{title_col}{row}'].font = FONT_NORMAL
+                    self._write_detail_text_cell(ws, f'{title_col}{row}', item.get('title', '[取得SQL]'))
                     row += 1
 
                     for clause in item.get('clauses', []):
                         keyword = clause.get('keyword', '')
                         if keyword:
-                            ws[f'{keyword_col}{row}'] = keyword
-                            ws[f'{keyword_col}{row}'].font = FONT_NORMAL
+                            self._write_detail_text_cell(ws, f'{keyword_col}{row}', keyword)
                             row += 1
 
                         lines = clause.get('lines', [])
                         for line in lines:
-                            ws[f'{detail_col}{row}'] = line
-                            ws[f'{detail_col}{row}'].font = FONT_NORMAL
+                            self._write_detail_text_cell(ws, f'{detail_col}{row}', line)
                             row += 1
 
                     row += 1
@@ -1810,24 +2262,20 @@ class ApiSpecGenerator:
 
                     for block in self._build_mybatis_sql_blocks(item):
                         if block.get('comment'):
-                            ws[f'{title_col}{row}'] = block['comment']
-                            ws[f'{title_col}{row}'].font = FONT_NORMAL
+                            self._write_detail_text_cell(ws, f'{title_col}{row}', block['comment'])
                             row += 1
 
-                        ws[f'{title_col}{row}'] = block.get('title', '[SQL]')
-                        ws[f'{title_col}{row}'].font = FONT_NORMAL
+                        self._write_detail_text_cell(ws, f'{title_col}{row}', block.get('title', '[SQL]'))
                         row += 1
 
                         for clause in block.get('clauses', []):
                             keyword = clause.get('keyword', '')
                             if keyword:
-                                ws[f'{keyword_col}{row}'] = keyword
-                                ws[f'{keyword_col}{row}'].font = FONT_NORMAL
+                                self._write_detail_text_cell(ws, f'{keyword_col}{row}', keyword)
                                 row += 1
 
                             for line in clause.get('lines', []):
-                                ws[f'{detail_col}{row}'] = line
-                                ws[f'{detail_col}{row}'].font = FONT_NORMAL
+                                self._write_detail_text_cell(ws, f'{detail_col}{row}', line)
                                 row += 1
 
                         row += 1
@@ -1837,12 +2285,9 @@ class ApiSpecGenerator:
                     text_col = get_column_letter(base_col_num + 1)
                     cond = item.get('condition', '')
                     action = item.get('action', '')
-                    ws[f'{arrow_col}{row}'] = '⇒'
-                    ws[f'{arrow_col}{row}'].font = FONT_NORMAL
+                    self._write_detail_text_cell(ws, f'{arrow_col}{row}', '⇒', horizontal='center')
                     branch_text = f'{cond}、{action}' if cond and action else (cond or action)
-                    ws[f'{text_col}{row}'] = branch_text
-                    ws[f'{text_col}{row}'].font = FONT_NORMAL
-                    # ★ No wrap_text → text overflows across cells
+                    self._write_detail_text_cell(ws, f'{text_col}{row}', branch_text)
                     row += 1
                     # Nested content under branch
                     branch_content = item.get('content', [])
@@ -1851,16 +2296,14 @@ class ApiSpecGenerator:
 
                 elif item_type == 'data':
                     col = get_column_letter(base_col_num)
-                    ws[f'{col}{row}'] = '[data]'
-                    ws[f'{col}{row}'].font = FONT_NORMAL
+                    self._write_detail_text_cell(ws, f'{col}{row}', '[data]')
                     row += 1
                     row = self._write_assignments(ws, item.get('assignments', []),
                                                   row, base_col_num + 1)
 
                 elif item_type == 'text':
                     col = get_column_letter(base_col_num)
-                    ws[f'{col}{row}'] = item.get('text', '')
-                    ws[f'{col}{row}'].font = FONT_NORMAL
+                    self._write_detail_text_cell(ws, f'{col}{row}', item.get('text', ''))
                     row += 1
 
         return row
@@ -1875,14 +2318,10 @@ class ApiSpecGenerator:
             arrow_col = get_column_letter(param_col_num + ARROW_OFFSET)
             val_col = get_column_letter(param_col_num + ARROW_OFFSET + 1)
 
-            ws[f'{pcol}{row}'] = param
-            ws[f'{pcol}{row}'].font = FONT_NORMAL
+            self._write_detail_text_cell(ws, f'{pcol}{row}', param)
             if source:
-                ws[f'{arrow_col}{row}'] = '←'
-                ws[f'{arrow_col}{row}'].font = FONT_NORMAL
-                ws[f'{arrow_col}{row}'].alignment = ALIGN_VCC
-                ws[f'{val_col}{row}'] = source
-                ws[f'{val_col}{row}'].font = FONT_NORMAL
+                self._write_detail_text_cell(ws, f'{arrow_col}{row}', '←', horizontal='center')
+                self._write_detail_text_cell(ws, f'{val_col}{row}', source)
             row += 1
 
             # Nested children (deeper params)
@@ -1898,7 +2337,7 @@ class ApiSpecGenerator:
     def fill_revision_history(self):
         ws = self.wb['改定履歴']
         cover = self.config.get('cover', {})
-        ws['D8'] = cover.get('create_date', '')
+        ws['D8'] = format_workbook_date(cover.get('create_date', ''))
         ws['E8'] = '新規作成'
         ws['K8'] = cover.get('author', '')
 
@@ -1920,26 +2359,29 @@ class ApiSpecGenerator:
         self.fill_revision_history()
         print('  [ok] 改定履歴')
 
-        # Save workbook first
-        self.wb.save(output_path)
-        print(f'  [ok] ワークブック保存: {output_path}')
+        try:
+            # Save workbook first
+            self.wb.save(output_path)
+            print(f'  [ok] ワークブック保存: {output_path}')
 
-        # Post-process: inject DrawingML shapes
-        drawings_to_inject = {}
+            # Post-process: inject DrawingML shapes
+            drawings_to_inject = {}
 
-        # 処理概要 flowchart
-        if hasattr(self, '_overview_steps') and self._overview_steps:
-            drawings_to_inject['処理概要'] = _make_flowchart_xml(self._overview_steps)
+            # 処理概要 flowchart
+            if hasattr(self, '_overview_steps') and self._overview_steps:
+                drawings_to_inject['処理概要'] = _make_flowchart_xml(self._overview_steps)
 
-        # APIシーケンス&DFD arrows
-        if self._seq_request_rows or self._seq_response_rows:
-            drawings_to_inject['APIシーケンス&DFD'] = _make_sequence_arrows_xml(
-                self._seq_request_rows, self._seq_response_rows)
+            # APIシーケンス&DFD arrows
+            if self._seq_request_rows or self._seq_response_rows:
+                drawings_to_inject['APIシーケンス&DFD'] = _make_sequence_arrows_xml(
+                    self._seq_request_rows, self._seq_response_rows)
 
-        if drawings_to_inject:
-            inject_drawings_into_xlsx(output_path, drawings_to_inject)
+            if drawings_to_inject:
+                inject_drawings_into_xlsx(output_path, drawings_to_inject)
 
-        print(f'\n[ok] 完了: {output_path}')
+            print(f'\n[ok] 完了: {output_path}')
+        finally:
+            self.wb.close()
 
 
 # ===================================================================
@@ -2009,17 +2451,15 @@ def main():
 
     # Load and merge project config
     project_config = None
-    pc_path = args.project_config
-    if not pc_path:
-        # Auto-detect project_config.json in configs/ directory
-        auto_path = Path(__file__).parent.parent / 'configs' / 'project_config.json'
-        if auto_path.exists():
-            pc_path = str(auto_path)
+    pc_path = str(resolve_project_config_path(args.project_config)) if resolve_project_config_path(args.project_config) else None
 
     if pc_path:
         project_config = json.loads(Path(pc_path).read_text(encoding='utf-8'))
         config = merge_project_config(config, project_config)
         print(f'  [ok] プロジェクト設定読み込み: {pc_path}')
+
+    validate_japanese_content(config)
+    print('  [ok] 日本語必須チェック')
 
     # Resolve template path
     template = args.template

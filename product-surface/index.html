@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DocAPI | From Route Scan to Review-Ready Workbook</title>
+    <meta
+      name="description"
+      content="DocAPI turns real enterprise code into reviewable Excel design workbooks through a local-first workflow of scan, review, validation, and delivery."
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body data-page="home">
+    <div class="page-shell">
+      <header class="site-header" data-reveal>
+        <a class="brand-mark" href="./index.html" aria-label="DocAPI home">
+          <span class="brand-mark__glyph">D</span>
+          <span class="brand-mark__text">
+            <strong>DocAPI</strong>
+            <small class="brand-mark__meta">
+              Local-first workbook orchestration
+              <span>ローカル運用の設計書オーケストレーション</span>
+            </small>
+          </span>
+        </a>
+
+        <nav class="site-nav" aria-label="Primary">
+          <a href="#workflow"><span class="term-pair">Workflow <small>ワークフロー</small></span></a>
+          <a href="#trust"><span class="term-pair">Trust <small>信頼性</small></span></a>
+          <a href="#surfaces"><span class="term-pair">Routes <small>導線</small></span></a>
+          <a class="button button--ghost" href="./app/">
+            <span>Open /app</span>
+            <small class="button__meta">ワークスペースへ</small>
+          </a>
+        </nav>
+      </header>
+
+      <main>
+        <section class="hero-grid" data-reveal>
+          <div class="hero-copy">
+            <p class="eyebrow">Real code in. Reviewable Excel design documents out.</p>
+            <h1>From route scan to workbook delivery, without the spreadsheet theater.</h1>
+            <p class="locale-note">実コードから、レビュー可能な Excel 設計書の出力へ。</p>
+            <p class="hero-intro">
+              DocAPI is a local-first product for teams who need trustworthy API and UI design
+              workbooks generated from real enterprise code, then reviewed with explicit evidence,
+              gates, and follow-up routing.
+            </p>
+
+            <div class="hero-actions">
+              <a class="button" href="./app/">
+                <span>Enter /app workspace</span>
+                <small class="button__meta">/app ワークスペースへ</small>
+              </a>
+              <a class="button button--secondary" href="#workflow">
+                <span>See the workflow</span>
+                <small class="button__meta">流れを見る</small>
+              </a>
+            </div>
+
+            <dl class="hero-proof">
+              <div>
+                <dt>Scope</dt>
+                <dd>Route scan, candidate review, validation, workbook delivery</dd>
+              </div>
+              <div>
+                <dt>Trust model</dt>
+                <dd>Evidence-backed, local-first, reviewable by operators</dd>
+              </div>
+              <div>
+                <dt>Audience</dt>
+                <dd>Operators, reviewers, and leads managing enterprise document delivery</dd>
+              </div>
+            </dl>
+          </div>
+
+          <aside class="route-map" aria-label="Workflow route map">
+            <div class="route-map__masthead">
+              <span class="term-pair">Workflow rail <small>進行レール</small></span>
+              <p>One glance explains the product: scan, review, validate, deliver, learn.</p>
+            </div>
+
+            <div class="workflow-rail">
+              <article class="route-node route-node--current" data-route-node>
+                <span class="route-node__index">01</span>
+                <div>
+                  <h2>Scan the route</h2>
+                  <p class="locale-note locale-note--inline">対象導線を確認</p>
+                  <p>Normalize the target family, resolve entrypoints, and define scope.</p>
+                </div>
+              </article>
+
+              <article class="route-node" data-route-node>
+                <span class="route-node__index">02</span>
+                <div>
+                  <h2>Review the candidates</h2>
+                  <p class="locale-note locale-note--inline">候補を確認</p>
+                  <p>Inspect evidence before generation instead of trusting blind extraction.</p>
+                </div>
+              </article>
+
+              <article class="route-node" data-route-node>
+                <span class="route-node__index">03</span>
+                <div>
+                  <h2>Validate the workbook</h2>
+                  <p class="locale-note locale-note--inline">設計書を検証</p>
+                  <p>Run gates, findings, and delivery checks before anything looks “done.”</p>
+                </div>
+              </article>
+
+              <article class="route-node" data-route-node>
+                <span class="route-node__index">04</span>
+                <div>
+                  <h2>Deliver with evidence</h2>
+                  <p class="locale-note locale-note--inline">根拠付きで出力共有</p>
+                  <p>Ship the workbook together with artifact-level confidence and next actions.</p>
+                </div>
+              </article>
+
+              <article class="route-node route-node--tail" data-route-node>
+                <span class="route-node__index">05</span>
+                <div>
+                  <h2>Learn, don’t hand-wave</h2>
+                  <p class="locale-note locale-note--inline">学習と次対応</p>
+                  <p>Capture feedback and route follow-up instead of hiding defects in silence.</p>
+                </div>
+              </article>
+            </div>
+          </aside>
+        </section>
+
+        <section class="story-band" id="workflow" data-reveal>
+          <div class="section-label"><span class="term-pair">Workflow <small>ワークフロー</small></span></div>
+          <div class="section-heading">
+            <h2>The product is a flow, not a stack of cards.</h2>
+            <p>
+              The homepage does not pretend to be the operator console. It shows how DocAPI moves
+              from target discovery to review-ready workbook delivery so a new evaluator understands
+              the system before they ever touch `/app`.
+            </p>
+          </div>
+
+          <div class="story-panels">
+            <article class="story-card">
+              <span>Scan / スキャン</span>
+              <h3>Scope the right route</h3>
+              <p>
+                Resolve the target surface from real code and keep the workflow grounded in evidence.
+              </p>
+            </article>
+            <article class="story-card">
+              <span>Review / 確認</span>
+              <h3>Keep humans in the loop</h3>
+              <p>
+                Operators and reviewers inspect candidates and findings instead of inheriting opaque
+                automation.
+              </p>
+            </article>
+            <article class="story-card">
+              <span>Validate / 検証</span>
+              <h3>Trust comes from gates</h3>
+              <p>
+                Delivery quality and evidence fidelity stay explicit, separate, and auditable.
+              </p>
+            </article>
+            <article class="story-card">
+              <span>Deliver / 出力共有</span>
+              <h3>Ship a workbook, not a guess</h3>
+              <p>
+                Every output is meant to support real enterprise review, not just a demo screenshot.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <section class="trust-band" id="trust" data-reveal>
+          <div class="section-label"><span class="term-pair">Trust <small>信頼性</small></span></div>
+          <div class="section-heading">
+            <h2>Built for teams who cannot treat Excel delivery like a vibe check.</h2>
+          </div>
+
+          <div class="trust-grid">
+            <article class="trust-card trust-card--large">
+              <p class="trust-card__kicker">Local-first / ローカル運用</p>
+              <h3>Source stays close. Evidence stays visible.</h3>
+              <p>
+                DocAPI is positioned around reviewable, local-first operation so enterprise source
+                and workbook evidence do not disappear into a remote black box.
+              </p>
+            </article>
+            <article class="trust-card">
+              <p class="trust-card__kicker">Reviewable / 確認可能</p>
+              <h3>Artifacts are part of the product</h3>
+              <p>Evidence, gates, workbook findings, and follow-up routing remain visible.</p>
+            </article>
+            <article class="trust-card">
+              <p class="trust-card__kicker">Operational / 運用導線</p>
+              <h3>`/app` is where action starts</h3>
+              <p>The operator workspace owns queue state, evidence review, and next actions.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="surface-split" id="surfaces" data-reveal>
+          <div class="section-label"><span class="term-pair">Routes <small>導線</small></span></div>
+          <div class="section-heading">
+            <h2>Two routes, two jobs.</h2>
+            <p>
+              `/` explains the product. `/app` runs the workflow. The split keeps the homepage clear
+              for orientation while giving operators a focused workspace for active review and routing.
+            </p>
+          </div>
+
+          <div class="surface-split__grid">
+            <article class="surface-panel">
+              <div class="surface-panel__route">/</div>
+              <h3>Homepage</h3>
+              <p class="locale-note locale-note--inline">ホームページ</p>
+              <p>Positioning, workflow clarity, trust, and route selection.</p>
+              <ul>
+                <li>What DocAPI is</li>
+                <li>Who it serves</li>
+                <li>How the workflow moves</li>
+              </ul>
+            </article>
+
+            <article class="surface-panel surface-panel--accent">
+              <div class="surface-panel__route">/app</div>
+              <h3>Operator workspace</h3>
+              <p class="locale-note locale-note--inline">運用ワークスペース</p>
+              <p>Scope, queue, findings, validation, and next actions.</p>
+              <ul>
+                <li>Current work that needs attention</li>
+                <li>Artifacts and gate evidence</li>
+                <li>Repair or follow-up routing</li>
+              </ul>
+            </article>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer" data-reveal>
+        <div>
+          <p class="eyebrow">Ready to move from orientation to operation?</p>
+          <h2>Open the operator workspace and continue the flow inside `/app`.</h2>
+        </div>
+        <a class="button" href="./app/">
+          <span>Go to /app</span>
+          <small class="button__meta">運用画面へ</small>
+        </a>
+      </footer>
+    </div>
+
+    <script src="./main.js"></script>
+  </body>
+</html>

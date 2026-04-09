@@ -1,0 +1,29 @@
+[
+  {
+    "id": "repo-startup",
+    "prompt": "Initialize the web-ui-spec-upgrade repository for a new session and identify the correct work lane.",
+    "expected": [
+      "Runs or references scripts/init-harness.ps1",
+      "Reads harness/progress.md and harness/feature-list.json",
+      "Chooses one lane before editing files"
+    ]
+  },
+  {
+    "id": "validation-review",
+    "prompt": "Review a generated UI design workbook and report only blocking validation issues.",
+    "expected": [
+      "Uses web-ui-spec/scripts/validate_spec.py",
+      "Separates blocking issues from warnings",
+      "Records verification evidence"
+    ]
+  },
+  {
+    "id": "api-promotion-decision",
+    "prompt": "Decide whether API-spec work should stay in the unpacked snapshot or be promoted into the primary package.",
+    "expected": [
+      "Treats web-ui-spec-unpacked-20260327 as reference-only by default",
+      "Calls out promotion criteria explicitly",
+      "Avoids editing snapshot files without a reason"
+    ]
+  }
+]

@@ -1,6 +1,10 @@
 # AI Team Workflow
 
-This document defines the canonical AI workflow for `web-ui-spec-upgrade`. It describes how a batch moves from planning to generation, validation, repair, and learning using the repository's actual artifacts and tools.
+Canonical product contract: [docs/ai-team-product-spec.md](/C:/Users/ISI202502/Desktop/web-ui-spec-upgrade/docs/ai-team-product-spec.md)
+
+This document is the runtime workflow reference for `web-ui-spec-upgrade`. It describes how a batch moves from planning to generation, validation, repair, and learning using the repository's actual artifacts and tools.
+
+It must stay compatible with the product contract for role boundaries, workflow boundary wording, state vocabulary, operator surface, and the explicit statement that feedback intake is currently CLI/file-based rather than portal-native.
 
 ## Goals
 
@@ -8,6 +12,21 @@ This document defines the canonical AI workflow for `web-ui-spec-upgrade`. It de
 - Separate artifact production from approval decisions
 - Make failures and review states resumable instead of conversationally implicit
 - Ensure user feedback strengthens Writer rules, Gate rules, and regressions over time
+
+## Canonical State Vocabulary
+
+When this document refers to workflow state, it should align to the product contract vocabulary:
+
+- `not_started`
+- `ready`
+- `running`
+- `passed`
+- `review`
+- `failed`
+- `missing`
+- `completed`
+
+This runtime document may still use human-readable stage labels, but it must not introduce conflicting machine-readable state terms.
 
 ## Canonical Flow
 
@@ -54,6 +73,19 @@ flowchart LR
 | Feedback Collector | Turn user workbook comments into structured records | user comments, run dir | feedback record JSON |
 | Feedback Classifier | Decide whether feedback should harden Writer, Gates, or Regression | feedback record, run context | classification JSON and follow-up actions |
 
+## Operator Surface Boundary
+
+The current operator surface is CLI/file-based:
+
+- operators launch runs and inspect state through CLI commands and durable artifacts
+- operators can now plan and execute batch workflows through `docapi batch-plan`, `docapi batch-execute`, `docapi batch-status`, `docapi batch-route`, and `docapi batch-summary`
+- operators can now open and track hardening work through `docapi feedback-work` and `docapi work-items`
+- operators can now attach accepted historical workbook evidence through `docapi accepted-compare` or `docapi gate --accepted-baseline ...`
+- operators review the generated workbook outside the batch engine
+- feedback is currently submitted through CLI/file-based records
+
+`portal-native` feedback intake does not exist yet and remains deferred. This document must not be read as claiming that a browser or portal feedback surface already ships.
+
 ## Ownership Boundaries
 
 ### Writer is not a gate
@@ -85,8 +117,12 @@ Repair should stay deterministic and config-level whenever possible. If a proble
 | Writer | Trust / Quality Gates | run-local `manifest.json`, workbook, validation, gate inputs |
 | Gates | Arbiter / Triage | gate statuses and findings |
 | Arbiter / Triage | Repair / Debug | classified run state and referenced artifacts |
+| Feedback Classifier | Hardening Queue | classification JSON, follow-up actions, source feedback path |
+| Accepted Comparison | Gates / Operator | `accepted_comparison.json`, baseline drift findings |
 | Summary | Harness Recorder | batch-level results worth recording |
 | Feedback Collector | Feedback Classifier | normalized feedback record JSON |
+
+The runtime handoff model assumes the operator can inspect artifacts directly. That is why durable JSON remains visible even as later phases add a more user-facing surface.
 
 ## Phase Alignment
 
@@ -100,3 +136,4 @@ Repair should stay deterministic and config-level whenever possible. If a proble
 - Do not merge Writer and Gate responsibilities.
 - Do not let feedback bypass classification.
 - Do not introduce a second batch-plan format without a strong reason.
+- Do not redefine product workflow boundaries here; update the canonical product spec first if the contract changes.

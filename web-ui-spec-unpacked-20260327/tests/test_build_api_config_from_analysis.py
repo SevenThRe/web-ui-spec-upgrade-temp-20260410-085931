@@ -80,3 +80,198 @@ def test_builder_cli_writes_expected_sections(tmp_path: Path) -> None:
     config = _load_json(output_path)
     assert {"cover", "api_info", "request_params", "response_params"} <= set(config)
     assert config["api_info"]["method"] == "POST"
+
+
+def test_build_api_config_uses_project_glossary_labels_for_generic_params() -> None:
+    project_config = _load_json(PROJECT_CONFIG_PATH)
+    analysis_payload = {
+        "feature": "/api/example/show",
+        "request_params": [{"name": "functionId"}],
+        "response_params": [{"name": "taikeiItemList"}],
+    }
+    project_glossary = {
+        "lookup": {
+            "fields": {
+                "functionId": "機能ID",
+                "taikeiItemList": "体系項目一覧",
+            }
+        }
+    }
+
+    config = build_api_config(
+        analysis_payload,
+        project_config,
+        project_glossary=project_glossary,
+    )
+
+    assert config["request_params"][0]["item_name"] == "機能ID"
+    assert config["response_params"][0]["item_name"] == "体系項目一覧"
+    assert config["response_params"][0]["description"] == "レスポンス項目（体系項目一覧）"
+
+
+def test_build_api_config_specializes_gaibudatatorikomi_show() -> None:
+    project_config = _load_json(PROJECT_CONFIG_PATH)
+    analysis_payload = {
+        "feature": "/api/gaiBuDataTorikomi/show",
+        "request_params": [{"name": "baseDate"}, {"name": "functionId"}, {"name": "page"}],
+        "response_params": [{"name": "kinoPermissionMap"}, {"name": "pageSize"}, {"name": "condition"}],
+    }
+
+    config = build_api_config(
+        analysis_payload,
+        project_config,
+        overrides={
+            "cover": {
+                "create_date": "2026-04-08",
+                "update_date": "2026-04-08",
+            }
+        },
+    )
+
+    assert config["cover"]["api_name"] == "外部データ取込画面を表示する"
+    assert config["cover"]["feature_name"] == "外部データ取込"
+    assert config["cover"]["operation_name"] == "表示"
+    assert [param["param_name"] for param in config["request_params"]] == ["functionId"]
+    assert config["request_params"][0]["item_name"] == "機能ID"
+    assert config["request_params"][0]["required"] == "○"
+    assert [param["param_name"] for param in config["response_params"]] == ["data"]
+    assert config["response_params"][0]["item_name"] == "レスポンスデータ"
+    data = config["response_params"][0]
+    assert data["required"] == "○"
+    assert data["children"][0]["param_name"] == "kinoPermissionMap"
+    assert data["children"][0]["required"] == "○"
+    assert data["children"][0]["item_name"] == "機能権限マップ"
+    optional_names = {
+        child["param_name"]
+        for child in data["children"]
+        if child["required"] == "△"
+    }
+    assert optional_names == {
+        "taikeiList",
+        "taikeiItemList",
+        "kyuyoPaymentNengetsuList",
+        "rinjiPaymentNengetsuList",
+        "syoyoPaymentNengetsuList",
+        "condition",
+    }
+    narrow_range = next(child for child in data["children"] if child["param_name"] == "filePropertyNarrowRange")
+    assert [child["param_name"] for child in narrow_range["children"]] == [
+        "updateCondition",
+        "duplicateOrder",
+        "optionMatch",
+        "errorCheck",
+        "dataEndType",
+    ]
+    assert [child["param_name"] for child in narrow_range["children"][0]["children"]] == ["TEXT", "EMPTY"]
+    defaults = next(child for child in data["children"] if child["param_name"] == "filePropertyDefaults")
+    assert defaults["children"][0]["param_name"] == "fileCharset"
+    assert defaults["children"][2]["param_name"] == "dataEndType"
+    assert defaults["children"][3]["param_name"] == "dataRowEndNumber"
+    assert defaults["children"][-1]["param_name"] == "normalUpdate"
+    detail = config["processing_detail"]["steps"][0]
+    assert detail["title"] == "初期表示リクエストを受信する"
+    assert config["processing_detail"]["steps"][1]["title"] == "共通コンテキストを補完する"
+    branch_step = config["processing_detail"]["steps"][2]
+    assert branch_step["title"] == "functionId 別の初期データを取得する"
+    assert [child["title"] for child in branch_step["children"]] == [
+        "gaibuDataTorikomiPayment の場合",
+        "gaibuDataTorikomiSyugyoKinmu の場合",
+        "gaibuDataTorikomiSyainKoumoku の場合",
+    ]
+    assert branch_step["children"][0]["content"][0] == "体系列表を取得する。"
+    assert branch_step["children"][0]["content"][2] == "体系項目一覧を取得する。"
+    assert branch_step["children"][0]["content"][4] == "給与支給年月一覧、臨時給与支給年月一覧、賞与支給年月一覧を取得する。"
+    assert branch_step["children"][1]["content"][0] == "就業体系列表を取得する。"
+    assert branch_step["children"][0]["content"][1]["type"] == "mybatis_sql"
+
+
+def test_build_api_config_specializes_concrete_gaibudatatorikomi_syainkoumoku_show() -> None:
+    project_config = _load_json(PROJECT_CONFIG_PATH)
+    analysis_payload = {
+        "feature": "/api/gaibuDataTorikomiSyainKoumoku/show",
+        "request_params": [{"name": "functionId"}],
+        "response_params": [{"name": "kinoPermissionMap"}, {"name": "condition"}],
+    }
+
+    config = build_api_config(
+        analysis_payload,
+        project_config,
+        overrides={
+            "cover": {
+                "create_date": "2026-04-08",
+                "update_date": "2026-04-08",
+            }
+        },
+    )
+
+    assert config["cover"]["feature_name"] == "外部データ取込(社員項目)"
+    assert config["cover"]["api_name"] == "外部データ取込(社員項目)画面を表示する"
+    assert config["cover"]["api_id"] == "api/gaibuDataTorikomiSyainKoumoku/show"
+    assert config["sequence"]["steps"][0]["communication"] == "show"
+    assert len(config["sequence"]["steps"]) == 4
+    assert config["sequence"]["steps"][2]["description"] == "社員項目取込向けに社員基本テンプレートを初期化する"
+
+    response_children = config["response_params"][0]["children"]
+    assert [child["param_name"] for child in response_children] == [
+        "kinoPermissionMap",
+        "itemStyleJson",
+        "filePropertyNarrowRange",
+        "filePropertyDefaults",
+    ]
+
+    detail_step = config["processing_detail"]["steps"][2]
+    assert detail_step["title"] == "社員項目取込向け初期データを準備する"
+    assert detail_step["content"] == ["社員基本テンプレートを初期化する。"]
+
+
+def test_build_api_config_rejects_unknown_gaibudatatorikomi_show_without_specialization() -> None:
+    project_config = _load_json(PROJECT_CONFIG_PATH)
+    analysis_payload = {
+        "feature": "/api/gaibuDataTorikomiUnknown/show",
+        "request_params": [{"name": "functionId"}],
+        "response_params": [{"name": "data"}],
+    }
+
+    try:
+        build_api_config(analysis_payload, project_config)
+    except ValueError as exc:
+        assert "generic fallback を禁止" in str(exc)
+    else:
+        raise AssertionError("expected ValueError for unsupported gaibuDataTorikomi show specialization")
+
+
+def test_build_api_config_uses_product_comment_for_cover_system_when_project_config_is_blank(tmp_path: Path) -> None:
+    project_config = _load_json(PROJECT_CONFIG_PATH)
+    project_config["project"]["system_name"] = ""
+
+    controller_path = tmp_path / "SampleController.java"
+    controller_path.write_text(
+        "/**\n"
+        " *  システム    : Socia2026\n"
+        " *  製品        : 給与\n"
+        " *  機能要約    : サンプルコントローラ\n"
+        " */\n"
+        "public class SampleController {}\n",
+        encoding="utf-8",
+    )
+
+    analysis_payload = {
+        "selected_api": {
+            "method": "POST",
+            "path": "/api/example/show",
+            "summary": "サンプル表示",
+        },
+        "analysis": {
+            "feature": "/api/example/show",
+            "discovered_files": {
+                "controllers": [str(controller_path)],
+            },
+            "request_params": [{"name": "functionId"}],
+            "response_params": [{"name": "data"}],
+        },
+    }
+
+    config = build_api_config(analysis_payload, project_config)
+
+    assert config["cover"]["system"] == "給与"
+    assert config["cover"]["api_id"] == "api/example/show"

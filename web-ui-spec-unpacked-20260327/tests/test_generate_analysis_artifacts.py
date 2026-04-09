@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import json
-import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+from scripts.analyze_code import run_analysis, _resolve_project_root_arg
+from scripts.docapi_cli import resolve_analysis_project_root
 
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
@@ -15,9 +17,6 @@ CONTROLLER_DIR = BACK_ROOT / "jp" / "co" / "fminc" / "socia" / "aplAprList"
 
 
 def _cli_command() -> list[str]:
-    docapi_binary = shutil.which("docapi")
-    if docapi_binary:
-        return [docapi_binary]
     return [sys.executable, "-m", "scripts.docapi_cli"]
 
 
@@ -137,3 +136,23 @@ def test_generate_analysis_artifacts_include_backend_evidence_paths(tmp_path: Pa
     assert any(path.endswith("AplAprListMapper.xml") for path in analysis["discovered_files"]["mybatis_xml"])
     assert analysis["request_params"]
     assert analysis["response_params"]
+
+
+def test_run_analysis_matches_expanded_dynamic_api_path() -> None:
+    result = run_analysis(
+        project=str(BACK_PROJECT_ROOT),
+        url="/api/foo/show",
+    )
+
+    controllers = result["discovered_files"]["controllers"]
+    assert any(path.endswith("DynamicRouteController.java") for path in controllers)
+
+
+def test_backend_project_root_is_preferred_over_front_common_parent(tmp_path: Path) -> None:
+    back_root = tmp_path / "back" / "src" / "main" / "java"
+    front_root = tmp_path / "front" / "src"
+    back_root.mkdir(parents=True)
+    front_root.mkdir(parents=True)
+
+    assert resolve_analysis_project_root(back_root, front_root) == back_root.parent.parent.parent.resolve()
+    assert _resolve_project_root_arg(None, str(front_root), str(back_root)) == str(back_root.parent.parent.parent.resolve())

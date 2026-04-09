@@ -1,8 +1,12 @@
 # Feedback Learning Loop
 
+Canonical product contract: [docs/ai-team-product-spec.md](/C:/Users/ISI202502/Desktop/web-ui-spec-upgrade/docs/ai-team-product-spec.md)
+
 This document defines how `web-ui-spec-upgrade` should collect and use user feedback after a workbook has been generated and reviewed.
 
 It is the repository-level counterpart to `skills/docapi-batch-runner/references/feedback-loop.md`. The skill reference stays compact for execution. This document explains the durable workflow and how it strengthens Writer and Gate behavior over time.
+
+This file remains workflow-oriented. It should not redefine the product contract independently, and it must preserve the fact that feedback intake is currently CLI/file-based while portal-native intake remains deferred.
 
 ## Why this exists
 
@@ -45,6 +49,8 @@ Each feedback record should capture enough evidence to answer two questions:
 
 The current baseline record includes:
 
+- `feedback_id`
+- `created_at`
 - `run_dir`
 - `artifact`
 - `sheet`
@@ -58,6 +64,13 @@ The current baseline record includes:
 - `evidence_source`
 - `run_context`
 
+Current collection surface:
+
+- CLI/file-based feedback capture through `ingest_docapi_feedback.py`
+- CLI/file-based feedback classification through `classify_docapi_feedback.py`
+
+Portal-native intake is not implemented yet.
+
 `run_context` should come from run-local artifacts when available, especially `manifest.json`, gate statuses, review status, and repair metadata.
 
 ## Classification Outcomes
@@ -68,6 +81,19 @@ The classifier should produce a durable decision, not a vague suggestion. The cu
 - `tighten_gate_rules`
 - `add_regression_coverage`
 - `repair_current_run_only`
+
+The current classification payload also preserves:
+
+- `primary_owner`
+- `promote_writer_rule`
+- `promote_gate_rule`
+- `promote_regression`
+- `point_fix_only`
+- `likely_gate_miss`
+- `writer_targets`
+- `gate_targets`
+- `recommended_actions`
+- `rationale`
 
 Those actions map to these meanings:
 
@@ -102,7 +128,16 @@ These scripts already support the minimum viable loop:
 1. capture a user issue against a run directory and workbook location
 2. enrich the record with run-local context
 3. classify the issue into follow-up actions
-4. use that output to decide whether the next work is repair, writer hardening, gate hardening, or regression work
+4. open durable work items from that output
+5. use the resulting queue to decide whether the next work is repair, writer hardening, gate hardening, or regression work
+
+That makes the current learning loop product-real but surface-incomplete. The formal portal or browser submission experience remains a future product-surface phase.
+
+Current work-item surface:
+
+- `docapi feedback-work <classification.json>` opens deterministic writer/gate/regression work items
+- `docapi work-items` lists queued work
+- `docapi work-items --work-item-id <id> --set-status <status>` updates tracking state without mutating the source feedback record
 
 ## Promotion Rules
 
@@ -123,3 +158,7 @@ This phase does not yet automate:
 - analytics over long-term feedback history
 
 Those are valid follow-up phases once the feedback artifacts and boundaries are stable.
+
+Additional non-goal for the current state:
+
+- portal-native feedback intake UI

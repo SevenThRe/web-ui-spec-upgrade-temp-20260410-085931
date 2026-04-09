@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "current_focus": "replace-me",
+  "tracks": [
+    {
+      "id": "replace-me",
+      "name": "Replace me",
+      "status": "ready",
+      "entrypoints": [],
+      "definition_of_done": []
+    }
+  ]
+}

@@ -5,10 +5,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from copy import deepcopy
 from datetime import date
 from pathlib import Path
 from typing import Any
+
+from scripts.project_glossary import glossary_field_lookup, load_project_glossary, normalize_glossary_key
 
 
 ALLOWED_METHODS = {"GET", "POST", "PUT", "DELETE", "PATCH"}
@@ -23,6 +26,34 @@ UNCERTAINTY_MARKERS = (
     "判定不可",
     "是(疑似)",
 )
+
+GAIBUDATA_SHOW_PATH_RE = re.compile(r"^/api/(?P<function_id>[^/]+)/show$", re.IGNORECASE)
+GAIBUDATA_SHOW_CONTEXTS: dict[str, dict[str, str]] = {
+    "gaibudatatorikomi": {
+        "function_id": "gaiBuDataTorikomi",
+        "feature_name": "外部データ取込",
+        "operation_name": "表示",
+        "branch": "generic",
+    },
+    "gaibudatatorikomipayment": {
+        "function_id": "gaibuDataTorikomiPayment",
+        "feature_name": "外部データ取込(支給データ)",
+        "operation_name": "表示",
+        "branch": "payment",
+    },
+    "gaibudatatorikomisyugyokinmu": {
+        "function_id": "gaibuDataTorikomiSyugyoKinmu",
+        "feature_name": "外部データ取込(就業勤務データ)",
+        "operation_name": "表示",
+        "branch": "syugyo",
+    },
+    "gaibudatatorikomisyainkoumoku": {
+        "function_id": "gaibuDataTorikomiSyainKoumoku",
+        "feature_name": "外部データ取込(社員項目)",
+        "operation_name": "表示",
+        "branch": "syain",
+    },
+}
 
 
 def load_json(path: Path) -> dict[str, Any]:
@@ -41,6 +72,7 @@ def build_api_config(
     analysis_payload: dict[str, Any],
     project_config: dict[str, Any],
     overrides: dict[str, Any] | None = None,
+    project_glossary: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     analysis_body = _analysis_body(analysis_payload)
     selected_api = _selected_api(analysis_payload, analysis_body)
@@ -50,22 +82,30 @@ def build_api_config(
     api_name = _api_name(selected_api, method, url)
     description = _api_description(selected_api, api_name, method, url)
     author = _author_name(project_config)
+    system_name = _cover_system_name(
+        selected_api=selected_api,
+        analysis_body=analysis_body,
+        project_config=project_config,
+    )
     today = date.today().isoformat()
+    glossary_fields = glossary_field_lookup(project_glossary)
 
     request_params = _build_param_rows(
         analysis_body.get("request_params", []),
         default_description_prefix="リクエストパラメーター",
+        glossary_fields=glossary_fields,
     )
     response_params = _build_param_rows(
         analysis_body.get("response_params", []),
         default_description_prefix="レスポンス項目",
+        glossary_fields=glossary_fields,
     )
 
     config: dict[str, Any] = {
         "cover": {
             "company": _get_nested(project_config, "company.name") or "",
             "project": _get_nested(project_config, "project.name") or "",
-            "system": _get_nested(project_config, "project.system_name") or "",
+            "system": system_name,
             "api_name": api_name,
             "api_id": _api_id(url),
             "author": author,
@@ -96,6 +136,15 @@ def build_api_config(
         ),
     }
 
+    specialized = _specialized_overrides(
+        selected_api=selected_api,
+        analysis_body=analysis_body,
+        method=method,
+        url=url,
+    )
+    if specialized:
+        config = _deep_merge(config, specialized)
+
     if overrides:
         config = _deep_merge(config, overrides)
 
@@ -114,10 +163,16 @@ def _selected_api(payload: dict[str, Any], analysis_body: dict[str, Any]) -> dic
     if isinstance(selected, dict):
         return selected
     scope = analysis_body.get("scope", {})
+    feature_hint = payload.get("feature") or analysis_body.get("feature") or ""
+    path_hint = scope.get("url") or ""
+    summary_hint = feature_hint
+    if not path_hint and isinstance(feature_hint, str) and feature_hint.startswith("/"):
+        path_hint = feature_hint
+        summary_hint = ""
     return {
         "method": scope.get("method") or "POST",
-        "path": scope.get("url") or "",
-        "summary": payload.get("feature") or analysis_body.get("feature") or "",
+        "path": path_hint,
+        "summary": summary_hint,
     }
 
 
@@ -170,13 +225,82 @@ def _author_name(project_config: dict[str, Any]) -> str:
     return _get_nested(project_config, "author.name") or ""
 
 
+def _cover_system_name(
+    *,
+    selected_api: dict[str, Any],
+    analysis_body: dict[str, Any],
+    project_config: dict[str, Any],
+) -> str:
+    configured = str(_get_nested(project_config, "project.system_name") or "").strip()
+    if configured:
+        return configured
+
+    header_meta = _source_header_metadata(selected_api=selected_api, analysis_body=analysis_body)
+    product_name = str(header_meta.get("product") or "").strip()
+    if product_name:
+        return product_name
+
+    system_name = str(header_meta.get("system") or "").strip()
+    if system_name:
+        return system_name
+    return ""
+
+
+def _source_header_metadata(
+    *,
+    selected_api: dict[str, Any],
+    analysis_body: dict[str, Any],
+) -> dict[str, str]:
+    candidates: list[str] = []
+    discovered = analysis_body.get("discovered_files", {})
+    if isinstance(discovered, dict):
+        for key in ("controllers", "services"):
+            values = discovered.get(key, [])
+            if isinstance(values, list):
+                candidates.extend(str(value) for value in values if value)
+
+    for candidate in candidates:
+        header_meta = _read_java_header_metadata(candidate)
+        if header_meta:
+            return header_meta
+    return {}
+
+
+def _read_java_header_metadata(path_value: str) -> dict[str, str]:
+    path = Path(path_value)
+    if not path.exists() or not path.is_file():
+        return {}
+    try:
+        head = path.read_text(encoding="utf-8")[:2000]
+    except Exception:
+        return {}
+
+    comment_match = re.search(r"/\*\*(.*?)\*/", head, re.DOTALL)
+    if not comment_match:
+        return {}
+
+    comment_body = comment_match.group(1)
+    metadata: dict[str, str] = {}
+    for label, key in (
+        ("システム", "system"),
+        ("製品", "product"),
+        ("機能要約", "summary"),
+    ):
+        match = re.search(rf"{re.escape(label)}\s*[:：]\s*(.+)", comment_body)
+        if match:
+            metadata[key] = match.group(1).strip().rstrip("*").strip()
+    return metadata
+
+
 def _build_param_rows(
     params: list[dict[str, Any]],
     *,
     default_description_prefix: str,
+    glossary_fields: dict[str, str] | None = None,
 ) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     seen: set[str] = set()
+    glossary_fields = glossary_fields or {}
     for raw_param in params:
         if not isinstance(raw_param, dict):
             continue
@@ -184,13 +308,14 @@ def _build_param_rows(
         if not name or name in seen:
             continue
         seen.add(name)
+        item_name = glossary_fields.get(normalize_glossary_key(name), name)
         rows.append(
             {
-                "item_name": name,
+                "item_name": item_name,
                 "required": "△",
                 "data_type": "Array" if name.endswith("List") else "String",
                 "data_length": "-",
-                "description": f"{default_description_prefix}（{name}）",
+                "description": f"{default_description_prefix}（{item_name}）",
                 "example": "",
                 "depth": 0,
             }
@@ -275,9 +400,774 @@ def _build_processing_detail(
 
 
 def _api_id(url: str) -> str:
-    if url.startswith("/api/"):
-        return url[len("/api/") :]
     return url.lstrip("/")
+
+
+def _specialized_overrides(
+    *,
+    selected_api: dict[str, Any],
+    analysis_body: dict[str, Any],
+    method: str,
+    url: str,
+) -> dict[str, Any] | None:
+    gaibudata_show_context = _parse_gaibudata_show_context(url)
+    if gaibudata_show_context:
+        return _build_gaibudata_show_overrides(
+            method=method,
+            url=url,
+            show_context=gaibudata_show_context,
+        )
+    return None
+
+
+def _is_gaibudata_show_api(url: str) -> bool:
+    return _parse_gaibudata_show_context(url) is not None
+
+
+def _parse_gaibudata_show_context(url: str) -> dict[str, str] | None:
+    raw_url = _normalized_url(url)
+    match = GAIBUDATA_SHOW_PATH_RE.match(raw_url)
+    if not match:
+        return None
+
+    raw_function_id = match.group("function_id")
+    normalized_key = raw_function_id.lower()
+    context = GAIBUDATA_SHOW_CONTEXTS.get(normalized_key)
+    if context:
+        return dict(context)
+
+    if normalized_key.startswith("gaibudatatorikomi"):
+        raise ValueError(
+            "gaibuDataTorikomi 系の show API は generic fallback を禁止しています: "
+            f"{raw_function_id}"
+        )
+    return None
+
+
+def _build_gaibudata_show_overrides(
+    *,
+    method: str,
+    url: str,
+    show_context: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    request_params = [
+        _param_row(
+            "functionId",
+            "機能ID",
+            description="外部データ取込の対象機能IDを指定する。",
+            required="○",
+        ),
+    ]
+    response_params = [
+        _object_param_row(
+            "data",
+            "レスポンスデータ",
+            description="successResponse で包まれた業務データ本体。",
+            required="○",
+            children=[
+                _object_param_row(
+                    "kinoPermissionMap",
+                    "機能権限マップ",
+                    description="画面で利用する機能権限情報の一覧。",
+                    data_type="Map<String,Boolean>",
+                    required="○",
+                ),
+                _param_row(
+                    "itemStyleJson",
+                    "日付入力部品用スタイルJSON",
+                    description="日付入力部品の表示形式設定。",
+                    data_type="String",
+                    required="○",
+                ),
+                _object_param_row(
+                    "filePropertyNarrowRange",
+                    "取込詳細設定の範囲",
+                    description="取込詳細設定の選択肢定義。",
+                    required="○",
+                    children=[
+                        _object_param_row(
+                            "updateCondition",
+                            "更新条件の選択肢",
+                            description="空白更新条件の選択肢定義。",
+                            required="○",
+                            children=[
+                                _param_row("TEXT", "値あり項目のみ更新", description="値あり項目のみ更新する条件コード。", data_type="Integer", required="○"),
+                                _param_row("EMPTY", "空白項目も更新", description="空白項目も更新対象に含める条件コード。", data_type="Integer", required="○"),
+                            ],
+                        ),
+                        _object_param_row(
+                            "duplicateOrder",
+                            "重複時処理順の選択肢",
+                            description="重複データ処理順の選択肢定義。",
+                            required="○",
+                            children=[
+                                _param_row("LAST", "最後のデータ優先", description="最後のデータを優先する条件コード。", data_type="Integer", required="○"),
+                                _param_row("FIRST", "最初のデータ優先", description="最初のデータを優先する条件コード。", data_type="Integer", required="○"),
+                                _param_row("ERROR", "重複時エラー", description="重複時にエラーとする条件コード。", data_type="Integer", required="○"),
+                            ],
+                        ),
+                        _object_param_row(
+                            "optionMatch",
+                            "選択項目照合方法の選択肢",
+                            description="選択項目照合方法の選択肢定義。",
+                            required="○",
+                            children=[
+                                _param_row("CODE", "コード一致", description="コード一致で照合する条件コード。", data_type="Integer", required="○"),
+                                _param_row("NAME", "名称一致", description="名称一致で照合する条件コード。", data_type="Integer", required="○"),
+                                _param_row("ABBR", "略称一致", description="略称一致で照合する条件コード。", data_type="Integer", required="○"),
+                                _param_row("ORDER", "並び順一致", description="並び順一致で照合する条件コード。", data_type="Integer", required="○"),
+                            ],
+                        ),
+                        _object_param_row(
+                            "errorCheck",
+                            "エラーチェック方式の選択肢",
+                            description="エラーチェック方式の選択肢定義。",
+                            required="○",
+                            children=[
+                                _param_row("FIRST", "先頭行基準", description="先頭行を基準にエラーチェックする条件コード。", data_type="Integer", required="○"),
+                                _param_row("EACH", "各行基準", description="各行ごとにエラーチェックする条件コード。", data_type="Integer", required="○"),
+                            ],
+                        ),
+                        _object_param_row(
+                            "dataEndType",
+                            "データ終端判定方式の選択肢",
+                            description="データ終端判定方式の選択肢定義。",
+                            required="○",
+                        ),
+                    ],
+                ),
+                _object_param_row(
+                    "filePropertyDefaults",
+                    "取込詳細設定の既定値",
+                    description="取込詳細設定の既定値。",
+                    required="○",
+                    children=[
+                        _param_row("fileCharset", "既定の文字コード", description="ファイル文字コードの既定値。", data_type="Integer", required="○"),
+                        _param_row("charsetMode", "文字コード判定モード", description="文字コード判定モードの既定値。", data_type="String", data_length="16", required="○"),
+                        _param_row("dataEndType", "データ終端判定方式", description="データ終端判定方式の既定値。", data_type="Integer", required="○"),
+                        _param_row("dataRowEndNumber", "終端行番号", description="終端行番号の既定値。", data_type="String", data_length="10", required="○"),
+                        _param_row("excludeColumns", "除外列有効フラグ", description="列除外を有効化するかどうかの既定値。", data_type="Boolean", required="○"),
+                        _param_row("excludeColumnsPrefix", "除外列プレフィックス", description="除外列判定に使用する接頭辞の既定値。", data_type="String", data_length="16", required="○"),
+                        _param_row("hasNullUpdateString", "NULL更新文字列使用有無", description="NULL更新文字列を使用するかどうかの既定値。", data_type="Boolean", required="○"),
+                        _param_row("nullUpdateString", "NULL更新文字列", description="NULL更新文字列の既定値。", data_type="String", data_length="32", required="○"),
+                        _param_row("updateEmpty", "空値更新フラグ", description="空値更新フラグの既定値。", data_type="Integer", required="○"),
+                        _param_row("updateCondition", "更新条件", description="更新条件の既定値。", data_type="Integer", required="○"),
+                        _param_row("dataOverwrite", "既存データ上書きフラグ", description="既存データ上書きフラグの既定値。", data_type="Integer", required="○"),
+                        _param_row("duplicateOrder", "重複行処理順", description="重複行処理順の既定値。", data_type="Integer", required="○"),
+                        _param_row("optionMatch", "選択項目照合方法", description="選択項目照合方法の既定値。", data_type="Integer", required="○"),
+                        _param_row("duplicateAssign", "重複割当フラグ", description="反映先項目の重複割当可否の既定値。", data_type="Integer", required="○"),
+                        _param_row("errorCheck", "エラーチェック方式", description="エラーチェック方式の既定値。", data_type="Integer", required="○"),
+                        _param_row("errorStop", "エラー停止フラグ", description="エラー検出時に中断するかどうかの既定値。", data_type="Integer", required="○"),
+                        _param_row("normalUpdate", "通常更新フラグ", description="正常値更新可否の既定値。", data_type="Integer", required="○"),
+                    ],
+                ),
+                _array_param_row(
+                    "taikeiList",
+                    "支給データ取込用の体系列表",
+                    description="支給データ取込時に利用する体系列表。",
+                    required="△",
+                    note="functionId = gaibuDataTorikomiPayment の場合のみ返却",
+                    children=[
+                        _param_row("paymentType", "支給区分", description="支給区分。", data_type="Integer", required="△"),
+                        _param_row("taikeiCode", "体系コード", description="体系コード。", data_type="String", data_length="64", required="△"),
+                        _param_row("taikeiName", "体系名称", description="体系名称。", data_type="String", data_length="256", required="△"),
+                    ],
+                ),
+                _array_param_row(
+                    "taikeiItemList",
+                    "支給データ取込用の体系項目一覧",
+                    description="支給データ取込時に利用する体系項目一覧。",
+                    required="△",
+                    note="functionId = gaibuDataTorikomiPayment の場合のみ返却",
+                    children=[
+                        _param_row("paymentType", "支給区分", description="支給区分。", data_type="Integer", required="△"),
+                        _param_row("taikeiCode", "体系コード", description="体系コード。", data_type="String", data_length="64", required="△"),
+                        _param_row("taikeiItemCode", "体系項目コード", description="体系項目コード。", data_type="String", data_length="64", required="△"),
+                        _param_row("itemName", "体系項目名称", description="体系項目名称。", data_type="String", data_length="256", required="△"),
+                        _param_row("itemShortname", "体系項目略称", description="体系項目略称。", data_type="String", data_length="256", required="△"),
+                        _param_row("dataType", "データ型区分", description="データ型区分。", data_type="Integer", required="△"),
+                        _param_row("dataTypeStoreJson", "項目型設定格納値JSON", description="項目型設定格納値のJSON。", data_type="String", required="△"),
+                        _param_row("dataseq", "データ連番", description="データ連番。", data_type="Integer", required="△"),
+                        _param_row("required", "必須フラグ", description="必須フラグ。", data_type="Integer", required="△"),
+                    ],
+                ),
+                _array_param_row(
+                    "kyuyoPaymentNengetsuList",
+                    "給与支給年月一覧",
+                    description="給与支給年月一覧。",
+                    required="△",
+                    note="functionId = gaibuDataTorikomiPayment の場合のみ返却",
+                    children=[
+                        _param_row("year", "年", description="支給年。", data_type="String", data_length="4", required="△"),
+                        _param_row("month", "月", description="支給月。", data_type="String", data_length="2", required="△"),
+                        _param_row("shimeDay", "締日", description="締日。", data_type="String", data_length="2", required="△"),
+                        _param_row("paymentMonthType", "支給月区分", description="支給月区分。", data_type="String", data_length="4", required="△"),
+                        _param_row("paymentMonthName", "支給月名称", description="支給月名称。", data_type="String", data_length="64", required="△"),
+                        _param_row("paymentDate", "支給年月日", description="支給年月日。", data_type="String", data_length="10", required="△"),
+                        _param_row("shimeDate", "締年月日", description="締年月日。", data_type="String", data_length="10", required="△"),
+                    ],
+                ),
+                _array_param_row(
+                    "rinjiPaymentNengetsuList",
+                    "臨時給与支給年月一覧",
+                    description="臨時給与支給年月一覧。",
+                    required="△",
+                    note="functionId = gaibuDataTorikomiPayment の場合のみ返却",
+                    children=[
+                        _param_row("year", "年", description="支給年。", data_type="String", data_length="4", required="△"),
+                        _param_row("month", "月", description="支給月。", data_type="String", data_length="2", required="△"),
+                        _param_row("shimeDay", "締日", description="締日。", data_type="String", data_length="2", required="△"),
+                        _param_row("paymentMonthType", "支給月区分", description="支給月区分。", data_type="String", data_length="4", required="△"),
+                        _param_row("paymentMonthName", "支給月名称", description="支給月名称。", data_type="String", data_length="64", required="△"),
+                        _param_row("paymentDate", "支給年月日", description="支給年月日。", data_type="String", data_length="10", required="△"),
+                        _param_row("shimeDate", "締年月日", description="締年月日。", data_type="String", data_length="10", required="△"),
+                    ],
+                ),
+                _array_param_row(
+                    "syoyoPaymentNengetsuList",
+                    "賞与支給年月一覧",
+                    description="賞与支給年月一覧。",
+                    required="△",
+                    note="functionId = gaibuDataTorikomiPayment の場合のみ返却",
+                    children=[
+                        _param_row("year", "年", description="支給年。", data_type="String", data_length="4", required="△"),
+                        _param_row("month", "月", description="支給月。", data_type="String", data_length="2", required="△"),
+                        _param_row("shimeDay", "締日", description="締日。", data_type="String", data_length="2", required="△"),
+                        _param_row("paymentMonthType", "支給月区分", description="支給月区分。", data_type="String", data_length="4", required="△"),
+                        _param_row("paymentMonthName", "支給月名称", description="支給月名称。", data_type="String", data_length="64", required="△"),
+                        _param_row("paymentDate", "支給年月日", description="支給年月日。", data_type="String", data_length="10", required="△"),
+                        _param_row("shimeDate", "締年月日", description="締年月日。", data_type="String", data_length="10", required="△"),
+                    ],
+                ),
+                _object_param_row(
+                    "condition",
+                    "就業勤務モード用条件データ",
+                    description="就業勤務取込時に利用する条件情報。",
+                    required="△",
+                    note="functionId = gaibuDataTorikomiSyugyoKinmu の場合のみ返却",
+                    children=[
+                        _array_param_row(
+                            "taikeiMasterList",
+                            "就業体系列表",
+                            description="就業勤務取込で利用する体系列表。",
+                            required="△",
+                            children=[
+                                _param_row("taikeiCode", "体系コード", description="体系コード。", data_type="String", data_length="64", required="△"),
+                                _param_row("taikeiName", "体系名称", description="体系名称。", data_type="String", data_length="256", required="△"),
+                            ],
+                        ),
+                    ],
+                ),
+            ],
+        ),
+    ]
+    detail_labels = _processing_detail_label_map(response_params)
+
+    config = {
+        "cover": {
+            "api_name": "外部データ取込画面を表示する",
+            "feature_name": "外部データ取込",
+            "operation_name": "表示",
+        },
+        "api_info": {
+            "description": "外部データ取込画面の初期表示に必要な権限情報、ファイル設定、機能別の初期データを取得する。",
+            "response_note": "successResponse 形式で返却する",
+        },
+        "request_params": request_params,
+        "response_params": response_params,
+        "overview": {
+            "summary": "外部データ取込画面の初期表示に必要な共通設定と機能別初期データを取得するAPI。",
+            "flow_steps": [
+                {"label": "開始", "type": "terminal"},
+                {"label": "初期表示リクエスト受信", "type": "process"},
+                {"label": "権限・共通設定取得", "type": "process"},
+                {"label": "機能別初期データ取得", "type": "process"},
+                {"label": "初期表示データ返却", "type": "process"},
+                {"label": "終了", "type": "terminal"},
+            ],
+        },
+        "sequence": {
+            "client_component": "外部データ取込画面",
+            "api_title": "外部データ取込初期表示取得API",
+            "steps": [
+                {
+                    "type": "request",
+                    "step_no": 1,
+                    "trigger": "画面初期表示",
+                    "communication": "gaiBuDataTorikomi/show",
+                    "description": "functionId を指定して初期表示 API を呼び出す",
+                    "params": ["functionId"],
+                    "details": [],
+                    "db_accesses": [],
+                },
+                {
+                    "type": "backend",
+                    "step_no": 2,
+                    "description": "ログイン情報から会社コード・アカウントID・基準日を補完し、共通設定を取得する",
+                    "db_accesses": [
+                        {"op": "r", "table": "subfunctions"},
+                        {"op": "r", "table": "role_functions"},
+                        {"op": "r", "table": "account_roles"},
+                        {"op": "r", "table": "role_groups"},
+                        {"op": "r", "table": "functions"},
+                    ],
+                    "details": [],
+                },
+                {
+                    "type": "backend",
+                    "step_no": 3,
+                    "description": "functionId が支給データ取込の場合、体系一覧・体系項目一覧・支給年月一覧を取得する",
+                    "db_accesses": [
+                        {"op": "r", "table": "taikei"},
+                        {"op": "r", "table": "taikei_item"},
+                        {"op": "r", "table": "kyuyo_select"},
+                        {"op": "r", "table": "system_codes"},
+                        {"op": "r", "table": "rinji_select"},
+                        {"op": "r", "table": "syoyo_select"},
+                    ],
+                    "details": [],
+                },
+                {
+                    "type": "backend",
+                    "step_no": 4,
+                    "description": "functionId が就業勤務データ取込の場合、就業体系列表を取得する",
+                    "db_accesses": [
+                        {"op": "r", "table": "taikei_master"},
+                    ],
+                    "details": [],
+                },
+                {
+                    "type": "response",
+                    "step_no": 5,
+                    "trigger": "初期表示データ反映",
+                    "status": "httpレスポンス:200",
+                    "description": "初期表示データを返却する",
+                    "params": ["data"],
+                },
+            ],
+        },
+        "processing_detail": {
+            "steps": [
+                {
+                    "title": "初期表示リクエストを受信する",
+                    "content": [
+                        "リクエストボディから functionId を取得する。",
+                    ],
+                },
+                {
+                    "title": "共通コンテキストを補完する",
+                    "content": [
+                        "ログイン情報から kaisyaCd と accountId を取得し、基準日 baseDate を設定する。",
+                        {
+                            "type": "mybatis_sql",
+                            "mapper_xml": r"E:\WorkSpace\socia2026\back\back\src\main\java\jp\co\fminc\socia\common\service\DbCommonMapper.xml",
+                            "statement_id": "getRoleFunctionDetails",
+                            "table_labels": {
+                                "subfunctions": "サブ機能",
+                                "role_functions": "ロール機能権限",
+                                "account_roles": "アカウントロール",
+                                "functions": "機能",
+                                "role_groups": "ロールグループ",
+                            },
+                            "column_labels": {
+                                "functionid": "機能ID",
+                                "subfunction_id": "サブ機能ID",
+                                "permissionid": "権限ID",
+                                "permission_type": "権限種類区分",
+                                "permission": "起動可否",
+                                "ipaddress_groupid": "IPアドレスグループID",
+                                "strong_permissionid": "強権限ID",
+                                "permissioncd_store": "権限コード格納値",
+                                "groupid": "グループID",
+                                "accountid": "アカウントID",
+                                "fromymd": "有効開始日",
+                                "toymd": "有効終了日",
+                            },
+                            "param_labels": {
+                                "functionId": "機能ID",
+                                "subFunctionId": "サブ機能ID",
+                                "permissionIdList": "権限ID一覧",
+                                "accountId": "アカウントID",
+                                "baseDate": "基準日",
+                            },
+                        },
+                        "Redis の defaultItemStyleJson から日付入力用 itemStyleJson を取得する。",
+                        "取込詳細設定の narrow range と default 値を resultMap に格納する。",
+                    ],
+                },
+                {
+                    "title": "functionId 別の初期データを取得する",
+                    "children": [
+                        {
+                            "title": "gaibuDataTorikomiPayment の場合",
+                            "content": [
+                                f"{detail_labels['taikeiList']}を取得する。",
+                                {
+                                    "type": "mybatis_sql",
+                                    "mapper_xml": r"E:\WorkSpace\socia2026\back\back\src\main\java\jp\co\fminc\socia\kyuyo\kakuninoutput\mapper\KakuninOutputMapper.xml",
+                                    "statement_id": "selectPaymentTypeAndTaikeiList",
+                                    "table_labels": {
+                                        "taikei": "体系",
+                                    },
+                                    "column_labels": {
+                                        "payment_type": "支給区分",
+                                        "taikei_code": "体系コード",
+                                        "taikei_name": "体系名称",
+                                        "kaisyacd": "会社コード",
+                                        "hidden": "非表示フラグ",
+                                        "fromymd": "有効開始日",
+                                        "toymd": "有効終了日",
+                                    },
+                                    "param_labels": {
+                                        "kaisyaCd": "会社コード",
+                                        "baseDate": "基準日",
+                                    },
+                                },
+                                f"{detail_labels['taikeiItemList']}を取得する。",
+                                {
+                                    "type": "mybatis_sql",
+                                    "mapper_xml": r"E:\WorkSpace\socia2026\back\back\src\main\java\jp\co\fminc\socia\kyuyo\gaibudatatorikomi\mapper\GaiBuDataTorikomiMapper.xml",
+                                    "statement_id": "selectTaikeiFieldItems",
+                                    "table_labels": {
+                                        "taikei_item": "体系項目",
+                                    },
+                                    "column_labels": {
+                                        "kaisyacd": "会社コード",
+                                        "payment_type": "支給区分",
+                                        "payment_deduction_type": "支給控除区分",
+                                        "taikei_code": "体系コード",
+                                        "taikei_item_code": "体系項目コード",
+                                        "item_name": "項目名称",
+                                        "item_shortname": "項目略称",
+                                        "data_type": "データ型区分",
+                                        "data_type_store_json": "データ型設定JSON",
+                                        "dataseq": "データ連番",
+                                        "hidden": "非表示フラグ",
+                                        "kijyunbi": "基準日",
+                                    },
+                                    "param_labels": {
+                                        "kaisyaCd": "会社コード",
+                                        "hidden": "非表示フラグ",
+                                        "paymentType": "支給区分",
+                                        "kijyunbi": "基準日",
+                                    },
+                                },
+                                f"{detail_labels['kyuyoPaymentNengetsuList']}、{detail_labels['rinjiPaymentNengetsuList']}、{detail_labels['syoyoPaymentNengetsuList']}を取得する。",
+                                {
+                                    "type": "mybatis_sql",
+                                    "mapper_xml": r"E:\WorkSpace\socia2026\back\back\src\main\java\jp\co\fminc\socia\kyuyo\kakuninoutput\mapper\KakuninOutputMapper.xml",
+                                    "statement_ids": [
+                                        "selectKyuyoPaymentList",
+                                        "selectRinjiPaymentList",
+                                        "selectSyoyoPaymentList",
+                                    ],
+                                    "table_labels": {
+                                        "kyuyo_select": "給与支給年月",
+                                        "rinji_select": "臨時給与支給年月",
+                                        "syoyo_select": "賞与支給年月",
+                                        "system_codes": "システムコード",
+                                    },
+                                    "column_labels": {
+                                        "year": "年",
+                                        "month": "月",
+                                        "shime_day": "締日",
+                                        "payment_month_type": "支給月区分",
+                                        "payment_date": "支給年月日",
+                                        "shime_date": "締年月日",
+                                        "confirm_type": "確定区分",
+                                        "code_itemid": "コード項目ID",
+                                        "code": "コード",
+                                        "name": "名称",
+                                    },
+                                    "param_labels": {
+                                        "kaisyacd": "会社コード",
+                                    },
+                                },
+                            ],
+                        },
+                        {
+                            "title": "gaibuDataTorikomiSyugyoKinmu の場合",
+                            "content": [
+                                f"{detail_labels['condition.taikeiMasterList']}を取得する。",
+                                {
+                                    "type": "mybatis_sql",
+                                    "mapper_xml": r"E:\WorkSpace\socia2026\back\back\src\main\java\jp\co\fminc\socia\kyuyo\gaibudatatorikomi\mapper\GaiBuDataTorikomiMapper.xml",
+                                    "statement_id": "selectTaikeiMasterList",
+                                    "table_labels": {
+                                        "taikei_master": "体系マスタ",
+                                    },
+                                    "column_labels": {
+                                        "taikei_code": "体系コード",
+                                        "taikei_name": "体系名称",
+                                        "kaisyacd": "会社コード",
+                                        "hidden": "非表示フラグ",
+                                        "kijyunbi": "基準日",
+                                        "sort_order": "並び順",
+                                        "fromymd": "有効開始日",
+                                        "toymd": "有効終了日",
+                                    },
+                                    "param_labels": {
+                                        "kaisyaCd": "会社コード",
+                                        "hidden": "非表示フラグ",
+                                        "kijyunbi": "基準日",
+                                    },
+                                },
+                            ],
+                        },
+                        {
+                            "title": "gaibuDataTorikomiSyainKoumoku の場合",
+                            "content": [
+                                "社員項目取込の基本テンプレートを初期化する。",
+                            ],
+                        },
+                    ],
+                },
+                {
+                    "title": "レスポンスを返却する",
+                    "content": [
+                        "生成した resultMap を successResponse で包装して返却する。",
+                    ],
+                }
+            ]
+        },
+    }
+    return _specialize_gaibudata_show_config(config, show_context=show_context)
+
+
+def _specialize_gaibudata_show_config(
+    config: dict[str, Any],
+    *,
+    show_context: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    context = dict(show_context or {})
+    branch = context.get("branch", "generic")
+    feature_name = context.get("feature_name") or "外部データ取込"
+    operation_name = context.get("operation_name") or "表示"
+
+    cover = config.setdefault("cover", {})
+    cover["api_name"] = f"{feature_name}画面を表示する"
+    cover["feature_name"] = feature_name
+    cover["operation_name"] = operation_name
+
+    api_info = config.setdefault("api_info", {})
+    overview = config.setdefault("overview", {})
+    sequence = config.setdefault("sequence", {})
+    processing_detail = config.setdefault("processing_detail", {})
+
+    if branch == "payment":
+        api_info["description"] = (
+            f"{feature_name}画面の初期表示に必要な権限情報、ファイル設定、"
+            "体系・体系項目・支給年月などの初期データを取得する。"
+        )
+        overview["summary"] = f"{feature_name}画面の初期表示に必要な共通設定と支給データ向け初期データを取得するAPI。"
+    elif branch == "syugyo":
+        api_info["description"] = (
+            f"{feature_name}画面の初期表示に必要な権限情報、ファイル設定、"
+            "就業体系の初期データを取得する。"
+        )
+        overview["summary"] = f"{feature_name}画面の初期表示に必要な共通設定と就業勤務向け初期データを取得するAPI。"
+    elif branch == "syain":
+        api_info["description"] = (
+            f"{feature_name}画面の初期表示に必要な権限情報とファイル設定を取得し、"
+            "社員基本テンプレートを初期化する。"
+        )
+        overview["summary"] = f"{feature_name}画面の初期表示に必要な共通設定を取得し、社員基本テンプレートを準備するAPI。"
+
+    sequence["client_component"] = f"{feature_name}画面"
+    sequence["api_title"] = f"{feature_name}初期表示取得API"
+
+    steps = list(sequence.get("steps") or [])
+    if steps:
+        steps[0]["communication"] = "show"
+        if branch == "payment" and len(steps) >= 5:
+            steps = [steps[0], steps[1], steps[2], steps[4]]
+        elif branch == "syugyo" and len(steps) >= 5:
+            steps = [steps[0], steps[1], steps[3], steps[4]]
+        elif branch == "syain" and len(steps) >= 5:
+            steps = [
+                steps[0],
+                steps[1],
+                {
+                    "type": "backend",
+                    "description": "社員項目取込向けに社員基本テンプレートを初期化する",
+                    "db_accesses": [],
+                    "details": [],
+                },
+                steps[4],
+            ]
+        for step_no, step in enumerate(steps, start=1):
+            step["step_no"] = step_no
+        sequence["steps"] = steps
+
+    response_params = config.get("response_params") or []
+    if response_params:
+        data_row = response_params[0]
+        children = list(data_row.get("children") or [])
+        common_names = {
+            "kinoPermissionMap",
+            "itemStyleJson",
+            "filePropertyNarrowRange",
+            "filePropertyDefaults",
+        }
+        payment_names = {
+            "taikeiList",
+            "taikeiItemList",
+            "kyuyoPaymentNengetsuList",
+            "rinjiPaymentNengetsuList",
+            "syoyoPaymentNengetsuList",
+        }
+        syugyo_names = {"condition"}
+        if branch == "payment":
+            keep_names = common_names | payment_names
+        elif branch == "syugyo":
+            keep_names = common_names | syugyo_names
+        elif branch == "syain":
+            keep_names = common_names
+        else:
+            keep_names = common_names | payment_names | syugyo_names
+        data_row["children"] = [
+            child for child in children
+            if str(child.get("param_name") or "") in keep_names
+        ]
+
+    detail_steps = list(processing_detail.get("steps") or [])
+    if len(detail_steps) >= 4:
+        branch_step = detail_steps[2]
+        if branch == "payment" and branch_step.get("children"):
+            payment_child = deepcopy(branch_step["children"][0])
+            payment_child["title"] = "支給データ取込向け初期データを取得する"
+            detail_steps[2] = payment_child
+        elif branch == "syugyo" and branch_step.get("children"):
+            syugyo_child = deepcopy(branch_step["children"][1])
+            syugyo_child["title"] = "就業勤務データ取込向け初期データを取得する"
+            detail_steps[2] = syugyo_child
+        elif branch == "syain":
+            detail_steps[2] = {
+                "title": "社員項目取込向け初期データを準備する",
+                "content": ["社員基本テンプレートを初期化する。"],
+            }
+        else:
+            children = list(branch_step.get("children") or [])
+            if len(children) >= 3 and children[2].get("content"):
+                children[2]["content"][0] = "社員基本テンプレートを初期化する。"
+        processing_detail["steps"] = detail_steps
+
+    return config
+
+
+def _param_row(
+    param_name: str,
+    item_name: str,
+    *,
+    description: str,
+    data_type: str = "String",
+    data_length: str = "-",
+    required: str = "△",
+    note: str = "",
+    example: str = "",
+    children: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    row = {
+        "param_name": param_name,
+        "item_name": item_name,
+        "required": required,
+        "data_type": data_type,
+        "data_length": data_length,
+        "description": description,
+        "example": example,
+        "note": note,
+        "depth": 0,
+    }
+    if children:
+        row["children"] = children
+    return row
+
+
+def _object_param_row(
+    param_name: str,
+    item_name: str,
+    *,
+    description: str,
+    data_type: str = "Object",
+    required: str = "△",
+    note: str = "",
+    children: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    return _param_row(
+        param_name,
+        item_name,
+        description=description,
+        data_type=data_type,
+        required=required,
+        note=note,
+        children=children,
+    )
+
+
+def _array_param_row(
+    param_name: str,
+    item_name: str,
+    *,
+    description: str,
+    required: str = "△",
+    note: str = "",
+    children: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    return _param_row(
+        param_name,
+        item_name,
+        description=description,
+        data_type="Array",
+        required=required,
+        note=note,
+        children=children,
+    )
+
+
+def _collect_param_item_names(
+    params: list[dict[str, Any]],
+    *,
+    parent_path: str = "",
+) -> dict[str, str]:
+    labels: dict[str, str] = {}
+    for param in params:
+        param_name = str(param.get("param_name") or "").strip()
+        item_name = str(param.get("item_name") or "").strip()
+        if not param_name:
+            continue
+
+        path = f"{parent_path}.{param_name}" if parent_path else param_name
+        if item_name:
+            labels[path] = item_name
+            labels.setdefault(param_name, item_name)
+            if path.startswith("data."):
+                labels.setdefault(path.removeprefix("data."), item_name)
+            parts = path.split(".")
+            if len(parts) >= 2:
+                labels.setdefault(".".join(parts[-2:]), item_name)
+
+        children = param.get("children")
+        if isinstance(children, list):
+            labels.update(_collect_param_item_names(children, parent_path=path))
+    return labels
+
+
+def _processing_detail_label_map(response_params: list[dict[str, Any]]) -> dict[str, str]:
+    raw_labels = _collect_param_item_names(response_params)
+    return {
+        path: _normalize_processing_detail_label(label)
+        for path, label in raw_labels.items()
+    }
+
+
+def _normalize_processing_detail_label(label: str) -> str:
+    normalized = str(label or "").strip().rstrip("。")
+    normalized = re.sub(r"^(支給データ取込用の)", "", normalized)
+    normalized = re.sub(r"^(就業勤務モード用)", "", normalized)
+    normalized = re.sub(r"^(就業勤務取込(?:で利用する)?の?)", "", normalized)
+    normalized = re.sub(r"^(画面で利用する)", "", normalized)
+    normalized = re.sub(r"\s+", " ", normalized).strip()
+    return normalized or str(label or "").strip()
 
 
 def _deep_merge(base: dict[str, Any], overlay: dict[str, Any]) -> dict[str, Any]:
@@ -305,12 +1195,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Build a deterministic api_config.json from analysis.json")
     parser.add_argument("analysis_json", help="analysis.json artifact path")
     parser.add_argument("-p", "--project-config", default=None, help="project_config.json path")
+    parser.add_argument("--project-glossary", default=None, help="project_glossary.json path")
     parser.add_argument("-o", "--output", required=True, help="Output api_config.json path")
     args = parser.parse_args()
 
     analysis_payload = load_json(Path(args.analysis_json))
     project_config = load_json(Path(args.project_config)) if args.project_config else {}
-    api_config = build_api_config(analysis_payload, project_config)
+    project_glossary = load_project_glossary(args.project_glossary)
+    api_config = build_api_config(analysis_payload, project_config, project_glossary=project_glossary)
     save_json(Path(args.output), api_config)
     print(f"[ok] api config saved: {args.output}")
 

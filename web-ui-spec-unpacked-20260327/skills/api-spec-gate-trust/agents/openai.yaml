@@ -1,0 +1,4 @@
+interface:
+  display_name: "API Spec Trust Gate"
+  short_description: "Judge spec trustworthiness and evidence fidelity."
+  default_prompt: "Use $api-spec-gate-trust to review whether an API spec draft or workbook is trustworthy."

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "current_focus": "harness-bootstrap",
+  "current_focus": "api-spec-promotion",
   "tracks": [
     {
       "id": "ui-spec-core",

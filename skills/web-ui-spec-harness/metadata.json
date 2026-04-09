@@ -1,0 +1,21 @@
+{
+  "name": "web-ui-spec-harness",
+  "compatibility": [
+    "Codex",
+    "Claude Code"
+  ],
+  "purpose": "Operate the web-ui-spec-upgrade repo with startup checks, explicit work lanes, state files, and verification discipline.",
+  "entrypoints": [
+    "AGENTS.md",
+    "scripts/init-harness.ps1",
+    "harness/feature-list.json",
+    "harness/progress.md",
+    "web-ui-spec/SKILL.md"
+  ],
+  "lanes": [
+    "ui-spec",
+    "validation",
+    "api-spec",
+    "harness"
+  ]
+}

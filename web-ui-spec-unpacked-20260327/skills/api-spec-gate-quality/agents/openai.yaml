@@ -1,0 +1,4 @@
+interface:
+  display_name: "API Spec Quality Gate"
+  short_description: "Judge API spec writing and workbook presentation quality."
+  default_prompt: "Use $api-spec-gate-quality to review whether an API spec draft or workbook is written well."

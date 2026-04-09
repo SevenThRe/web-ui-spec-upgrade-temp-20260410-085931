@@ -1,11 +1,11 @@
 ---
 name: docapi-batch-runner
-description: Batch-plan and execute multiple docapi API-spec runs in the web-ui-spec-upgrade repository. Use when Codex needs to process a directory of API config JSON files, run the snapshot `docapi` pipeline for multiple API URLs or packages, summarize many run directories under `output/`, or coordinate wave-based generate/review/repair work instead of one-off single API runs.
+description: Batch-plan and execute multiple docapi API-spec runs in the web-ui-spec-upgrade repository. Use when Codex needs to process a directory of API config JSON files, run the repo-root `docapi` pipeline for multiple API URLs or packages, summarize many run directories under `output/`, or coordinate wave-based generate/review/repair work instead of one-off single API runs.
 ---
 
 # Docapi Batch Runner
 
-Use this skill as the repo-local operating layer for multi-API docapi work. Keep the snapshot pipeline in `web-ui-spec-unpacked-20260327/` as the execution root, and use this skill to make batch work repeatable, reviewable, and restartable.
+Use this skill as the repo-local operating layer for multi-API docapi work. Use the repo-root `scripts/docapi.py` surface as the default execution entrypoint, and use this skill to make batch work repeatable, reviewable, and restartable. The snapshot runtime stays underneath that wrapper until deeper promotion parity is proven.
 
 ## Start Here
 
@@ -22,8 +22,9 @@ Use this skill as the repo-local operating layer for multi-API docapi work. Keep
 Use these paths consistently:
 
 - Repo root: `../../`
+- Primary CLI wrapper: `../../scripts/docapi.py`
 - Snapshot root: `../../web-ui-spec-unpacked-20260327/`
-- Main CLI: `../../web-ui-spec-unpacked-20260327/scripts/docapi_cli.py`
+- Snapshot CLI implementation: `../../web-ui-spec-unpacked-20260327/scripts/docapi_cli.py`
 - Config-dir scanner: `../../web-ui-spec-unpacked-20260327/scripts/batch_api_spec.py`
 - Batch planner: `scripts/plan_docapi_batch.py`
 - Batch executor: `scripts/execute_docapi_batch.py`
@@ -34,18 +35,18 @@ Use these paths consistently:
 - Feedback classifier: `scripts\classify_docapi_feedback.py`
 - Batch summary helper: `scripts/summarize_docapi_batch.py`
 
-Run `docapi` commands from `../../web-ui-spec-unpacked-20260327/` so `python -m scripts.docapi_cli ...` resolves correctly.
+Run `docapi` commands from repo root using `../../scripts/docapi.py`. Only drop down into `../../web-ui-spec-unpacked-20260327/` when you are debugging or changing the snapshot implementation itself.
 
 ## Supported Batch Modes
 
 ### 1. API list batch
 
-Use when the user gives multiple API URLs, packages, or file targets and wants the current snapshot pipeline.
+Use when the user gives multiple API URLs, packages, or file targets and wants the current promoted repo-root pipeline.
 
 For each target, prepare a `generate` command using shared roots and output directory:
 
 ```powershell
-python -m scripts.docapi_cli generate --api <api-path> --back-root <back-root> --front-root <front-root> --yes --non-interactive --quality-gate off --ai-gate report --output-dir <repo-output-dir>
+python scripts/docapi.py generate --api <api-path> --back-root <back-root> --front-root <front-root> --yes --non-interactive --quality-gate off --ai-gate report --output-dir <repo-output-dir>
 ```
 
 Prefer wave-based execution:
@@ -88,7 +89,7 @@ python ..\skills\docapi-batch-runner\scripts\execute_docapi_batch.py ..\output\b
 The executor:
 
 - reads the planner output
-- runs waves in order from the snapshot execution root
+- runs waves in order from the repo root
 - persists batch state after each target transition
 - records stdout/stderr log files per target
 - captures detected run directories and terminal outcomes
@@ -238,13 +239,14 @@ Interpretation:
 
 Then act on the subset:
 
-- `review` without repair artifacts: run `python -m scripts.docapi_cli review --run-dir <run-dir>`
-- `review` with deterministic config issues: run `python -m scripts.docapi_cli repair --run-dir <run-dir>`
+- `review` without repair artifacts: run `python scripts/docapi.py review --run-dir <run-dir>`
+- `review` with deterministic config issues: run `python scripts/docapi.py repair --run-dir <run-dir>`
 - `fail`: inspect the run-local `manifest.json`, `analysis.json`, and error output before retrying
 
 ## Hard Rules
 
-- Treat `../../web-ui-spec-unpacked-20260327/` as a reference execution root, not the primary package to promote by default.
+- Treat `../../scripts/docapi.py` as the default promoted execution surface for operators.
+- Treat `../../web-ui-spec-unpacked-20260327/` as a reference runtime and implementation root, not the operator-facing execution root.
 - Do not claim batch success from `.xlsx` existence alone; inspect `manifest.json`, `workbook_validation.json`, and gate statuses.
 - Default to `--ai-gate report`; use `strict` only when the user explicitly wants blocking behavior.
 - Record verification evidence in `../../harness/progress.md` before finishing.

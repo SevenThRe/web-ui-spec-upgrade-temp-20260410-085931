@@ -53,6 +53,15 @@ PROTO = {
     'sub_action':   41,   # B=番号, C=アクション名（2番目以降のアクション）
 }
 
+LAYOUT_PROTO = {
+    'screen_id':      46,
+    'screen_name':    47,
+    'initial_action': 49,
+    'section_title':  54,
+    'object_header':  55,
+    'detail':         56,
+}
+
 # マージパターン（E:Q + R:AT の同一行マージ）
 MERGE_EQ_RAT = [('E', 'Q'), ('R', 'AT')]
 
@@ -109,6 +118,15 @@ def clear_row(ws, row_num, max_col):
             pass
 
 
+def clear_row_values(ws, row_num, max_col):
+    """指定行の値だけをクリアし、スタイルは保持する"""
+    for col in range(1, max_col + 1):
+        try:
+            ws.cell(row=row_num, column=col).value = None
+        except AttributeError:
+            pass
+
+
 def apply_page_separator(ws, row_num, last_col=PAGE_SEP_LAST_COL):
     """
     指定行の全列（A〜AZ）にthin底辺ボーダーを追加して分页境界線を引く。
@@ -155,6 +173,10 @@ class TemplateGenerator:
         self._proto_wb = load_workbook(self.tpl_path)
         self._proto_ws = self._proto_wb["内部-処理詳細"]
         self._proto_max_col = self._proto_ws.max_column
+        self._layout_proto_sheet_name = next(
+            (name for name in self._proto_wb.sheetnames if name.startswith("外部-画面レイアウト-")),
+            None,
+        )
 
         self._strip_images()
 
@@ -206,6 +228,27 @@ class TemplateGenerator:
                     ws[f"{col_letter}{target_row}"] = val
                 except AttributeError:
                     pass
+
+    def _copy_layout_proto_row(self, ws, target_row, proto_key, values=None):
+        """画面レイアウト用のプロトタイプ行スタイルをコピーする"""
+        if not self._layout_proto_sheet_name:
+            raise ValueError("画面レイアウト用テンプレートシートが見つかりません")
+
+        proto_row = LAYOUT_PROTO[proto_key] if isinstance(proto_key, str) else proto_key
+        proto_ws = self._proto_wb[self._layout_proto_sheet_name]
+
+        for col_idx in range(1, proto_ws.max_column + 1):
+            src = proto_ws.cell(row=proto_row, column=col_idx)
+            tgt = ws.cell(row=target_row, column=col_idx)
+            copy_cell_style(src, tgt)
+            tgt.value = None
+
+        h = proto_ws.row_dimensions[proto_row].height
+        ws.row_dimensions[target_row].height = h
+
+        if values:
+            for col_letter, val in values.items():
+                ws[f"{col_letter}{target_row}"] = val
 
     # ----------------------------------------------------------------
     # 表紙シート
@@ -323,6 +366,213 @@ class TemplateGenerator:
             if tpl_name and out_name and tpl_name in self.wb.sheetnames:
                 ws = self.wb[tpl_name]
                 ws.title = out_name
+
+    def generate_screen_layouts(self):
+        """外部-画面レイアウトシートへ画面ID・初期表示・オブジェクト定義を書き込む"""
+        layout_entries = self._resolve_layout_entries()
+        for index, (layout, screen) in enumerate(layout_entries, start=1):
+            sheet_name = layout.get("output_name") or layout.get("template_sheet")
+            if not sheet_name or sheet_name not in self.wb.sheetnames:
+                continue
+            self._populate_layout_sheet(self.wb[sheet_name], screen, layout, index)
+
+    def _resolve_layout_entries(self):
+        screen_layouts = list(self.config.get("screen_layouts", []) or [])
+        screens = list(self.config.get("screens", []) or [])
+
+        if not screen_layouts:
+            layout_names = [
+                name for name in self.wb.sheetnames
+                if name.startswith("外部-画面レイアウト-")
+            ]
+            screen_layouts = [{"output_name": name, "template_sheet": name} for name in layout_names]
+
+        entries = []
+        for index, layout in enumerate(screen_layouts):
+            matched_screen = self._match_screen_for_layout(layout, screens, index)
+            entries.append((layout, matched_screen))
+        return entries
+
+    def _match_screen_for_layout(self, layout, screens, index):
+        if index < len(screens):
+            return screens[index]
+
+        output_name = str(layout.get("output_name") or layout.get("template_sheet") or "")
+        suffix = output_name.replace("外部-画面レイアウト-", "")
+        for screen in screens:
+            for candidate in (
+                screen.get("sheet_name"),
+                screen.get("output_name"),
+                screen.get("layout_sheet"),
+                screen.get("name"),
+            ):
+                if candidate and candidate == suffix:
+                    return screen
+        return {}
+
+    def _populate_layout_sheet(self, ws, screen, layout, index):
+        for merged_range in list(ws.merged_cells.ranges):
+            if merged_range.min_row >= 46:
+                ws.unmerge_cells(str(merged_range))
+
+        max_col = ws.max_column
+        for row in range(46, ws.max_row + 1):
+            clear_row_values(ws, row, max_col)
+
+        screen_name = str(
+            screen.get("title")
+            or screen.get("display_name")
+            or screen.get("name")
+            or (layout.get("output_name") or "").replace("外部-画面レイアウト-", "")
+            or f"画面{index}"
+        )
+        screen_id = str(
+            screen.get("id")
+            or screen.get("screen_id")
+            or layout.get("screen_id")
+            or self._derive_screen_id(screen_name, index)
+        )
+
+        row = 46
+        self._copy_layout_proto_row(ws, row, 'screen_id', values={'C': '画面ID', 'H': screen_id})
+        row += 1
+        self._copy_layout_proto_row(ws, row, 'screen_name', values={'C': '画面名', 'H': screen_name})
+        row += 2
+
+        initial_lines = self._build_initial_layout_lines(screen)
+        if initial_lines:
+            self._copy_layout_proto_row(ws, row, 'initial_action', values={'C': '初期表示'})
+            row += 1
+            row = self._write_layout_detail_lines(ws, row, initial_lines)
+            row += 2
+
+        section_title = str(screen.get("section_name") or screen_name)
+        if section_title:
+            self._copy_layout_proto_row(ws, row, 'section_title', values={'C': section_title})
+            row += 1
+
+        for object_index, obj in enumerate(screen.get("objects", []) or [], start=1):
+            object_no = obj.get("no", object_index)
+            self._copy_layout_proto_row(
+                ws,
+                row,
+                'object_header',
+                values={
+                    'B': object_no,
+                    'C': obj.get("name", f"オブジェクト{object_no}"),
+                },
+            )
+            row += 1
+
+            detail_lines = self._build_object_detail_lines(obj)
+            row = self._write_layout_detail_lines(ws, row, detail_lines)
+            row += 1
+
+    def _derive_screen_id(self, screen_name, index):
+        ascii_name = ''.join(ch.lower() if ch.isalnum() else '_' for ch in str(screen_name))
+        normalized = '_'.join(part for part in ascii_name.split('_') if part)
+        if normalized:
+            return normalized
+
+        base = str(self.config.get("cover", {}).get("function_id") or "screen")
+        return f"{base}_{index}"
+
+    def _build_initial_layout_lines(self, screen):
+        lines = []
+        initial_display = screen.get("initial_display", {}) or {}
+
+        for idx, action in enumerate(initial_display.get("actions", []) or []):
+            lines.append({
+                "label": "動作" if idx == 0 else None,
+                "value": action,
+            })
+
+        api_lines = []
+        for api in initial_display.get("apis", []) or []:
+            if isinstance(api, dict):
+                api_name = api.get("name") or api.get("id") or ""
+                api_id = api.get("id")
+                if api_name and api_id and api_id not in api_name:
+                    api_lines.append(f"{api_name}(id:{api_id})")
+                elif api_name:
+                    api_lines.append(api_name)
+            elif api:
+                api_lines.append(str(api))
+
+        if not lines:
+            processing = self.config.get("processing", {}) or {}
+            for api in processing.get("apis", []) or []:
+                if api.get("action_type") == "初期表示":
+                    response_description = api.get("response_description")
+                    if response_description:
+                        lines.append({"label": "動作", "value": response_description})
+                    api_name = api.get("name")
+                    if api_name:
+                        api_lines.append(api_name)
+                    break
+
+        for idx, api_value in enumerate(api_lines):
+            lines.append({
+                "label": "API" if idx == 0 else None,
+                "value": api_value,
+            })
+
+        return lines
+
+    def _build_object_detail_lines(self, obj):
+        lines = []
+
+        obj_type = obj.get("type")
+        if obj_type:
+            lines.append({"label": "種類", "value": obj_type})
+
+        for idx, value in enumerate(obj.get("attributes", []) or []):
+            lines.append({"label": "属性" if idx == 0 else None, "value": value})
+
+        for idx, value in enumerate(obj.get("actions", []) or []):
+            lines.append({"label": "動作" if idx == 0 else None, "value": value})
+
+        for idx, value in enumerate(obj.get("display_controls", []) or []):
+            lines.append({"label": "表示制御" if idx == 0 else None, "value": value})
+
+        api_values = obj.get("apis")
+        if api_values is None:
+            api_values = []
+            if obj.get("api"):
+                api_values.append(obj.get("api"))
+        for idx, value in enumerate(api_values or []):
+            if isinstance(value, dict):
+                api_name = value.get("name") or value.get("id") or ""
+                api_id = value.get("id")
+                if api_name and api_id and api_id not in api_name:
+                    value = f"{api_name}(id:{api_id})"
+                else:
+                    value = api_name
+            lines.append({"label": "API" if idx == 0 else None, "value": value})
+
+        errors = obj.get("error_definitions", []) or []
+        for idx, error in enumerate(errors):
+            lines.append({
+                "label": "エラー" if idx == 0 else None,
+                "value": error.get("condition", ""),
+                "message_id": error.get("message_id", ""),
+                "object_no": error.get("object_no", ""),
+            })
+
+        return lines
+
+    def _write_layout_detail_lines(self, ws, row, lines):
+        for line in lines:
+            values = {'H': line.get("value", "")}
+            label = line.get("label")
+            if label:
+                values['D'] = label
+            if "message_id" in line:
+                values['AG'] = line.get("message_id", "")
+                values['AR'] = line.get("object_no", "")
+            self._copy_layout_proto_row(ws, row, 'detail', values=values)
+            row += 1
+        return row
 
     # ----------------------------------------------------------------
     # 内部-処理詳細シート
@@ -507,18 +757,41 @@ class TemplateGenerator:
     # 保存
     # ----------------------------------------------------------------
 
+    def prune_unused_optional_sheets(self):
+        """未使用の空別紙シートを削除する"""
+        appendices = self.config.get("appendices") or self.config.get("supplements") or []
+        if not appendices:
+            for sheet_name in list(self.wb.sheetnames):
+                if sheet_name.startswith("別紙-"):
+                    self.wb.remove(self.wb[sheet_name])
+            return
+
+        for sheet_name in list(self.wb.sheetnames):
+            if not sheet_name.startswith("別紙-"):
+                continue
+            ws = self.wb[sheet_name]
+            has_value = any(
+                cell.value not in (None, "")
+                for row in ws.iter_rows()
+                for cell in row
+            )
+            if not has_value:
+                self.wb.remove(ws)
+
     def save(self, output_path):
         out = Path(output_path)
         out.parent.mkdir(parents=True, exist_ok=True)
         self.wb.save(str(out))
-        print(f"✓ Excel ファイルが正常に保存されました: {out}")
+        print(f"[ok] Excel ファイルが正常に保存されました: {out}")
 
     def generate(self, output_path):
         """全シートを生成してファイルを保存する"""
         self.fill_cover()
         self.fill_overview()
         self.rename_layout_sheets()
+        self.generate_screen_layouts()
         self.generate_processing()
+        self.prune_unused_optional_sheets()
         self.save(output_path)
         return str(output_path)
 
@@ -548,7 +821,7 @@ def main():
 
     gen = TemplateGenerator(config, template_path=args.template)
     gen.generate(args.output)
-    print(f"✓ 完了: {args.output}")
+    print(f"[ok] 完了: {args.output}")
 
 
 if __name__ == "__main__":

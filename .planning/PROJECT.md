@@ -34,6 +34,8 @@ Generate trustworthy, reviewable API and UI design documents from real code and 
 - Expose batch/team workflows through a more operator-friendly surface than raw script invocation
 - Automatically open regression or hardening work items from classified feedback
 - Compare current workbook snapshots against historically accepted outputs for the same API family
+- Define the AI agent team and workflow as a product-level spec, including the operator journey and the current missing portal feedback intake surface
+- Ship a static product-surface prototype for `/` and `/app` that demonstrates the intended homepage narrative, operator workspace IA, shared terminology, and acceptance posture for the later product thread
 
 ## Requirements
 
@@ -60,6 +62,8 @@ Generate trustworthy, reviewable API and UI design documents from real code and 
 - [ ] Expose batch/team workflows through a more operator-friendly surface than raw script invocation
 - [ ] Automatically open regression or hardening work items from classified feedback
 - [ ] Compare current workbook snapshots against historically accepted outputs for the same API family
+- [ ] Define the AI agent team and workflow as a product-level specification, including formal operator-facing feedback intake expectations
+- [x] Establish a static product-surface prototype for `/` and `/app` with shared IA, language, and acceptance guidance
 
 ### Out of Scope
 

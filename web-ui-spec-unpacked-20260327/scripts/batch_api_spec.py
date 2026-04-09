@@ -20,6 +20,26 @@ from pathlib import Path
 from datetime import datetime
 
 
+def derive_operation_label(api_id: str) -> str:
+    last = api_id.split('/')[-1] if api_id else '表示'
+    lowered = last.lower()
+    if 'showblock' in lowered or 'show' in lowered or lowered in {'get', 'detail'}:
+        return '表示'
+    if 'init' in lowered or 'reload' in lowered:
+        return '初期表示'
+    if 'search' in lowered or 'list' in lowered:
+        return '検索'
+    if 'save' in lowered or 'regist' in lowered or 'create' in lowered:
+        return '登録'
+    if 'update' in lowered:
+        return '更新'
+    if 'delete' in lowered or 'remove' in lowered:
+        return '削除'
+    if 'setting' in lowered:
+        return '設定'
+    return last
+
+
 def is_api_config(path: Path) -> bool:
     """JSONファイルがAPI設計書設定として有効かチェックする"""
     try:
@@ -37,15 +57,33 @@ def api_id_to_filename(config_path: Path, data: dict) -> str:
     cover = data.get('cover', {})
     api_id = cover.get('api_id', '')
     api_name = cover.get('api_name', '')
+    feature_name = (cover.get('feature_name') or cover.get('function_name') or '').strip()
+    operation_name = (cover.get('operation_name') or '').strip()
+    spec_no = str(
+        cover.get('spec_no')
+        or cover.get('document_no')
+        or cover.get('number')
+        or ''
+    ).strip().rstrip('.')
 
-    # api_id があれば使う（/ → _ に変換）
-    if api_id:
-        safe = re.sub(r'[/\\:*?"<>|]', '_', api_id)
-        return f"{safe}_API設計書.xlsx"
-    # api_name があればそれを使う
-    if api_name:
-        safe = re.sub(r'[/\\:*?"<>|]', '_', api_name)
-        return f"{safe}_API設計書.xlsx"
+    if api_id and not operation_name:
+        operation_name = derive_operation_label(api_id)
+
+    name_parts = ['API設計書']
+    if feature_name:
+        name_parts.append(feature_name)
+    if operation_name and operation_name != feature_name:
+        name_parts.append(operation_name)
+    elif api_name and not feature_name:
+        name_parts.append(api_name)
+
+    if len(name_parts) > 1:
+        safe = re.sub(r'[/\\:*?"<>|]', '_', '-'.join(name_parts))
+        if spec_no:
+            return f"{spec_no}.{safe}.xlsx"
+        return f"{safe}.xlsx"
+
+    # fallback
     # フォールバック: JSONファイル名を使う
     return f"{config_path.stem}_API設計書.xlsx"
 

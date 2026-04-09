@@ -18,15 +18,16 @@ Spring Boot Controller から API 在庫表を抽出する。
 
 Usage:
   python extract_api_inventory.py \
-    --back-root E:\\WorkSpace\\socia2026\\back\\back\\src\\main\\java \
-    --front-root E:\\WorkSpace\\socia2026\\front\\front\\src \
-    --output-prefix C:\\Users\\ISI202502\\Desktop\\web-ui-spec-upgrade\\api_inventory_generated
+    --back-root D:\\work\\backend\\src\\main\\java \
+    --front-root D:\\work\\frontend\\src \
+    --output-prefix D:\\tmp\\api_inventory_generated
 """
 
 from __future__ import annotations
 
 import argparse
 import csv
+import itertools
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -46,6 +47,7 @@ MAPPING_ANNOTATION_PATTERN = re.compile(
     r"@(?P<name>RequestMapping|GetMapping|PostMapping|PutMapping|DeleteMapping|PatchMapping)\b"
 )
 METHOD_NAME_PATTERN = re.compile(r"\b([A-Za-z_$][A-Za-z0-9_$]*)\s*\(")
+PATH_VARIABLE_PATTERN = re.compile(r"\{([A-Za-z_][A-Za-z0-9_]*)\}")
 
 SOURCE_EXTENSIONS = {".ts", ".js", ".vue", ".tsx", ".jsx", ".mjs", ".mts", ".cts"}
 
@@ -243,6 +245,117 @@ def derive_confidence(is_literal: bool, summary_inferred: bool) -> str:
     return "HIGH"
 
 
+def find_balanced_block(text: str, start_index: int, opener: str, closer: str) -> Tuple[str, int]:
+    if start_index >= len(text) or text[start_index] != opener:
+        return "", start_index
+
+    depth = 1
+    index = start_index + 1
+    while index < len(text):
+        char = text[index]
+        if char == opener:
+            depth += 1
+        elif char == closer:
+            depth -= 1
+            if depth == 0:
+                return text[start_index + 1:index], index
+        index += 1
+    return "", start_index
+
+
+def iter_switch_blocks(content: str) -> List[Tuple[str, str]]:
+    blocks: List[Tuple[str, str]] = []
+    search_index = 0
+    while True:
+        switch_index = content.find("switch", search_index)
+        if switch_index == -1:
+            break
+
+        paren_index = content.find("(", switch_index)
+        if paren_index == -1:
+            break
+        expression, expression_end = find_balanced_block(content, paren_index, "(", ")")
+        if expression_end == paren_index:
+            search_index = switch_index + len("switch")
+            continue
+
+        brace_index = content.find("{", expression_end)
+        if brace_index == -1:
+            break
+        body, body_end = find_balanced_block(content, brace_index, "{", "}")
+        if body_end == brace_index:
+            search_index = expression_end + 1
+            continue
+
+        blocks.append((expression.strip(), body))
+        search_index = body_end + 1
+
+    return blocks
+
+
+def extract_switch_case_values(content: str, variable_name: str) -> set[str]:
+    values: set[str] = set()
+    variable_pattern = re.compile(rf"\b{re.escape(variable_name)}\b")
+    case_pattern = re.compile(r'case\s+"([^"]+)"\s*(?:->|:)')
+    for expression, body in iter_switch_blocks(content):
+        if not variable_pattern.search(expression):
+            continue
+        for value in case_pattern.findall(body):
+            values.add(value)
+    return values
+
+
+def extract_equals_values(content: str, variable_name: str) -> set[str]:
+    values: set[str] = set()
+    patterns = [
+        re.compile(rf'\b{re.escape(variable_name)}\b\s*\.equals\(\s*"([^"]+)"\s*\)'),
+        re.compile(rf'"([^"]+)"\s*\.equals\(\s*\b{re.escape(variable_name)}\b\s*\)'),
+        re.compile(rf'Objects\s*\.equals\(\s*\b{re.escape(variable_name)}\b\s*,\s*"([^"]+)"\s*\)'),
+        re.compile(rf'Objects\s*\.equals\(\s*"([^"]+)"\s*,\s*\b{re.escape(variable_name)}\b\s*\)'),
+        re.compile(rf'\b{re.escape(variable_name)}\b\s*==\s*"([^"]+)"'),
+    ]
+    for pattern in patterns:
+        values.update(pattern.findall(content))
+    return values
+
+
+def infer_path_variable_values(content: str, variable_name: str) -> List[str]:
+    values = set()
+    values.update(extract_switch_case_values(content, variable_name))
+    values.update(extract_equals_values(content, variable_name))
+    return sorted(value.strip() for value in values if value and value.strip())
+
+
+def expand_api_paths(api_path: str, content: str) -> List[Tuple[str, Dict[str, str]]]:
+    variable_names = []
+    seen_variables: set[str] = set()
+    for variable_name in PATH_VARIABLE_PATTERN.findall(api_path):
+        if variable_name in seen_variables:
+            continue
+        seen_variables.add(variable_name)
+        variable_names.append(variable_name)
+
+    if not variable_names:
+        return [(api_path, {})]
+
+    value_matrix: List[List[str]] = []
+    for variable_name in variable_names:
+        resolved_values = infer_path_variable_values(content, variable_name)
+        if not resolved_values:
+            return [(api_path, {})]
+        value_matrix.append(resolved_values)
+
+    expanded: List[Tuple[str, Dict[str, str]]] = []
+    for combination in itertools.product(*value_matrix):
+        resolved_path = api_path
+        bindings: Dict[str, str] = {}
+        for variable_name, resolved_value in zip(variable_names, combination):
+            resolved_path = resolved_path.replace(f"{{{variable_name}}}", resolved_value)
+            bindings[variable_name] = resolved_value
+        expanded.append((resolved_path, bindings))
+    return expanded
+
+
 def parse_controller_file(controller_path: Path, java_root: Path, category_mode: str) -> List[EndpointRecord]:
     content = read_text(controller_path)
     if "@RestController" not in content and "@Controller" not in content:
@@ -316,33 +429,36 @@ def parse_controller_file(controller_path: Path, java_root: Path, category_mode:
                     controller_warnings.append("summary_inferred_from_method_name")
 
                 for method_path in method_paths:
-                    api_path = normalize_api_path(normalize_joined_path(class_base_path, method_path))
+                    api_path_template = normalize_api_path(normalize_joined_path(class_base_path, method_path))
                     confidence = derive_confidence(class_base_literal and method_is_literal, summary_inferred)
-                    records.append(
-                        EndpointRecord(
-                            category=category,
-                            description=summary,
-                            api_path=api_path,
-                            http_method=http_method,
-                            unused_status="判定不可"
-                            if not (class_base_literal and method_is_literal) or not api_path.startswith("/api/")
-                            else "",
-                            source_file=str(controller_path),
-                            method_name=method_name,
-                            controller_class=controller_class,
-                            confidence=confidence,
-                            dedupe_key=f"{http_method} {api_path}",
-                            evidence={
-                                "controller_file": str(controller_path),
-                                "controller_class": controller_class,
-                                "controller_method": method_name,
-                                "package": package_name,
-                                "class_mapping": class_mapping_annotation,
-                                "method_mapping": mapping_annotation,
-                            },
-                            warnings=list(controller_warnings),
+                    for api_path, path_variable_bindings in expand_api_paths(api_path_template, content):
+                        records.append(
+                            EndpointRecord(
+                                category=category,
+                                description=summary,
+                                api_path=api_path,
+                                http_method=http_method,
+                                unused_status="判定不可"
+                                if not (class_base_literal and method_is_literal) or not api_path.startswith("/api/")
+                                else "",
+                                source_file=str(controller_path),
+                                method_name=method_name,
+                                controller_class=controller_class,
+                                confidence=confidence,
+                                dedupe_key=f"{http_method} {api_path}",
+                                evidence={
+                                    "controller_file": str(controller_path),
+                                    "controller_class": controller_class,
+                                    "controller_method": method_name,
+                                    "package": package_name,
+                                    "class_mapping": class_mapping_annotation,
+                                    "method_mapping": mapping_annotation,
+                                    "route_template": api_path_template,
+                                    "path_variable_bindings": path_variable_bindings,
+                                },
+                                warnings=list(controller_warnings),
+                            )
                         )
-                    )
                 pending_comment = ""
 
             i = after_signature
@@ -562,7 +678,8 @@ def build_scan_candidates(
                 record.unused_status,
             )
             candidate = endpoint_record_to_candidate(record)
-            if normalized_target_api and normalize_api_path(candidate["path"]) != normalized_target_api:
+            candidate_template = normalize_api_path(candidate["evidence"].get("route_template", candidate["path"]))
+            if normalized_target_api and normalize_api_path(candidate["path"]) != normalized_target_api and candidate_template != normalized_target_api:
                 continue
             candidates.append(candidate)
 

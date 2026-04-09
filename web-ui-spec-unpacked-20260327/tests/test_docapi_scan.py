@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -13,12 +12,10 @@ from scripts.extract_api_inventory import build_scan_artifact
 FIXTURE_ROOT = Path(__file__).resolve().parent / "fixtures" / "phase1"
 BACK_ROOT = FIXTURE_ROOT / "back" / "src" / "main" / "java"
 PACKAGE_ROOT = BACK_ROOT / "jp" / "co" / "fminc" / "socia" / "aplAprList"
+DYNAMIC_CONTROLLER = BACK_ROOT / "jp" / "co" / "fminc" / "socia" / "dynamicRoute" / "controller" / "DynamicRouteController.java"
 
 
 def _cli_command() -> list[str]:
-    docapi_binary = shutil.which("docapi")
-    if docapi_binary:
-        return [docapi_binary]
     return [sys.executable, "-m", "scripts.docapi_cli"]
 
 
@@ -92,3 +89,38 @@ def test_scan_cli(tmp_path: Path) -> None:
     assert set(scan_payload.keys()) == {"tool", "inputs", "roots", "dedupe", "candidates", "warnings"}
     assert scan_payload["candidates"][0]["dedupe_key"]
     assert scan_payload["warnings"]
+
+
+def test_build_scan_artifact_expands_dynamic_path_variables(tmp_path: Path) -> None:
+    artifact = build_scan_artifact(
+        target_mode="path",
+        target_value=str(DYNAMIC_CONTROLLER),
+        resolved_target=str(DYNAMIC_CONTROLLER),
+        back_root=str(BACK_ROOT),
+        front_root=None,
+        output_json=str(tmp_path / "scan.json"),
+    )
+
+    dedupe_keys = {candidate["dedupe_key"] for candidate in artifact["candidates"]}
+    assert "POST /api/foo/show" in dedupe_keys
+    assert "POST /api/bar/show" in dedupe_keys
+    assert "POST /api/foo/status" in dedupe_keys
+    assert "POST /api/bar/status" in dedupe_keys
+
+    foo_show = next(candidate for candidate in artifact["candidates"] if candidate["dedupe_key"] == "POST /api/foo/show")
+    assert foo_show["evidence"]["route_template"] == "/api/{functionId}/show"
+    assert foo_show["evidence"]["path_variable_bindings"] == {"functionId": "foo"}
+
+
+def test_build_scan_artifact_matches_concrete_api_against_dynamic_template(tmp_path: Path) -> None:
+    artifact = build_scan_artifact(
+        target_mode="api",
+        target_value="/api/foo/show",
+        resolved_target="/api/foo/show",
+        back_root=str(BACK_ROOT),
+        front_root=None,
+        output_json=str(tmp_path / "scan.json"),
+    )
+
+    dedupe_keys = [candidate["dedupe_key"] for candidate in artifact["candidates"]]
+    assert dedupe_keys == ["POST /api/foo/show"]

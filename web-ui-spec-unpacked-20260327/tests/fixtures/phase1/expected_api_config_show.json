@@ -4,7 +4,7 @@
     "project": "SociaX",
     "system": "",
     "api_name": "申請詳細を表示する",
-    "api_id": "aplAprList/show",
+    "api_id": "api/aplAprList/show",
     "author": "isi",
     "create_date": "2026-04-07",
     "update_date": "2026-04-07",

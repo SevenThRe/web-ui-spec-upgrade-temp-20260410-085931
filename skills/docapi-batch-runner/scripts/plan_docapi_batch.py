@@ -6,12 +6,18 @@ from __future__ import annotations
 import argparse
 import json
 import subprocess
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 
 VALID_MODES = {"api", "package", "path"}
+REPO_ROOT = Path(__file__).resolve().parents[3]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from docapi_runtime_bridge import primary_docapi_command, repo_root  # noqa: E402
 
 
 def iso_timestamp() -> str:
@@ -153,7 +159,7 @@ def normalize_target(index: int, item: dict[str, Any]) -> dict[str, Any]:
 
 
 def build_command_parts(target: dict[str, Any], args: argparse.Namespace) -> list[str]:
-    parts = ["python", "-m", "scripts.docapi_cli", "generate", f"--{target['mode']}", target["value"]]
+    parts = [*primary_docapi_command("generate"), f"--{target['mode']}", target["value"]]
 
     if args.back_root:
         parts.extend(["--back-root", str(Path(args.back_root).expanduser().resolve())])
@@ -246,7 +252,7 @@ def build_plan(targets: list[dict[str, Any]], args: argparse.Namespace) -> dict[
 
     return {
         "generated_at": iso_timestamp(),
-        "execution_root": str((Path(__file__).resolve().parents[3] / "web-ui-spec-unpacked-20260327").resolve()),
+        "execution_root": str(repo_root().resolve()),
         "defaults": {
             "engine": args.engine,
             "quality_gate": args.quality_gate,

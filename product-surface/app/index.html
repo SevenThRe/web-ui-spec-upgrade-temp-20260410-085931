@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DocAPI /app | Operator Workspace</title>
+    <meta
+      name="description"
+      content="DocAPI operator workspace for queue state, evidence review, gate status, and workflow routing."
+    />
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body data-page="app">
+    <div class="page-shell operator-shell">
+      <header class="site-header site-header--dense" data-reveal>
+        <a class="brand-mark" href="../index.html" aria-label="DocAPI home">
+          <span class="brand-mark__glyph">D</span>
+          <span class="brand-mark__text">
+            <strong>DocAPI /app</strong>
+            <small class="brand-mark__meta">
+              Operator workspace
+              <span>運用ワークスペース</span>
+            </small>
+          </span>
+        </a>
+
+        <nav class="site-nav" aria-label="Workspace">
+          <a href="../index.html"><span class="term-pair">Back to / <small>ホームへ戻る</small></span></a>
+          <a href="#queue"><span class="term-pair">Queue <small>対応待ち</small></span></a>
+          <a href="#evidence"><span class="term-pair">Evidence <small>根拠</small></span></a>
+          <a class="button button--ghost" href="#routing">
+            <span>Next actions</span>
+            <small class="button__meta">次対応へ</small>
+          </a>
+        </nav>
+      </header>
+
+      <main class="operator-main">
+        <section class="operator-hero" data-reveal>
+          <div class="operator-hero__intro">
+            <p class="eyebrow">Attention queue</p>
+            <h1>Operate the workflow by stage, not by file hunting.</h1>
+            <p class="locale-note">ファイル名ではなく、進行段階から作業を進める。</p>
+            <p>
+              `/app` is where the work happens: scope the run, inspect the queue, review evidence,
+              and route the next action with the same vocabulary established on the homepage.
+            </p>
+          </div>
+
+          <div class="operator-hero__status">
+            <div>
+              <dt>Current focus</dt>
+              <dd>Review findings before delivery</dd>
+            </div>
+            <div>
+              <dt>Needs action</dt>
+              <dd>2 review items, 1 routing decision</dd>
+            </div>
+            <div>
+              <dt>Surface</dt>
+              <dd>Queue, evidence, routing, admin shelf</dd>
+            </div>
+          </div>
+        </section>
+
+        <section class="workspace-grid">
+          <aside class="workflow-rail workflow-rail--app" data-reveal aria-label="Workflow rail">
+            <div class="section-label"><span class="term-pair">Workflow rail <small>進行レール</small></span></div>
+
+            <button class="stage-button is-active" data-stage-button="intake" type="button">
+              <span class="stage-button__label">Intake</span>
+              <span class="stage-button__alt">受付 / 対象確認</span>
+              <span class="stage-button__meta">Scope and target selection</span>
+            </button>
+            <button class="stage-button" data-stage-button="queue" type="button">
+              <span class="stage-button__label">Queue</span>
+              <span class="stage-button__alt">対応待ち</span>
+              <span class="stage-button__meta">Active work that needs attention</span>
+            </button>
+            <button class="stage-button" data-stage-button="review" type="button">
+              <span class="stage-button__label">Review</span>
+              <span class="stage-button__alt">確認</span>
+              <span class="stage-button__meta">Workbook findings and evidence</span>
+            </button>
+            <button class="stage-button" data-stage-button="gate" type="button">
+              <span class="stage-button__label">Gate</span>
+              <span class="stage-button__alt">検証</span>
+              <span class="stage-button__meta">Trust, quality, and delivery readiness</span>
+            </button>
+            <button class="stage-button" data-stage-button="deliver" type="button">
+              <span class="stage-button__label">Deliver</span>
+              <span class="stage-button__alt">出力共有</span>
+              <span class="stage-button__meta">Routing and follow-up ownership</span>
+            </button>
+          </aside>
+
+          <div class="workspace-panels">
+            <section class="workspace-panel queue-panel" id="queue" data-reveal>
+              <div class="panel-header">
+                <div>
+                  <p class="section-label"><span class="term-pair">Queue <small>対応待ち</small></span></p>
+                  <h2>What needs attention now</h2>
+                </div>
+                <span class="state-pill state-pill--review">review</span>
+              </div>
+
+              <div class="stage-panel is-active" data-stage-panel="intake">
+                <article class="queue-card">
+                  <span class="queue-card__eyebrow">Scope</span>
+                  <h3>Route family is locked to `aplAprList/show`</h3>
+                  <p>Ready to hand off to queue review with stable target identity and evidence.</p>
+                </article>
+              </div>
+
+              <div class="stage-panel" data-stage-panel="queue">
+                <article class="queue-card queue-card--attention">
+                  <span class="queue-card__eyebrow">Needs review</span>
+                  <h3>Workbook language is credible, but one operator review is still open</h3>
+                  <p>Review findings remain visible instead of being hidden behind a “success” shell.</p>
+                </article>
+                <article class="queue-card">
+                  <span class="queue-card__eyebrow">Ready next</span>
+                  <h3>Gate rerun can proceed after reviewer decision</h3>
+                  <p>Delivery is blocked by evidence, not by missing navigation or file discovery.</p>
+                </article>
+              </div>
+
+              <div class="stage-panel" data-stage-panel="review">
+                <article class="queue-card queue-card--attention">
+                  <span class="queue-card__eyebrow">Findings</span>
+                  <h3>Header language needs stronger operator-facing wording</h3>
+                  <p>Surface it here, then route repair or hardening explicitly.</p>
+                </article>
+              </div>
+
+              <div class="stage-panel" data-stage-panel="gate">
+                <article class="queue-card">
+                  <span class="queue-card__eyebrow">Gate status</span>
+                  <h3>Trust is review, postcheck is passed</h3>
+                  <p>Separate gate outcomes remain legible and auditable.</p>
+                </article>
+              </div>
+
+              <div class="stage-panel" data-stage-panel="deliver">
+                <article class="queue-card">
+                  <span class="queue-card__eyebrow">Routing</span>
+                  <h3>Choose repair, hardening, or delivery hold</h3>
+                  <p>Operators move work forward from one clear decision shelf.</p>
+                </article>
+              </div>
+            </section>
+
+            <section class="workspace-panel evidence-board" id="evidence" data-reveal>
+              <div class="panel-header">
+                <div>
+                  <p class="section-label"><span class="term-pair">Evidence <small>根拠</small></span></p>
+                  <h2>Workbook and gate context</h2>
+                </div>
+              </div>
+
+              <div class="evidence-grid">
+                <article class="evidence-card">
+                  <span class="state-pill state-pill--ready">Workbook</span>
+                  <h3>API設計書-表示.xlsx</h3>
+                  <p>Published workbook is connected to findings, not floating as a detached file.</p>
+                </article>
+                <article class="evidence-card">
+                  <span class="state-pill state-pill--review">Trust gate</span>
+                  <h3>1 review-level concern</h3>
+                  <p>Evidence mismatch remains explicit and reviewable.</p>
+                </article>
+                <article class="evidence-card">
+                  <span class="state-pill state-pill--passed">Postcheck</span>
+                  <h3>Layout quality passed</h3>
+                  <p>The delivery surface keeps quality and trust separate.</p>
+                </article>
+                <article class="evidence-card">
+                  <span class="state-pill state-pill--neutral">Artifacts</span>
+                  <h3>Manifest, findings, validation</h3>
+                  <p>Core artifacts stay accessible, but secondary to the operator task flow.</p>
+                </article>
+              </div>
+            </section>
+
+            <section class="workspace-panel routing-panel" id="routing" data-reveal>
+              <div class="panel-header">
+                <div>
+                  <p class="section-label"><span class="term-pair">Next action <small>次対応</small></span></p>
+                  <h2>Next actions</h2>
+                </div>
+              </div>
+
+              <div class="routing-grid">
+                <article class="route-action">
+                  <h3>Repair current run</h3>
+                  <p>Use when the issue is isolated and can be fixed without changing rule packs.</p>
+                </article>
+                <article class="route-action">
+                  <h3>Promote writer hardening</h3>
+                  <p>Use when the workbook output pattern should improve for future runs.</p>
+                </article>
+                <article class="route-action">
+                  <h3>Tighten gate visibility</h3>
+                  <p>Use when the real defect is that trust or quality checks did not speak loudly enough.</p>
+                </article>
+              </div>
+            </section>
+
+            <section class="workspace-panel admin-shelf" data-reveal>
+              <div class="panel-header">
+                <div>
+                  <p class="section-label"><span class="term-pair">Admin shelf <small>管理棚</small></span></p>
+                  <h2>Debug detail stays available, but below the operator layer</h2>
+                </div>
+              </div>
+
+              <div class="admin-shelf__grid">
+                <div>
+                  <h3>Run artifacts</h3>
+                  <p>`manifest.json`, `review_findings.json`, `workbook_validation.json`</p>
+                </div>
+                <div>
+                  <h3>Control-plane context</h3>
+                  <p>Stage ownership, execution state, and next-owner routing remain inspectable.</p>
+                </div>
+                <div>
+                  <h3>Why this is lower priority</h3>
+                  <p>Operators should not need to start from JSON filenames just to know what to do next.</p>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="../main.js"></script>
+  </body>
+</html>

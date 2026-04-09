@@ -29,6 +29,8 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
+from scripts.extract_api_inventory import expand_api_paths
+
 try:
     from gitnexus_adapter import collect_scope_context
 except Exception:
@@ -1135,8 +1137,7 @@ def extract_controller_endpoints(file_path: Path, project_root: Optional[Path] =
         path_vars = path_var_pattern.findall(params_text)
         server_injected = server_inject_pattern.findall(body)
 
-        endpoint = {
-            "path": path,
+        endpoint_base = {
             "method": http_method,
             "method_name": method_name,
             "return_type": return_type,
@@ -1168,8 +1169,8 @@ def extract_controller_endpoints(file_path: Path, project_root: Optional[Path] =
             if request_body_param:
                 request_body_type = request_body_param["type"]
                 request_body_name = request_body_param["name"]
-                endpoint["request_body_type"] = request_body_type
-                endpoint["request_body_name"] = request_body_name
+                endpoint_base["request_body_type"] = request_body_type
+                endpoint_base["request_body_name"] = request_body_name
                 if "Map<" in request_body_type:
                     request_keys_backend.extend(_extract_local_map_get_keys(body, request_body_name))
                 else:
@@ -1196,9 +1197,9 @@ def extract_controller_endpoints(file_path: Path, project_root: Optional[Path] =
                         service_schema = _analyze_java_method_schema(str(project_root), service_class, service_method)
                         request_keys_backend.extend(service_schema.get("request_keys", []))
                         response_keys_backend.extend(service_schema.get("response_keys_return", []))
-                        endpoint["backend_service_method"] = service_method
+                        endpoint_base["backend_service_method"] = service_method
                         if service_schema.get("class_file"):
-                            endpoint["backend_service_file"] = service_schema["class_file"]
+                            endpoint_base["backend_service_file"] = service_schema["class_file"]
                         handled_service_calls.add((field_name, service_method, " ".join(args_text.split())))
 
             service_call_pattern = re.compile(
@@ -1231,14 +1232,21 @@ def extract_controller_endpoints(file_path: Path, project_root: Optional[Path] =
                             service_schema.get("response_keys_by_arg_index", {}).get(idx, [])
                         )
 
-                endpoint["backend_service_method"] = service_method
+                endpoint_base["backend_service_method"] = service_method
                 if service_schema.get("class_file"):
-                    endpoint["backend_service_file"] = service_schema["class_file"]
+                    endpoint_base["backend_service_file"] = service_schema["class_file"]
 
-            endpoint["request_keys_backend"] = _dedupe_names(request_keys_backend)
-            endpoint["response_keys_backend"] = _dedupe_names(response_keys_backend)
+            endpoint_base["request_keys_backend"] = _dedupe_names(request_keys_backend)
+            endpoint_base["response_keys_backend"] = _dedupe_names(response_keys_backend)
 
-        endpoints.append(endpoint)
+        for resolved_path, path_variable_bindings in expand_api_paths(path, content):
+            endpoint = {
+                **endpoint_base,
+                "path": resolved_path,
+                "route_template": path,
+                "path_variable_bindings": path_variable_bindings,
+            }
+            endpoints.append(endpoint)
 
     return endpoints
 
@@ -1991,17 +1999,9 @@ def _resolve_project_root_arg(project_arg: Optional[str], front_root: Optional[s
             inferred_root = back_root_path.parent.parent.parent
         else:
             inferred_root = back_root_path
-    else:
-        inferred_root = None
-    if front_root and back_root:
-        front_path = Path(front_root).resolve()
-        back_path = inferred_root or Path(back_root).resolve()
-        common_root = Path(os.path.commonpath([str(front_path), str(back_path)]))
-        return str(common_root)
+        return str(inferred_root)
     if front_root:
         return str(Path(front_root).resolve())
-    if inferred_root:
-        return str(inferred_root)
     return str(Path.cwd().resolve())
 
 

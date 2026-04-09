@@ -4,7 +4,7 @@
 
 - Started: 2026-04-08
 - Goal: Promote proven API-spec orchestration into the primary package surface and turn feedback/history into stronger quality intelligence.
-- Planned phases: 16-19
+- Planned phases: 16-25
 - Status: Active
 
 ## v0.3 Team Ops & Quality Hardening

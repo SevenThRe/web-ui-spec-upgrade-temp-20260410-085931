@@ -6,12 +6,15 @@ from pathlib import Path
 
 from openpyxl import Workbook
 
+from docapi_runtime_bridge import ensure_snapshot_on_path, phase1_fixture_root, snapshot_root
+
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-SNAPSHOT_ROOT = REPO_ROOT / "web-ui-spec-unpacked-20260327"
 SCRIPT_ROOT = REPO_ROOT / "skills" / "docapi-batch-runner" / "scripts"
-if str(SNAPSHOT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SNAPSHOT_ROOT))
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+SNAPSHOT_ROOT = snapshot_root()
+ensure_snapshot_on_path()
 if str(SCRIPT_ROOT) not in sys.path:
     sys.path.insert(0, str(SCRIPT_ROOT))
 
@@ -20,7 +23,7 @@ from scripts.export_api_spec import export_api_workbook  # noqa: E402
 from validate_workbook_patterns import build_builtin_profiles, validate_workbook_with_patterns  # noqa: E402
 
 
-FIXTURE_ROOT = SNAPSHOT_ROOT / "tests" / "fixtures" / "phase1"
+FIXTURE_ROOT = phase1_fixture_root()
 PROJECT_CONFIG = json.loads((SNAPSHOT_ROOT / "configs" / "project_config.json").read_text(encoding="utf-8"))
 
 

@@ -17,9 +17,13 @@ from openpyxl import load_workbook
 
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-SNAPSHOT_ROOT = REPO_ROOT / "web-ui-spec-unpacked-20260327"
-if str(SNAPSHOT_ROOT) not in sys.path:
-    sys.path.insert(0, str(SNAPSHOT_ROOT))
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from docapi_runtime_bridge import ensure_snapshot_on_path  # noqa: E402
+
+
+SNAPSHOT_ROOT = ensure_snapshot_on_path()
 
 from scripts.project_glossary import normalize_glossary_key  # noqa: E402
 

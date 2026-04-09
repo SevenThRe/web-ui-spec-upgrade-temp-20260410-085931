@@ -1,0 +1,16 @@
+{
+  "provider": "none",
+  "ollama": {
+    "base_url": "http://127.0.0.1:11434",
+    "model": "llama3.1",
+    "timeout_sec": 30
+  },
+  "openai": {
+    "base_url": "https://api.openai.com/v1",
+    "model": "gpt-5-codex",
+    "timeout_sec": 60,
+    "api_key_env": "OPENAI_API_KEY",
+    "organization_env": "OPENAI_ORG_ID",
+    "project_env": "OPENAI_PROJECT"
+  }
+}
