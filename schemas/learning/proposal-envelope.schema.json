@@ -1,0 +1,193 @@
+{
+  "$defs": {
+    "FamilyLearningProposalEnvelope": {
+      "additionalProperties": false,
+      "properties": {
+        "proposal_id": {
+          "minLength": 1,
+          "title": "Proposal Id",
+          "type": "string"
+        },
+        "target_kind": {
+          "enum": [
+            "writer_rule_pack",
+            "gate_rule_pack"
+          ],
+          "title": "Target Kind",
+          "type": "string"
+        },
+        "source_feedback_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Feedback Ids",
+          "type": "array"
+        },
+        "source_work_item_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Work Item Ids",
+          "type": "array"
+        },
+        "current_active_revision": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Current Active Revision"
+        },
+        "proposed_rules": {
+          "additionalProperties": true,
+          "title": "Proposed Rules",
+          "type": "object"
+        },
+        "submitted_by": {
+          "minLength": 1,
+          "title": "Submitted By",
+          "type": "string"
+        },
+        "operator_note": {
+          "minLength": 1,
+          "title": "Operator Note",
+          "type": "string"
+        },
+        "target_scope": {
+          "const": "family",
+          "title": "Target Scope",
+          "type": "string"
+        },
+        "family_id": {
+          "minLength": 1,
+          "title": "Family Id",
+          "type": "string"
+        },
+        "global_rationale": {
+          "default": null,
+          "title": "Global Rationale",
+          "type": "null"
+        }
+      },
+      "required": [
+        "proposal_id",
+        "target_kind",
+        "proposed_rules",
+        "submitted_by",
+        "operator_note",
+        "target_scope",
+        "family_id"
+      ],
+      "title": "FamilyLearningProposalEnvelope",
+      "type": "object"
+    },
+    "GlobalLearningProposalEnvelope": {
+      "additionalProperties": false,
+      "properties": {
+        "proposal_id": {
+          "minLength": 1,
+          "title": "Proposal Id",
+          "type": "string"
+        },
+        "target_kind": {
+          "enum": [
+            "writer_rule_pack",
+            "gate_rule_pack"
+          ],
+          "title": "Target Kind",
+          "type": "string"
+        },
+        "source_feedback_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Feedback Ids",
+          "type": "array"
+        },
+        "source_work_item_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Work Item Ids",
+          "type": "array"
+        },
+        "current_active_revision": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Current Active Revision"
+        },
+        "proposed_rules": {
+          "additionalProperties": true,
+          "title": "Proposed Rules",
+          "type": "object"
+        },
+        "submitted_by": {
+          "minLength": 1,
+          "title": "Submitted By",
+          "type": "string"
+        },
+        "operator_note": {
+          "minLength": 1,
+          "title": "Operator Note",
+          "type": "string"
+        },
+        "target_scope": {
+          "const": "global",
+          "title": "Target Scope",
+          "type": "string"
+        },
+        "family_id": {
+          "default": null,
+          "title": "Family Id",
+          "type": "null"
+        },
+        "global_rationale": {
+          "minLength": 1,
+          "title": "Global Rationale",
+          "type": "string"
+        }
+      },
+      "required": [
+        "proposal_id",
+        "target_kind",
+        "proposed_rules",
+        "submitted_by",
+        "operator_note",
+        "target_scope",
+        "global_rationale"
+      ],
+      "title": "GlobalLearningProposalEnvelope",
+      "type": "object"
+    }
+  },
+  "discriminator": {
+    "mapping": {
+      "family": "#/$defs/FamilyLearningProposalEnvelope",
+      "global": "#/$defs/GlobalLearningProposalEnvelope"
+    },
+    "propertyName": "target_scope"
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/FamilyLearningProposalEnvelope"
+    },
+    {
+      "$ref": "#/$defs/GlobalLearningProposalEnvelope"
+    }
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LearningProposalEnvelope"
+}
