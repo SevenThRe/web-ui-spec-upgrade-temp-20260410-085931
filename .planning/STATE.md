@@ -2,9 +2,9 @@
 gsd_state_version: 1.0
 milestone: v0.4
 milestone_name: Promotion & Historical Quality Intelligence
-status: executing
-stopped_at: Phase 30 planning is complete; next action is `/gsd-execute-phase 30`
-last_updated: "2026-04-09T01:24:13.487Z"
+status: ready
+stopped_at: Phase 30 is complete; next action is `$gsd-plan-phase 31`
+last_updated: "2026-04-09T01:25:00.000Z"
 last_activity: 2026-04-09
 progress:
   total_phases: 16
@@ -21,18 +21,18 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-04-08)
 
 **Core value:** Generate trustworthy, reviewable API and UI design documents from real code and real templates without leaking sensitive source data to the cloud.
-**Current focus:** Phase 30 — controlled-self-learning-upgrade-surface-for-docapi
+**Current focus:** Phase 31 — reference-workbook-ui-spec-standardization-for-shared-vue-co
 
 ## Current Position
 
 Phase: 31
 Plan: Not started
-Status: Executing Phase 30
+Status: Ready for planning
 Last activity: 2026-04-09
 
 ## Session State
 
-Stopped at: Phase 30 planning is complete; next action is `/gsd-execute-phase 30`
+Stopped at: Phase 30 is complete; next action is `$gsd-plan-phase 31`
 Resume file: `None`
 
 ## Accumulated Context
@@ -100,6 +100,7 @@ Resume file: `None`
 - Phase 29 added: Production acceptance, cutover, and removal of prototype drift
 - Phase 30 added: Controlled self-learning upgrade surface for docapi
 - Phase 30 planned: `30-01` governs writer/gate learning proposal lifecycle and immutable rule-pack activation boundaries, and `30-02` adds curated accepted-baseline family adoption plus automatic family resolution for compare/gate flows
+- Phase 30 executed: both learning-governance waves now ship in the promoted repo-root runtime, and verification passed for `QUAL-05` and `QUAL-06`
 - Phase 26 executed: the real homepage in `docapi-tools/portal-web/src/pages/LandingPage.tsx` now serves as the product portal with live summary data, interactive hero flow, bilingual copy, and a useful launch strip
 - Phase 27 executed: `docapi-tools/portal-web/src/pages/AppPage.tsx` now presents task creation, queue/history, task inspection, retry, and artifact delivery in a clearer operator layout
 - Phase 28 executed: `docapi-tools/portal-web/src/lib/i18n.ts` and shared route components now align homepage and operator app around one bilingual product language and visual system

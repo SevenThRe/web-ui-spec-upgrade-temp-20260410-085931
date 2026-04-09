@@ -92,12 +92,12 @@ Milestone `v0.4 Promotion & Historical Quality Intelligence` now has three compl
 - Phases 21-25 completed a static product-surface prototype for `/` and `/app`, plus the supporting IA, language-system, acceptance, and rollout docs.
 - Phases 26-29 are now completed in the real `docapi-tools` SPA rather than in the earlier prototype thread.
 - The live homepage and operator app were browser-validated through `docapi server`, and the real frontend now acts as the authoritative product surface.
-- Phase 30 is now planned as a two-wave learning-governance follow-up:
+- Phase 30 is now completed as a two-wave learning-governance follow-up:
   - Plan `30-01` governs writer/gate rule-pack proposals, promotion, activation, and rollback
   - Plan `30-02` adds curated accepted-baseline family adoption and automatic resolution for compare/gate flows
 - Phase 31 is now queued as a shared-component UI-spec follow-up driven by the `itemBox` reference workbook and the real `itembox.vue` implementation.
 
-Next action: continue or finish Phase 30 execution; after the learning-governance follow-up is stable, plan Phase 31 for the shared-component UI-spec standardization track.
+Next action: plan Phase 31 for the shared-component UI-spec standardization track, or discuss that phase first if the workbook/component extraction contract needs refinement.
 
 ### Phase 16: Promote API-spec tooling into the primary package
 

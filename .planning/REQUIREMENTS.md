@@ -56,8 +56,8 @@
 | PROM-02 | Phase 17 | Complete |
 | QUAL-03 | Phase 18 | Complete |
 | QUAL-04 | Phase 19 | Complete |
-| QUAL-05 | Phase 30 | Planned |
-| QUAL-06 | Phase 30 | Planned |
+| QUAL-05 | Phase 30 | Complete |
+| QUAL-06 | Phase 30 | Complete |
 | PROD-05 | Phase 20 | Complete |
 | UX-03 | Phase 21 | Complete |
 | UX-04 | Phase 22 | Complete |
@@ -77,4 +77,4 @@
 
 ---
 *Requirements defined: 2026-04-08*
-*Last updated: 2026-04-09 after planning Phase 30*
+*Last updated: 2026-04-09 after completing Phase 30*
