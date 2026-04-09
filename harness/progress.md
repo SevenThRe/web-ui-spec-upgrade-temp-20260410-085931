@@ -2,6 +2,87 @@
 
 ## 2026-04-09
 
+- Added Phase 31 `Reference-workbook UI-spec standardization for shared Vue components`.
+- Created the initial phase context artifact:
+  - `.planning/phases/31-reference-workbook-ui-spec-standardization-for-shared-vue-co/31-CONTEXT.md`
+- Captured the first shared-component reference pair for UI-spec standardization:
+  - `reference/21.UI設計書-共通部品(項目表示ボックス).xlsx`
+  - `E:\WorkSpace\socia2026\front\front\src\view\components\itembox.vue`
+- Phase 31 extraction scope is now explicit:
+  - cover metadata plus shared header/revision-history linkage
+  - `外部-機能概要` rows for component purpose and caller-controlled behaviors
+  - `外部-画面レイアウト-*` object catalog rows for icons, labels, checkbox, sort controls, width-setting states, and error blocks
+  - `内部-処理詳細` sections for props/defaults, events, usage example, visual rules, and illustrative images
+- First source-alignment risk recorded for planning:
+  - workbook parameter table uses `repeatDrag`
+  - live component prop and usage example use `repeatDragFlag`
+- Synced planning metadata for the appended phase in:
+  - `.planning/ROADMAP.md`
+  - `.planning/STATE.md`
+- Verification evidence for this UI-spec planning slice:
+  - `powershell -File C:\Users\ISI202502\.codex\scripts\skills-routing-audit.ps1`
+  - `powershell -File scripts/init-harness.ps1`
+  - `Get-Content harness/progress.md`
+  - `Get-Content harness/feature-list.json`
+  - `Get-Content C:\Users\ISI202502\.codex\skills\gsd-add-phase\SKILL.md`
+  - `Get-Content web-ui-spec/SKILL.md`
+  - `Get-Content E:\WorkSpace\socia2026\front\front\src\view\components\itembox.vue`
+  - `python -X utf8 -` workbook inspection against `reference\21.UI設計書-共通部品(項目表示ボックス).xlsx` for sheet summary, layout rows, internal rows, and image anchors
+  - `node C:\Users\ISI202502\.codex\get-shit-done\bin\gsd-tools.cjs init phase-op 0`
+  - `node C:\Users\ISI202502\.codex\get-shit-done\bin\gsd-tools.cjs phase add "Reference-workbook UI-spec standardization for shared Vue components"`
+  - `Get-Content .planning/ROADMAP.md`
+  - `Get-Content .planning/STATE.md`
+
+- Investigated the user-reported portal regression where generated gaibudata-family API workbooks silently fell back to low-quality generic output instead of the previously repaired canonical common-standard route.
+- Verified the real root cause across the live execution surfaces:
+  - `C:\Users\ISI202502\Desktop\docapi-tools\scripts\build_api_config_from_analysis.py` still used the older single-endpoint special case plus generic fallback path
+  - `C:\Users\ISI202502\.docapi\runtime\Lib\site-packages\scripts\build_api_config_from_analysis.py` was still on the same older logic, so installed `docapi` runtime behavior could drift from the current repo
+- Unified the actual source/runtime generation logic with the stricter canonical implementation already present in this repo:
+  - synced strict profile-based routing into `docapi-tools` and installed `.docapi` runtime for:
+    - `build_api_config_from_analysis.py`
+    - `api_config_profiles.py`
+    - `api_config_profiles_gaibu.py`
+    - `api_quality_gate.py`
+    - `project_glossary.py`
+  - result:
+    - generic fallback is no longer available on those live surfaces
+    - unsupported gaibudata-family routes now fail fast instead of producing junk workbooks
+    - the gaibudata-tuned output contract is now treated as the canonical common API-spec standard, while route families only provide fact adapters into that standard
+- Added portal-forensics hardening in the real `docapi-tools` service/runtime flow:
+  - `docapi_service_layer.py` now writes `pipeline_log.jsonl` in every generate run directory
+  - pipeline logs now record:
+    - pipeline start metadata
+    - stage start/completion/failure
+    - selected candidate
+    - provider / quality-gate context
+    - export result
+  - failed generate runs now preserve:
+    - `run_dir`
+    - `manifest.json`
+    - `pipeline_log.jsonl`
+    - any partial artifacts already produced
+  - failed portal tasks now persist those artifact references into the task store instead of losing the forensic trail
+- Disabled destructive auto-loss as the default portal behavior:
+  - `retain_artifacts` now defaults to `True` for the portal API surface in `docapi-tools`
+  - installed runtime portal now defaults to retained artifacts on the form flow as well
+  - portal/default TTL is now `0`, which disables automatic expiry by default
+  - when expiry is configured explicitly later, expiry only marks artifacts unavailable in the DB; it no longer deletes run directories from disk
+- Added/updated regression coverage in `C:\Users\ISI202502\Desktop\docapi-tools\tests` for:
+  - strict API config routing expectations
+  - portal default retention behavior
+  - TTL `0` no-auto-expiry behavior
+  - failed generate tasks keeping `pipeline_log` artifacts
+- Verification evidence for this portal/runtime hardening slice:
+  - `powershell -File C:\Users\ISI202502\.codex\scripts\skills-routing-audit.ps1`
+  - `powershell -File scripts/init-harness.ps1`
+  - `python -m py_compile C:\Users\ISI202502\Desktop\docapi-tools\scripts\build_api_config_from_analysis.py C:\Users\ISI202502\Desktop\docapi-tools\scripts\api_config_profiles.py C:\Users\ISI202502\Desktop\docapi-tools\scripts\api_config_profiles_gaibu.py C:\Users\ISI202502\Desktop\docapi-tools\scripts\api_quality_gate.py C:\Users\ISI202502\Desktop\docapi-tools\scripts\project_glossary.py C:\Users\ISI202502\Desktop\docapi-tools\scripts\docapi_service_layer.py C:\Users\ISI202502\Desktop\docapi-tools\scripts\docapi_portal.py C:\Users\ISI202502\Desktop\docapi-tools\scripts\docapi_portal_store.py C:\Users\ISI202502\Desktop\docapi-tools\tests\test_build_api_config_from_analysis.py C:\Users\ISI202502\Desktop\docapi-tools\tests\test_docapi_portal.py`
+  - `python -m pytest tests\test_build_api_config_from_analysis.py tests\test_api_quality_gate.py tests\test_docapi_portal.py -q` in `C:\Users\ISI202502\Desktop\docapi-tools`
+  - result: `28 passed`
+  - `python -m py_compile C:\Users\ISI202502\.docapi\runtime\Lib\site-packages\scripts\build_api_config_from_analysis.py C:\Users\ISI202502\.docapi\runtime\Lib\site-packages\scripts\api_config_profiles.py C:\Users\ISI202502\.docapi\runtime\Lib\site-packages\scripts\api_config_profiles_gaibu.py C:\Users\ISI202502\.docapi\runtime\Lib\site-packages\scripts\api_quality_gate.py C:\Users\ISI202502\.docapi\runtime\Lib\site-packages\scripts\project_glossary.py C:\Users\ISI202502\.docapi\runtime\Lib\site-packages\scripts\docapi_service_layer.py C:\Users\ISI202502\.docapi\runtime\Lib\site-packages\scripts\docapi_portal.py C:\Users\ISI202502\.docapi\runtime\Lib\site-packages\scripts\docapi_portal_store.py`
+  - `C:\Users\ISI202502\.docapi\runtime\Scripts\python.exe -c "..."` verifying:
+    - `/api/gaibuDataTorikomiSyainKoumoku/show` still builds
+    - `/api/gaibuDataTorikomiUnknown/show` now raises `gaibuDataTorikomi 系の show API は generic fallback を禁止しています`
+
 - Executed Phase 30 Wave 1 / `30-01` `QUAL-05` and completed the governed learning control plane for docapi.
 - Added the local learning runtime surface:
   - `scripts/learning_models.py`

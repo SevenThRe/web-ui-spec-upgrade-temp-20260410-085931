@@ -2,6 +2,42 @@
 
 ## Current State
 
+- Phase 31 `Reference-workbook UI-spec standardization for shared Vue components` has been added as a queued follow-up after the current Phase 30 execution track.
+- The phase context artifact now exists at:
+  - `.planning/phases/31-reference-workbook-ui-spec-standardization-for-shared-vue-co/31-CONTEXT.md`
+- The first canonical reference pair for that phase is now fixed:
+  - `reference/21.UI設計書-共通部品(項目表示ボックス).xlsx`
+  - `E:\WorkSpace\socia2026\front\front\src\view\components\itembox.vue`
+- The current extraction model for that phase is:
+  - workbook cover/header linkage
+  - `外部-機能概要` component summary rows
+  - `外部-画面レイアウト-*` object-level UI contract rows
+  - `内部-処理詳細` prop/event/example/visual-rule sections
+  - `改定履歴` linkage and update rows
+- The first explicit source mismatch to preserve for planning is:
+  - workbook parameter `repeatDrag`
+  - live prop / usage-example name `repeatDragFlag`
+- Current priority order is still:
+  - continue or finish Phase 30 execution first
+  - then plan Phase 31 with `$gsd-plan-phase 31` if the user wants to continue the UI-spec standardization track
+
+- The live portal/runtime regression that produced low-quality gaibudata-family API workbooks has now been traced and corrected on the actual execution surfaces, not just in this repo:
+  - source portal/runtime: `C:\Users\ISI202502\Desktop\docapi-tools\scripts\`
+  - installed runtime: `C:\Users\ISI202502\.docapi\runtime\Lib\site-packages\scripts\`
+- Those live surfaces now share the same strict behavior:
+  - `gaibuDataTorikomi*` routes only build through explicit fact adapters feeding the canonical common API-spec standard
+  - generic fallback is disabled
+  - unsupported gaibudata-family routes fail fast instead of producing junk workbooks
+- Portal forensic retention is now materially stronger:
+  - generate runs write `pipeline_log.jsonl`
+  - failed generate tasks keep `run_dir`, `manifest.json`, and log artifacts
+  - default portal retention is now on
+  - default portal TTL is `0`, so auto-expiry is disabled unless deliberately reconfigured later
+- Verified state for that hardening slice:
+  - `docapi-tools` targeted test run: `28 passed`
+  - installed `.docapi` runtime import/compile checks passed
+  - installed `.docapi` runtime now raises for unsupported `/api/gaibuDataTorikomiUnknown/show`
+
 - Phase 30 Wave 1 is now complete:
   - `.planning/phases/30-controlled-self-learning-upgrade-surface-for-docapi/30-01-SUMMARY.md`
 - `QUAL-05` is now implemented in the promoted repo-root runtime:
@@ -449,10 +485,10 @@
 - Whether the same fail-fast policy should be extended beyond `gaibuDataTorikomi*/show` to other high-risk API families where a generic fallback workbook is worse than a hard error.
 - Whether additional concrete gaibudata variants (`gaibuDataTorikomiPayment`, `gaibuDataTorikomiSyugyoKinmu`, and future function IDs) should get further branch-specific narrowing instead of the current “shared specialized builder + per-branch pruning” level.
 - Whether `config/show|load|save` for `GaiBuDataTorikomiController` should get dedicated analyzer narrowing based on request DTO + called service method, so dynamic-route condition APIs stop inheriting broad family-level parameters.
-- A new active follow-up phase now exists in the milestone:
-  - Phase 30 `Controlled self-learning upgrade surface for docapi`
-  - directory: `.planning/phases/30-controlled-self-learning-upgrade-surface-for-docapi/`
-  - immediate next action: `/gsd-plan-phase 30`
+- A queued shared-component follow-up phase now exists in the milestone:
+  - Phase 31 `Reference-workbook UI-spec standardization for shared Vue components`
+  - directory: `.planning/phases/31-reference-workbook-ui-spec-standardization-for-shared-vue-co/`
+  - next planning action after the current Phase 30 execution track: `$gsd-plan-phase 31`
 
 ## Resume Checklist
 
@@ -469,9 +505,13 @@
    - `.planning/phases/19-historical-accepted-workbook-comparison/19-01-SUMMARY.md`
    - `.planning/phases/19-historical-accepted-workbook-comparison/19-VERIFICATION.md`
 5. Pick one track from `harness/feature-list.json`
-6. Read `docs/ai-team-product-spec.md`, `docs/product-surface-ia.md`, and `docs/product-language-system.md` before changing operator surface, feedback automation, historical comparison, or later product-surface behavior, and treat them as the canonical product contract + UX references
-7. If continuing CLI productization, build on the published public repo `https://github.com/SevenThRe/docapi-tools`; the current public baseline is release `v0.1.1`
-8. If continuing multi-API throughput or quality hardening, start from `skills/docapi-batch-runner/SKILL.md`, then use:
+6. If continuing the shared-component UI-spec standardization track, read:
+   - `.planning/phases/31-reference-workbook-ui-spec-standardization-for-shared-vue-co/31-CONTEXT.md`
+   - `reference/21.UI設計書-共通部品(項目表示ボックス).xlsx`
+   - `E:\WorkSpace\socia2026\front\front\src\view\components\itembox.vue`
+7. Read `docs/ai-team-product-spec.md`, `docs/product-surface-ia.md`, and `docs/product-language-system.md` before changing operator surface, feedback automation, historical comparison, or later product-surface behavior, and treat them as the canonical product contract + UX references
+8. If continuing CLI productization, build on the published public repo `https://github.com/SevenThRe/docapi-tools`; the current public baseline is release `v0.1.1`
+9. If continuing multi-API throughput or quality hardening, start from `skills/docapi-batch-runner/SKILL.md`, then use:
    - `skills/docapi-batch-runner/references/ai-team-role-contracts.md`
    - `skills/docapi-batch-runner/references/batch-control-plane.md`
    - `skills/docapi-batch-runner/references/stage-owned-workflow.md`
@@ -479,10 +519,10 @@
    - `skills/docapi-batch-runner/references/glossary-enrichment.md`
    - `docs/ai-team-workflow.md`
    - `docs/feedback-learning-loop.md`
-9. If the next step is feedback-driven hardening, inspect the verified example artifacts:
+10. If the next step is feedback-driven hardening, inspect the verified example artifacts:
    - `tmp_cli_runs/phase11-feedback-record.json`
    - `tmp_cli_runs/phase11-feedback-classification.json`
-10. If the next step is v0.3 follow-up validation, inspect:
+11. If the next step is v0.3 follow-up validation, inspect:
    - `tmp_cli_runs/phase9/batch-control-plane.json`
    - `tmp_cli_runs/phase9/batch-stage-workflow.json`
    - `tmp_cli_runs/phase14/multi-pattern-validation.json`
