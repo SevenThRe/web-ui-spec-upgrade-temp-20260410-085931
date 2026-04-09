@@ -1,6 +1,654 @@
 # Harness Progress
 
+## 2026-04-09
+
+- Executed Phase 30 Wave 1 / `30-01` `QUAL-05` and completed the governed learning control plane for docapi.
+- Added the local learning runtime surface:
+  - `scripts/learning_models.py`
+  - `scripts/learning_registry.py`
+  - `scripts/learning_promotions.py`
+  - `schemas/learning/proposal-envelope.schema.json`
+  - `schemas/learning/rule-pack-version.schema.json`
+  - `rule-packs/writer/active.json`
+  - `rule-packs/gate/active.json`
+- Extended the promoted CLI with explicit learning lifecycle commands:
+  - `learning-submit`
+  - `learning-list`
+  - `learning-validate`
+  - `learning-approve`
+  - `learning-promote`
+  - `learning-activate`
+  - `learning-rollback`
+  - `learning-list-active`
+- Kept the Phase 30 safety boundary intact:
+  - promotion does not activate live aliases
+  - activation and rollback are the only commands that mutate `active.json`
+  - generation, gate execution, feedback ingestion, and classification remain read-only in this slice
+- Added regression coverage for both the direct runtime and the CLI surface:
+  - `tests/test_learning_rule_promotions.py`
+  - `tests/test_docapi_learning_cli.py`
+- Created the Wave 1 execution summary:
+  - `.planning/phases/30-controlled-self-learning-upgrade-surface-for-docapi/30-01-SUMMARY.md`
+- Wave 1 task commits:
+  - `2502550` `test(30-01): add failing learning lifecycle coverage`
+  - `6b65c48` `feat(30-01): implement governed learning registry and promotions`
+  - `ff21f3c` `feat(30-01): add learning lifecycle cli commands`
+- Verification evidence for this execution slice:
+  - `powershell -File scripts/init-harness.ps1`
+  - `python -m py_compile scripts\docapi_cli.py scripts\learning_models.py scripts\learning_registry.py scripts\learning_promotions.py`
+  - `python -m pytest tests\test_learning_rule_promotions.py tests\test_docapi_learning_cli.py -q`
+  - `python -m pytest tests\test_learning_rule_promotions.py tests\test_docapi_learning_cli.py tests\test_feedback_work_items.py tests\test_accepted_workbook_compare.py tests\test_docapi_cli_helpers.py -q`
+  - `python -m scripts.docapi_cli --help`
+  - `python -m scripts.docapi_cli learning-submit <temp>\\proposal.json --learning-root <temp> --json`
+  - `python -m scripts.docapi_cli learning-list-active --learning-root <temp> --json`
+
+- Planned Phase 30 `Controlled self-learning upgrade surface for docapi`.
+- Added planning artifacts:
+  - `.planning/phases/30-controlled-self-learning-upgrade-surface-for-docapi/30-VALIDATION.md`
+  - `.planning/phases/30-controlled-self-learning-upgrade-surface-for-docapi/30-01-PLAN.md`
+  - `.planning/phases/30-controlled-self-learning-upgrade-surface-for-docapi/30-02-PLAN.md`
+- Synced canonical planning metadata so Phase 30 is no longer left as `TBD`:
+  - `.planning/ROADMAP.md`
+  - `.planning/REQUIREMENTS.md`
+  - `.planning/STATE.md`
+- Final Phase 30 planning shape:
+  - `30-01` covers `QUAL-05` with governed writer/gate proposal lifecycle, immutable rule-pack promotion, activation, and rollback
+  - `30-02` covers `QUAL-06` with curated accepted-baseline family adoption and automatic family resolution for compare/gate flows
+- Final plan-check gate outcome:
+  - `0 blockers`
+  - `2 warnings`
+  - warnings accepted for now because they are scope-density warnings, not traceability or safety failures
+- Accepted planning risks:
+  - `30-01` is file-dense for one execution slice
+  - `30-02` is file-dense for one execution slice
+  - if execution context pressure becomes a real problem, split each plan further before or during `/gsd-execute-phase 30`
+- Verification evidence for this planning slice:
+  - `Get-Content C:\Users\ISI202502\.codex\skills\gsd-plan-phase\SKILL.md`
+  - `Get-Content $HOME/.codex/get-shit-done/workflows/plan-phase.md`
+  - `Get-Content $HOME/.codex/get-shit-done/references/ui-brand.md`
+  - `Get-Content $HOME/.codex/get-shit-done/references/revision-loop.md`
+  - `Get-Content $HOME/.codex/get-shit-done/references/gate-prompts.md`
+  - `Get-Content $HOME/.codex/get-shit-done/references/agent-contracts.md`
+  - `Get-Content $HOME/.codex/get-shit-done/references/gates.md`
+  - `Get-Content $HOME/.codex/get-shit-done/templates/VALIDATION.md`
+  - `node C:\Users\ISI202502\.codex\get-shit-done\bin\gsd-tools.cjs init plan-phase 30`
+  - `node C:\Users\ISI202502\.codex\get-shit-done\bin\gsd-tools.cjs roadmap get-phase 30`
+  - `node C:\Users\ISI202502\.codex\get-shit-done\bin\gsd-tools.cjs state planned-phase --phase 30 --name "Controlled self-learning upgrade surface for docapi" --plans 2`
+  - `Get-Content .planning/phases/30-controlled-self-learning-upgrade-surface-for-docapi/30-RESEARCH.md`
+  - `Get-Content .planning/phases/30-controlled-self-learning-upgrade-surface-for-docapi/30-VALIDATION.md`
+  - `Get-Content .planning/phases/30-controlled-self-learning-upgrade-surface-for-docapi/30-01-PLAN.md`
+  - `Get-Content .planning/phases/30-controlled-self-learning-upgrade-surface-for-docapi/30-02-PLAN.md`
+  - `Get-Content .planning/ROADMAP.md`
+  - `Get-Content .planning/REQUIREMENTS.md`
+  - `Get-Content .planning/STATE.md`
+
+- Researched Phase 30 `Controlled self-learning upgrade surface for docapi` and created:
+  - `.planning/phases/30-controlled-self-learning-upgrade-surface-for-docapi/30-RESEARCH.md`
+- Phase 30 research recommendation:
+  - keep generation, gating, and classification deterministic
+  - add proposal -> validate -> approve -> promote -> activate governance for writer/gate rule packs
+  - add a curated accepted-baseline family registry instead of using raw `output/` files as long-term memory
+- Verification evidence for this research slice:
+  - `powershell -File scripts/init-harness.ps1`
+  - `Get-Content .planning/REQUIREMENTS.md`
+  - `Get-Content .planning/STATE.md`
+  - `Get-Content .planning/ROADMAP.md`
+  - `Get-Content docs/ai-team-product-spec.md`
+  - `Get-Content docs/feedback-learning-loop.md`
+  - `Get-Content scripts/feedback_work_items.py`
+  - `Get-Content scripts/accepted_workbook_compare.py`
+  - `Get-Content skills/docapi-batch-runner/scripts/ingest_docapi_feedback.py`
+  - `Get-Content skills/docapi-batch-runner/scripts/classify_docapi_feedback.py`
+  - `python -m pytest --version`
+  - `git --version`
+
+- Updated the global Codex GSD installation from `1.25.1` to `1.34.2` at:
+  - `C:\Users\ISI202502\.codex`
+- Confirmed the active GSD runtime for this environment is the global Codex install, not a repo-local copy.
+- Cleared stale GSD update cache markers after installation.
+- Verified the installed version file now reports:
+  - `C:\Users\ISI202502\.codex\get-shit-done\VERSION = 1.34.2`
+- The installer backed up 4 locally modified GSD-managed files into:
+  - `C:\Users\ISI202502\.codex\gsd-local-patches\`
+- Backed-up files reported by `backup-meta.json`:
+  - `get-shit-done/workflows/execute-phase.md`
+  - `get-shit-done/workflows/plan-phase.md`
+  - `skills/gsd-execute-phase/SKILL.md`
+  - `skills/gsd-plan-phase/SKILL.md`
+- Follow-up if those customizations are still wanted:
+  - run `$gsd-reapply-patches` against the updated install and review the merges
+- Reapplied the Codex-specific portions of those saved patches into the live `1.34.2` install without rolling the files back to their older `1.25.1` state:
+  - restored shell-read instructions instead of `@path` resource loading in:
+    - `C:\Users\ISI202502\.codex\skills\gsd-plan-phase\SKILL.md`
+    - `C:\Users\ISI202502\.codex\skills\gsd-execute-phase\SKILL.md`
+    - `C:\Users\ISI202502\.codex\get-shit-done\workflows\plan-phase.md`
+    - `C:\Users\ISI202502\.codex\get-shit-done\workflows\execute-phase.md`
+  - restored Codex-facing `$gsd-*` command references in the two workflow files so user-facing next-step guidance no longer points to slash commands
+- Kept `C:\Users\ISI202502\.codex\gsd-local-patches\` in place for reference instead of deleting it.
+- Verification evidence for this maintenance slice:
+  - `powershell -File C:\Users\ISI202502\.codex\scripts\skills-routing-audit.ps1`
+  - `powershell -File scripts/init-harness.ps1`
+  - `npm view get-shit-done-cc version`
+  - `npx -y get-shit-done-cc@latest --codex --global`
+  - `Get-Content C:\Users\ISI202502\.codex\get-shit-done\VERSION`
+  - `Get-Content C:\Users\ISI202502\.codex\gsd-local-patches\backup-meta.json`
+  - `npm pack get-shit-done-cc@1.25.1 --silent`
+  - `Select-String ... -Pattern '(?<![A-Za-z0-9_.-])/gsd[-:]'` against the reapplied files
+  - `Select-String ... -Pattern '\$gsd-[A-Za-z0-9-]+'` against the reapplied workflow files
+
+- Re-opened the primary `web-ui-spec/` lane to verify whether UI-spec generation had actually started in the promoted package.
+- Confirmed the earlier gap:
+  - `web-ui-spec/scripts/generate_from_template.py` only renamed layout sheets
+  - it did not write any `外部-画面レイアウト-*` object definitions even though the local docs claimed that capability existed
+- Fixed the UI generator so the promoted package now writes real layout content into `外部-画面レイアウト-*` sheets:
+  - screen ID / screen name rows
+  - optional `初期表示` block derived from config or the first `processing.apis` initial-display entry
+  - per-object `種類`, `属性`, `動作`, `表示制御`, `API`, and `エラー` rows from `screens[].objects`
+- Added a layout-template row copier that reuses the workbook's existing layout styles instead of writing layout rows with ad-hoc formatting.
+- Hardened the UI generator for Windows terminal execution:
+  - replaced the non-ASCII `✓` status output with ASCII `[ok]`
+  - this removed the `cp932` `UnicodeEncodeError` that previously broke the smoke run before validation could start
+- Pruned unused blank `別紙-*` template sheets when the config does not define appendices so validation no longer fails on an untouched empty optional sheet.
+- Added regression coverage in:
+  - `tests/test_ui_template_generation.py`
+- Verified the promoted UI flow now completes and validates successfully with:
+  - `python -m py_compile web-ui-spec/scripts/generate_from_template.py web-ui-spec/scripts/validate_spec.py tests/test_ui_template_generation.py`
+  - `python web-ui-spec/scripts/generate_from_template.py web-ui-spec/samples/comprehensive_sample.json -o tmp_harness_smoke.xlsx`
+  - `python web-ui-spec/scripts/validate_spec.py tmp_harness_smoke.xlsx`
+  - `python -m pytest tests/test_ui_template_generation.py -q`
+- Current UI validation result for the comprehensive sample:
+  - `status=pass`
+  - layout object stats:
+    - `外部-画面レイアウト-現職エリア_objects = 4`
+    - `外部-画面レイアウト-経歴モーダル_objects = 3`
+- Current remaining repo-quality concern outside this UI slice:
+  - the promoted API operator surface in `scripts/docapi_cli.py` is still functionally working but structurally too monolithic and should be treated as cleanup/refactor work rather than feature-complete polish
+- Started the first safe API code-cleanup slice without touching workbook-generation semantics.
+- Refactored only the CLI helper layer:
+  - added `scripts/docapi_cli_config.py` for CLI-config normalization and summary rendering helpers
+  - added `scripts/docapi_cli_runs.py` for run discovery, run summary construction, and user-facing run/gate summary rendering
+  - kept `scripts/docapi_cli.py` as the orchestration entrypoint and preserved its public helper names as wrappers/delegators
+- Did not change:
+  - `scripts/generate_api_spec.py`
+  - `scripts/build_api_config_from_analysis.py`
+  - `scripts/validate_api_workbook.py`
+  - workbook cell-writing behavior or API template strategy
+- Added helper-level regression coverage in:
+  - `tests/test_docapi_cli_helpers.py`
+- Verified the safe extraction slice with:
+  - `python -m py_compile scripts/docapi_cli.py scripts/docapi_cli_config.py scripts/docapi_cli_runs.py tests/test_docapi_cli_helpers.py`
+  - `python -m pytest tests/test_docapi_cli_helpers.py tests/test_docapi_generate_smoke.py tests/test_phase16_primary_docapi_wrapper.py -q`
+- Result:
+  - `14 passed`
+  - existing `run`, `runs`, `gate`, and repo-root wrapper behavior remained stable across the checked smoke paths
+- Continued the same refactor pattern in one additional safe step:
+  - extracted gate run-directory resolution into `scripts/docapi_cli_runs.py`
+  - `scripts/docapi_cli.py` now delegates `resolve_run_dir_for_gate(...)` instead of owning that logic inline
+- Expanded helper regression coverage in:
+  - `tests/test_docapi_cli_helpers.py`
+  - added checks for explicit `--run-dir` precedence and latest-run fallback discovery
+- Re-verified after the second extraction step with:
+  - `python -m py_compile scripts/docapi_cli.py scripts/docapi_cli_config.py scripts/docapi_cli_runs.py tests/test_docapi_cli_helpers.py`
+  - `python -m pytest tests/test_docapi_cli_helpers.py tests/test_docapi_generate_smoke.py tests/test_phase16_primary_docapi_wrapper.py -q`
+- Result after the second step:
+  - `16 passed`
+  - still no workbook-generation module changes
+
 ## 2026-04-08
+
+- Simplified the live operator app surface in the real frontend repository `C:\Users\ISI202502\Desktop\docapi-tools`.
+- Rebuilt `portal-web/src/pages/AppPage.tsx` around a three-surface operator layout:
+  - left: create task
+  - middle: task list
+  - right: current task and delivery
+- Made XLSX delivery the dominant surface in `/app`:
+  - workbook downloads now sit in the primary hero-style delivery card
+  - delivery state is explicit even when no workbook is ready yet
+  - target/workspace/progress facts are reduced to compact pills instead of dense dashboard cards
+- Demoted secondary operator concerns behind folded sections:
+  - task flow
+  - review / safe repair
+  - feedback intake
+  - technical attachments and timing metadata
+- Trimmed the bilingual operator copy in:
+  - `C:\Users\ISI202502\Desktop\docapi-tools\portal-web\src\lib\i18n.ts`
+  so `/app` reads like a product surface instead of a dense internal tool.
+- Verified the simplified live UI on the running server path:
+  - `http://127.0.0.1:7790/app`
+  - confirmed the new three-column structure and primary XLSX delivery surface through browser inspection
+- Fixed the remaining unusable empty-workspace state in the live operator app:
+  - when no portal-visible workspace exists, `/app` no longer renders a blank disabled workspace dropdown
+  - the left panel now switches to a dedicated setup state with the `docapi init ... --portal-visible --set-default` command and a clear next step
+  - once a workspace is published, the real task-creation form reappears
+- Further reduced operator-surface copy and visual ceremony in the live SPA:
+  - removed the top subtitle and top status-chip strip
+  - removed the runtime summary card from the left rail
+  - converted the app headline, section titles, radii, and button shapes toward a tighter workspace style
+  - collapsed warning text behind a short disclosure label instead of rendering the full warning block on first view
+  - shortened section titles such as `流程 / 检查 / 反馈 / 详情`
+- Verification evidence for this UI simplification slice:
+  - `npm run build` in `C:\Users\ISI202502\Desktop\docapi-tools\portal-web`
+  - `python -m pytest tests\test_docapi_portal.py -q` in `C:\Users\ISI202502\Desktop\docapi-tools`
+  - browser verification against `http://127.0.0.1:7790/app`
+
+- Added a safe workspace cleanup surface for transient runs and iteration garbage:
+  - `scripts/workspace_cleanup.py`
+  - `python -m scripts.docapi_cli cleanup`
+- The cleanup surface now supports:
+  - dry-run planning by default
+  - explicit deletion with `--apply`
+  - timestamped raw-run cleanup under `output/`
+  - pruning older versioned `team_demo_*_<n>` directories while keeping the latest version per prefix
+  - pruning loose output garbage files such as one-off batch plan JSON/PS1 files, scratch screenshots, and root-published duplicate workbooks when canonical copies already exist below structured output directories
+  - continuing past locked Windows files and reporting them as `blocked` instead of aborting the whole cleanup run
+- Tightened repo ignore rules for transient artifacts:
+  - `.gitignore` now ignores `output/`, `tmp_*/`, `tmp_*.xlsx`, `dist_test/`, and `*.egg-info/`
+- Documented the cleanup command in:
+  - `README.md`
+- Added regression coverage in:
+  - `tests/test_workspace_cleanup.py`
+- Executed a real cleanup pass with:
+  - `python -m scripts.docapi_cli cleanup --prune-versioned-output-dirs --apply --json`
+- The cleanup pass deleted 20 transient directories, including:
+  - old timestamped raw runs under `output/`
+  - stale `team_demo_configload_20260408_1`
+  - stale `team_demo_configload_20260408_2`
+  - stale `team_demo_show_20260408_1`
+  - root transient directories such as `tmp_cli_runs`, `tmp_cfg_home`, `tmp_cli_home`, `tmp_run_summary_out*`, `tmp_scan_*`, `.pytest_cache`, and `__pycache__`
+- Verified the workspace now reports no remaining cleanup candidates for the current policy:
+  - `python -m scripts.docapi_cli cleanup --prune-versioned-output-dirs --json`
+  - result: `candidate_count = 0`
+- Extended cleanup to cover loose root-level output garbage and executed a real second-tier cleanup pass with:
+  - `python -m scripts.docapi_cli cleanup --prune-loose-output-files --apply --json`
+- The second-tier cleanup deleted 8 loose artifacts:
+  - duplicate root workbook `API設計書-外部データ取込(社員項目)-表示.xlsx`
+  - `API設計書-load.xlsx`
+  - `batch-plan-file.json`
+  - `batch-plan-inline.json`
+  - `batch-plan-inline.ps1`
+  - `batch-summary.json`
+  - `portal-demo-task2.png`
+  - regenerated `.pytest_cache`
+- Two loose root workbooks remain intentionally reported as `blocked` because they are currently locked by another process:
+  - `output/API設計書-外部データ取込(社員項目)-条件詳細読込.xlsx`
+  - `output/API設計書-外部データ取込(社員項目)-条件詳細読込_v2.xlsx`
+- Current remaining root files under `output/` after cleanup:
+  - `API設計書-外部データ取込(社員項目)-条件詳細読込.xlsx`
+  - `API設計書-外部データ取込(社員項目)-条件詳細読込_v2.xlsx`
+  - `phase29-app.png`
+  - `phase29-homepage.png`
+  - `project_glossary_socia2026_v1.json`
+- Verification evidence for the cleanup slice:
+  - `python -m py_compile scripts\workspace_cleanup.py scripts\docapi_cli.py tests\test_workspace_cleanup.py`
+  - `python -m pytest tests\test_workspace_cleanup.py -q`
+  - `python -m scripts.docapi_cli cleanup --json`
+  - `python -m scripts.docapi_cli cleanup --prune-versioned-output-dirs --json`
+  - `python -m scripts.docapi_cli cleanup --prune-versioned-output-dirs --apply --json`
+  - `python -m scripts.docapi_cli cleanup --prune-loose-output-files --json`
+  - `python -m scripts.docapi_cli cleanup --prune-loose-output-files --apply --json`
+
+- Repaired the API parameter-sheet formatting regression introduced by implicit workbook-donor layout cloning in `scripts/generate_api_spec.py`.
+- Tightened the shared generator so `reference/22.API設計書-*.xlsx` no longer auto-injects request/response sheet layouts unless `style_reference_workbook` is explicitly configured.
+- Restored the tuned shared request/response sheet shape used by the existing common builder:
+  - request sheet keeps `B7:I7`, `B8:I8`, `B9:I9`
+  - response sheet keeps `A7:K7`, `A8:K8`, `A9:K9`, `C11:J11`
+  - row 10 is cleared again so the visible parameter table header is a single row on row 11
+- Added regression coverage in:
+  - `tests/test_api_workbook_validation.py`
+- Re-generated the two real `gaibuDataTorikomiSyainKoumoku` AI-team workflow outputs with the formatting hotfix:
+  - `output/team_demo_configload_20260408_3/API設計書-外部データ取込(社員項目)-条件詳細読込.xlsx`
+  - `output/team_demo_show_20260408_2/API設計書-外部データ取込(社員項目)-表示.xlsx`
+- Rebuilt the complete review package for this hotfix at:
+  - `output/final_agent_team_artifact_20260408_v2/`
+  - summary: `output/final_agent_team_artifact_20260408_v2/FINAL-REPORT.md`
+  - manifest: `output/final_agent_team_artifact_20260408_v2/artifact-manifest.json`
+- Current status of the repaired package:
+  - workbook validation: `pass` for both flows
+  - review: `pass` for both flows
+  - approval gate: `pass` for both flows
+  - postcheck gate: `pass` for both flows
+  - accepted comparison: `review` for both flows because the selected baseline set still expects the intermediate row-10 header layout rather than the restored single-header format
+- Verification evidence for this hotfix slice:
+  - `python -m py_compile scripts\generate_api_spec.py tests\test_api_workbook_validation.py`
+  - `python -m pytest tests\test_api_workbook_validation.py tests\test_docapi_generate_smoke.py -q`
+  - `python -m scripts.docapi_cli batch-plan --target api:/api/gaibuDataTorikomiSyainKoumoku/config/load --back-root E:\WorkSpace\socia2026\back\back\src\main\java --front-root E:\WorkSpace\socia2026\front\front\src --output-dir C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_configload_20260408_3 --project-glossary C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\project_glossary_socia2026_v1.json --engine heuristic --quality-gate report --ai-gate off --provider none --output-json C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_configload_20260408_3\batch-plan.json`
+  - `python -m scripts.docapi_cli batch-plan --target api:/api/gaibuDataTorikomiSyainKoumoku/show --back-root E:\WorkSpace\socia2026\back\back\src\main\java --front-root E:\WorkSpace\socia2026\front\front\src --output-dir C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_show_20260408_2 --project-glossary C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\project_glossary_socia2026_v1.json --engine heuristic --quality-gate report --ai-gate off --provider none --output-json C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_show_20260408_2\batch-plan.json`
+  - `python -m scripts.docapi_cli batch-execute C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_configload_20260408_3\batch-plan.json --state-path C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_configload_20260408_3\batch-execution-state.json --logs-dir C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_configload_20260408_3\logs --json`
+  - `python -m scripts.docapi_cli batch-execute C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_show_20260408_2\batch-plan.json --state-path C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_show_20260408_2\batch-execution-state.json --logs-dir C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_show_20260408_2\logs --json`
+  - `python -m scripts.docapi_cli review --run-dir C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_configload_20260408_3\20260408-144119_post_api_gaibudatatorikomisyainkoumoku_config_load`
+  - `python -m scripts.docapi_cli review --run-dir C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_show_20260408_2\20260408-144119_post_api_gaibudatatorikomisyainkoumoku_show`
+  - `python -m scripts.docapi_cli gate --run-dir C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_configload_20260408_3\20260408-144119_post_api_gaibudatatorikomisyainkoumoku_config_load --stage both --provider none --accepted-baseline "C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\API設計書-外部データ取込(社員項目)-条件詳細読込.xlsx" --accepted-baseline "C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\API設計書-外部データ取込(社員項目)-条件詳細読込_v2.xlsx" --json`
+  - `python -m scripts.docapi_cli gate --run-dir C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_show_20260408_2\20260408-144119_post_api_gaibudatatorikomisyainkoumoku_show --stage both --provider none --accepted-baseline "C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\API設計書-外部データ取込(社員項目)-表示.xlsx" --accepted-baseline "C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_show_probe\API設計書-外部データ取込(社員項目)-表示.xlsx" --json`
+  - `python -m scripts.docapi_cli batch-status C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_configload_20260408_3\batch-plan.json --execution-state C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_configload_20260408_3\batch-execution-state.json --output-root C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_configload_20260408_3 --output-json C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_configload_20260408_3\batch-control-plane.json --json`
+  - `python -m scripts.docapi_cli batch-status C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_show_20260408_2\batch-plan.json --execution-state C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_show_20260408_2\batch-execution-state.json --output-root C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_show_20260408_2 --output-json C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_show_20260408_2\batch-control-plane.json --json`
+  - `python -m scripts.docapi_cli batch-summary C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_configload_20260408_3 --execution-state C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_configload_20260408_3\batch-execution-state.json --output-json C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_configload_20260408_3\batch-summary.json --json`
+  - `python -m scripts.docapi_cli batch-summary C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_show_20260408_2 --execution-state C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_show_20260408_2\batch-execution-state.json --output-json C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_show_20260408_2\batch-summary.json --json`
+
+- Executed the live frontend phases 26-29 against the real product repository `C:\Users\ISI202502\Desktop\docapi-tools` instead of continuing the earlier static prototype thread.
+- Completed Phase 26 `Live product homepage implementation in the real frontend`.
+- Completed Phase 27 `Live operator app refactor in the production routes`.
+- Completed Phase 28 `Production design system and bilingual content integration`.
+- Completed Phase 29 `Production acceptance, cutover, and removal of prototype drift`.
+- Shipped the live SPA changes in the real frontend:
+  - `portal-web/src/pages/LandingPage.tsx`
+  - `portal-web/src/pages/AppPage.tsx`
+  - `portal-web/src/lib/i18n.ts`
+  - `portal-web/src/components/LanguageToggle.tsx`
+  - `README.md`
+- Corrected the remaining rejected homepage language and production drift:
+  - removed the earlier bad homepage phrasing from the live copy model
+  - replaced the low-value bottom CTA with a useful launch strip
+  - aligned homepage and `/app` around one bilingual product language
+  - added a real empty-workspace state in `/app` so disabled task creation is explained instead of silently blocked
+- Captured live acceptance evidence from the real server path:
+  - homepage screenshot: `output/phase29-homepage.png`
+  - operator app screenshot: `output/phase29-app.png`
+- Added the missing execution artifacts for the live frontend track:
+  - `.planning/phases/26-live-product-homepage-implementation-in-the-real-frontend/26-01-SUMMARY.md`
+  - `.planning/phases/26-live-product-homepage-implementation-in-the-real-frontend/26-VERIFICATION.md`
+  - `.planning/phases/27-live-operator-app-refactor-in-the-production-routes/27-01-SUMMARY.md`
+  - `.planning/phases/27-live-operator-app-refactor-in-the-production-routes/27-VERIFICATION.md`
+  - `.planning/phases/28-production-design-system-and-bilingual-content-integration/28-01-SUMMARY.md`
+  - `.planning/phases/28-production-design-system-and-bilingual-content-integration/28-VERIFICATION.md`
+  - `.planning/phases/29-production-acceptance-cutover-and-removal-of-prototype-drift/29-01-SUMMARY.md`
+  - `.planning/phases/29-production-acceptance-cutover-and-removal-of-prototype-drift/29-VERIFICATION.md`
+- Synced planning/harness state so future work resumes from the real SPA:
+  - `.planning/REQUIREMENTS.md`
+  - `.planning/ROADMAP.md`
+  - `.planning/STATE.md`
+  - `harness/session-handoff.md`
+- Verification evidence for this slice:
+  - `npm run build`
+  - `python -m pytest tests\test_docapi_portal.py -q`
+  - `python -m scripts.docapi_cli server --host 127.0.0.1 --port 7788`
+  - `GET http://127.0.0.1:7788/api/portal/summary`
+  - browser checks for `http://127.0.0.1:7788/` and `http://127.0.0.1:7788/app`
+
+- Hardened the product-style AI team workflow so `gaibuDataTorikomi*/config/load` no longer gets misclassified by the review/repair/gate chain.
+- Extended the same profile-aware team-flow protection to `gaibuDataTorikomi*/show` and locked it with dedicated regression coverage.
+- Fixed the team-flow policy gap in:
+  - `scripts/api_quality_gate.py`
+  - `scripts/repair_api_run.py`
+- Added profile-aware regression coverage in:
+  - `tests/test_docapi_profile_aware_team_flow.py`
+- The review/repair/gate chain now treats explicit `gaibuDataTorikomi*/config/load` profile contracts as authoritative instead of trusting noisy analyzer over-collection.
+- Verified a fresh end-to-end team-style run for `/api/gaibuDataTorikomiSyainKoumoku/config/load` under:
+  - `output/team_demo_configload_20260408_2/`
+  - published workbook: `output/team_demo_configload_20260408_2/API設計書-外部データ取込(社員項目)-条件詳細読込.xlsx`
+- Confirmed the fresh control plane reaches fully-passed state:
+  - `review_findings.json`: `status=pass findings=0`
+  - `approval_gate.json`: `status=pass`
+  - `postcheck_gate.json`: `status=pass`
+  - `batch-control-plane.json`: `batch_status=passed`
+  - `batch-summary.json`: `overall_status=pass`
+- Verified a fresh end-to-end team-style run for `/api/gaibuDataTorikomiSyainKoumoku/show` under:
+  - `output/team_demo_show_20260408_1/`
+  - published workbook: `output/team_demo_show_20260408_1/API設計書-外部データ取込(社員項目)-表示.xlsx`
+- Confirmed the show-path control plane also reaches fully-passed state:
+  - `review_findings.json`: `status=pass findings=0`
+  - `approval_gate.json`: `status=pass`
+  - `postcheck_gate.json`: `status=pass`
+  - `batch-control-plane.json`: `batch_status=passed`
+  - `batch-summary.json`: `overall_status=pass`
+- Verification evidence for the team-flow hardening slice:
+  - `python -m py_compile scripts\api_quality_gate.py scripts\repair_api_run.py tests\test_docapi_profile_aware_team_flow.py`
+  - `python -m pytest tests\test_docapi_profile_aware_team_flow.py tests\test_build_api_config_from_analysis.py tests\test_api_workbook_validation.py -q`
+  - `python -m pytest tests\test_docapi_generate_smoke.py tests\test_docapi_batch_operator_surface.py -q`
+  - `python -m scripts.docapi_cli batch-plan --target api:/api/gaibuDataTorikomiSyainKoumoku/config/load --back-root E:\WorkSpace\socia2026\back\back\src\main\java --front-root E:\WorkSpace\socia2026\front\front\src --output-dir C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_configload_20260408_2 --project-glossary C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\project_glossary_socia2026_v1.json --engine heuristic --quality-gate report --ai-gate off --provider none --output-json C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_configload_20260408_2\batch-plan.json`
+  - `python -m scripts.docapi_cli batch-execute C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_configload_20260408_2\batch-plan.json --state-path C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_configload_20260408_2\batch-execution-state.json --logs-dir C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_configload_20260408_2\logs --json`
+  - `python -m scripts.docapi_cli review --run-dir C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_configload_20260408_2\20260408-130835_post_api_gaibudatatorikomisyainkoumoku_config_load`
+  - `python -m scripts.docapi_cli gate --run-dir C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_configload_20260408_2\20260408-130835_post_api_gaibudatatorikomisyainkoumoku_config_load --stage both --provider none --json`
+  - `python -m scripts.docapi_cli batch-status C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_configload_20260408_2\batch-plan.json --execution-state C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_configload_20260408_2\batch-execution-state.json --output-root C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_configload_20260408_2 --output-json C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_configload_20260408_2\batch-control-plane.json --json`
+  - `python -m scripts.docapi_cli batch-summary C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_configload_20260408_2 --execution-state C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_configload_20260408_2\batch-execution-state.json --output-json C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_configload_20260408_2\batch-summary.json --json`
+  - `python -m pytest tests\test_docapi_profile_aware_team_flow.py -q`
+  - `python -m scripts.docapi_cli batch-plan --target api:/api/gaibuDataTorikomiSyainKoumoku/show --back-root E:\WorkSpace\socia2026\back\back\src\main\java --front-root E:\WorkSpace\socia2026\front\front\src --output-dir C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_show_20260408_1 --project-glossary C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\project_glossary_socia2026_v1.json --engine heuristic --quality-gate report --ai-gate off --provider none --output-json C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_show_20260408_1\batch-plan.json`
+  - `python -m scripts.docapi_cli batch-execute C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_show_20260408_1\batch-plan.json --state-path C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_show_20260408_1\batch-execution-state.json --logs-dir C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_show_20260408_1\logs --json`
+
+## 2026-04-09
+
+- Added Phase 30 `Controlled self-learning upgrade surface for docapi` to the active v0.4 milestone.
+- The new phase is intended to productize the next-step learn/control-plane surface discussed in-session:
+  - structured feedback intake and classification remain authoritative
+  - AI gates stay advisory/judge roles rather than primary workbook writers
+  - promotion into future writer/gate/regression behavior must remain controlled and auditable
+- Updated planning state so GSD no longer points at milestone closeout as the next action:
+  - `.planning/ROADMAP.md`
+  - `.planning/STATE.md`
+- Verification evidence for this planning slice:
+  - `node C:\Users\ISI202502\.codex\get-shit-done\bin\gsd-tools.cjs phase add "Controlled self-learning upgrade surface for docapi"`
+  - `python -m scripts.docapi_cli review --run-dir C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_show_20260408_1\20260408-131348_post_api_gaibudatatorikomisyainkoumoku_show`
+  - `python -m scripts.docapi_cli gate --run-dir C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_show_20260408_1\20260408-131348_post_api_gaibudatatorikomisyainkoumoku_show --stage both --provider none --json`
+  - `python -m scripts.docapi_cli batch-status C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_show_20260408_1\batch-plan.json --execution-state C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_show_20260408_1\batch-execution-state.json --output-root C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_show_20260408_1 --output-json C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_show_20260408_1\batch-control-plane.json --json`
+  - `python -m scripts.docapi_cli batch-summary C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_show_20260408_1 --execution-state C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_show_20260408_1\batch-execution-state.json --output-json C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_show_20260408_1\batch-summary.json --json`
+  - `python -m scripts.docapi_cli gate --run-dir C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_configload_20260408_2\20260408-130835_post_api_gaibudatatorikomisyainkoumoku_config_load --stage both --provider none --accepted-baseline "C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\API設計書-外部データ取込(社員項目)-条件詳細読込.xlsx" --accepted-baseline "C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\API設計書-外部データ取込(社員項目)-条件詳細読込_v2.xlsx" --json`
+  - `python -m scripts.docapi_cli gate --run-dir C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_show_20260408_1\20260408-131348_post_api_gaibudatatorikomisyainkoumoku_show --stage both --provider none --accepted-baseline "C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\API設計書-外部データ取込(社員項目)-表示.xlsx" --accepted-baseline "C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\team_demo_show_probe\API設計書-外部データ取込(社員項目)-表示.xlsx" --json`
+- Assembled a consolidated final review package at:
+  - `output/final_agent_team_artifact_20260408/`
+  - human-readable summary: `output/final_agent_team_artifact_20260408/FINAL-REPORT.md`
+  - machine-readable manifest: `output/final_agent_team_artifact_20260408/artifact-manifest.json`
+
+- Refactored the repo-root API config builder architecture to remove the remaining implicit generic fallback path from the primary execution flow.
+- Split the primary API config pipeline into explicit layers:
+  - `scripts/build_api_config_from_analysis.py` now handles only analysis parsing, metadata assembly, profile resolution, and overlay merge.
+  - `scripts/api_config_profiles.py` now owns the explicit supported-profile registry and fail-fast routing.
+  - `scripts/api_config_profiles_gaibu.py` now isolates the `gaibuDataTorikomi*` family-specific workbook builders outside the common entrypoint.
+- Preserved the existing supported workbook contracts while changing routing behavior:
+  - explicit profiles kept for `/api/aplAprList/show`
+  - explicit profiles kept for `/api/aplAprList/status`
+  - explicit profiles kept for `gaibuDataTorikomi*/show`
+  - explicit profiles kept for `gaibuDataTorikomi*/config/load`
+  - unsupported routes now fail fast with `generic fallback は廃止しました。明示 profile 未対応の API です: ...`
+- Updated repo-root regression tests so unsupported generic routes are rejected instead of silently generating low-quality configs.
+- Verification evidence for this refactor slice:
+  - `python -m py_compile scripts\build_api_config_from_analysis.py scripts\api_config_profiles.py scripts\api_config_profiles_gaibu.py`
+  - `python -m pytest tests\test_build_api_config_from_analysis.py tests\test_api_workbook_validation.py -q`
+  - `python -m pytest tests\test_docapi_generate_smoke.py -q`
+
+- Generated a controller-targeted API workbook preview for `GaiBuDataTorikomiController.configLoad` at `jp/co/fminc/socia/kyuyo/gaibudatatorikomi/controller/GaiBuDataTorikomiController.java:95`.
+- Verified the current repo-root `docapi` runtime can resolve the dynamic route family into a concrete target:
+  - selected API: `/api/gaibuDataTorikomiSyainKoumoku/config/load`
+  - raw run dir: `output/20260408-120658_post_api_gaibudatatorikomisyainkoumoku_config_load`
+- Produced two artifacts for review:
+  - raw generated workbook: `output/20260408-120658_post_api_gaibudatatorikomisyainkoumoku_config_load/api_spec.xlsx`
+  - refined workbook based on DTO/service/manual narrowing: `output/20260408-120658_post_api_gaibudatatorikomisyainkoumoku_config_load/api_spec_refined.xlsx`
+- Confirmed the raw workbook passes structural workbook validation but fails content quality because the current analyzer over-collects same-controller-family params for `config/load`.
+- Added a one-off refined config artifact for this API target without changing generator code:
+  - `output/20260408-120658_post_api_gaibudatatorikomisyainkoumoku_config_load/api_config_refined.json`
+- Verification evidence for this slice:
+  - `powershell -File scripts/init-harness.ps1`
+  - `python -m scripts.docapi_cli scan --api /api/gaibuDataTorikomiSyainKoumoku/config/load --back-root E:\WorkSpace\socia2026\back\back\src\main\java --front-root E:\WorkSpace\socia2026\front\front\src --non-interactive --output-dir C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\tmp_scan_configload_syainkoumoku --engine heuristic`
+  - `python -m scripts.docapi_cli generate --api /api/gaibuDataTorikomiSyainKoumoku/config/load --back-root E:\WorkSpace\socia2026\back\back\src\main\java --front-root E:\WorkSpace\socia2026\front\front\src --project-glossary C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\project_glossary_socia2026_v1.json --yes --non-interactive --engine heuristic --quality-gate report --ai-gate off --output-dir C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output --verbose`
+  - `python scripts\generate_api_spec.py output\20260408-120658_post_api_gaibudatatorikomisyainkoumoku_config_load\api_config_refined.json -o output\20260408-120658_post_api_gaibudatatorikomisyainkoumoku_config_load\api_spec_refined.xlsx`
+  - `python scripts\validate_api_workbook.py output\20260408-120658_post_api_gaibudatatorikomisyainkoumoku_config_load\api_spec_refined.xlsx -o output\20260408-120658_post_api_gaibudatatorikomisyainkoumoku_config_load\workbook_validation_refined.json`
+- Corrected the regression source for `gaibuDataTorikomi*/config/load`:
+  - added dedicated specialization in `scripts/build_api_config_from_analysis.py`
+  - added coverage in `tests/test_build_api_config_from_analysis.py`
+  - added workbook-layout coverage in `tests/test_api_workbook_validation.py`
+- Verified the fixed specialization emits:
+  - business-facing `APIシーケンス&DFD` title/component labels instead of raw Vue component names
+  - G/H table access rows for `processing_conditions`, `accounts`, and `syain`
+  - MyBatis-derived `処理詳細` SQL blocks via `selectConditionById`
+- Verification evidence for the fix:
+  - `python -m pytest tests\test_build_api_config_from_analysis.py -q`
+  - `python -m pytest tests\test_api_workbook_validation.py -q`
+  - `python -m py_compile scripts\build_api_config_from_analysis.py`
+  - `python -m scripts.docapi_cli generate --api /api/gaibuDataTorikomiSyainKoumoku/config/load --back-root E:\WorkSpace\socia2026\back\back\src\main\java --front-root E:\WorkSpace\socia2026\front\front\src --project-glossary C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\project_glossary_socia2026_v1.json --yes --non-interactive --engine heuristic --quality-gate report --ai-gate off --output-dir C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output`
+
+- Executed the requested autonomous window for Phases 17-20.
+- Completed Phase 17 `Operator-facing batch workflow surface`.
+- Promoted the batch operator workflow into `docapi`:
+  - `docapi batch-plan`
+  - `docapi batch-execute`
+  - `docapi batch-status`
+  - `docapi batch-route`
+  - `docapi batch-summary`
+- Completed Phase 18 `Feedback-driven hardening work item automation`.
+- Added deterministic feedback work-item handling:
+  - `scripts/feedback_work_items.py`
+  - `docapi feedback-work`
+  - `docapi work-items`
+- Completed Phase 19 `Historical accepted-workbook comparison`.
+- Added accepted-baseline drift evidence:
+  - `scripts/accepted_workbook_compare.py`
+  - `docapi accepted-compare`
+  - `docapi gate --accepted-baseline ...`
+  - `accepted_comparison.json`
+- Synced the canonical workflow/product docs with the shipped 17-19 operator surface:
+  - `docs/ai-team-product-spec.md`
+  - `docs/ai-team-workflow.md`
+  - `docs/feedback-learning-loop.md`
+- Added Phase 17-19 GSD execution artifacts:
+  - `.planning/phases/17-operator-facing-batch-workflow-surface/`
+  - `.planning/phases/18-feedback-driven-hardening-work-item-automation/`
+  - `.planning/phases/19-historical-accepted-workbook-comparison/`
+- Verification evidence for this slice:
+  - `python -m py_compile scripts\docapi_cli.py scripts\feedback_work_items.py scripts\accepted_workbook_compare.py`
+  - `python -m pytest tests\test_docapi_batch_operator_surface.py tests\test_feedback_work_items.py tests\test_accepted_workbook_compare.py -q`
+  - `python -m pytest tests\test_docapi_generate_smoke.py tests\test_phase16_primary_docapi_wrapper.py tests\test_build_api_config_from_analysis.py tests\test_extract_project_glossary.py tests\test_api_workbook_validation.py tests\test_docapi_batch_operator_surface.py tests\test_feedback_work_items.py tests\test_accepted_workbook_compare.py -q`
+
+- Executed appended product-surface Phases 21-25 from the Phase 20 contract baseline.
+- Added a static product-surface prototype under:
+  - `product-surface/index.html`
+  - `product-surface/app/index.html`
+  - `product-surface/styles.css`
+  - `product-surface/main.js`
+- Added the product-surface documentation contract:
+  - `docs/product-surface-ia.md`
+  - `docs/product-language-system.md`
+  - `docs/product-surface-acceptance.md`
+  - `README.md`
+- Defined and completed the appended UX requirements:
+  - `UX-03` through `UX-07`
+- Shipped the homepage as a flow-centric product narrative instead of a mock dashboard:
+  - clear `/` vs `/app` separation
+  - workflow rail hero
+  - local-first trust framing
+- Shipped the operator workspace as a task-first surface instead of a debug-first shell:
+  - workflow rail
+  - attention queue
+  - evidence board
+  - next-action routing
+  - lower-priority admin shelf
+- Normalized English/Japanese paired terminology across both routes and documented the shared token/component system.
+- Added acceptance and launch guidance so the prototype is reviewable from the repo root without extra framework setup.
+- Verification evidence for this slice:
+  - `rg -n "## Product Positioning|## Route Model|## Homepage Information Architecture|## Operator Workspace Information Architecture|## Shared Content Model|/app|local-first|dashboard" docs/product-surface-ia.md`
+  - `rg -n "UX-03|UX-04|UX-05|UX-06|UX-07|Phase 21|Phase 22|Phase 23|Phase 24|Phase 25" .planning/REQUIREMENTS.md .planning/ROADMAP.md`
+  - `rg -n "route-map|/app|scan|review|validate|deliver|local-first" product-surface/index.html`
+  - `rg -n -- "--paper|--ink|route-map|workflow-rail|surface-split|operator-shell|stage-button|queue-card|evidence-board|admin-shelf|term-pair|button__meta|locale-note|brand-mark__meta" product-surface/styles.css`
+  - `rg -n "IntersectionObserver|data-reveal|route-node|setInterval|data-stage-button|data-stage-panel|syncStageState|revealAllRemaining|is-enhanced|setTimeout" product-surface/main.js`
+  - `rg -n "workflow-rail|attention queue|evidence|routing|admin shelf|/app|term-pair|ワークフロー|確認|次対応|ワークスペース" product-surface/app/index.html`
+  - `rg -n "## Terminology Map|## Copy Rules|## Token System|## Shared Components|Workflow / ワークフロー|Review / 確認" docs/product-language-system.md`
+  - `rg -n "product-surface|/app|python -m http.server 4173|## Acceptance Checklist|Homepage|Operator workspace|Known limitations" README.md docs/product-surface-acceptance.md`
+  - `npx playwright install chromium`
+  - `npx playwright screenshot --full-page --wait-for-timeout 1600 --viewport-size "1440,2200" http://127.0.0.1:4173/ tmp_homepage_v2.png`
+  - `npx playwright screenshot --full-page --wait-for-timeout 1600 --viewport-size "1440,2200" http://127.0.0.1:4173/app/ tmp_app_v2.png`
+
+- Completed Phase 16 `Promote API-spec tooling into the primary package`.
+- Promoted the primary API-spec runtime surface into repo-root source locations:
+  - `scripts/`
+  - `configs/`
+  - `assets/`
+- Added repo-root regression coverage and fixtures for the promoted surface:
+  - `tests/test_phase16_primary_docapi_wrapper.py`
+  - `tests/test_build_api_config_from_analysis.py`
+  - `tests/test_extract_project_glossary.py`
+  - `tests/test_api_workbook_validation.py`
+  - `tests/test_docapi_generate_smoke.py`
+  - `tests/fixtures/phase1/`
+- Switched the repo-root wrapper to prefer the promoted primary CLI:
+  - `scripts/docapi.py` now resolves `scripts/docapi_cli.py` first
+  - `docapi_runtime_bridge.py` now exposes the promoted CLI path explicitly
+- Kept the current tuned XLSX generation path intact:
+  - this phase promoted runtime/package ownership and supporting tests
+  - it did not rewrite the workbook generation semantics that were already verified
+- Added Phase 16 completion artifacts:
+  - `.planning/phases/16-promote-api-spec-tooling-into-the-primary-package/16-01-SUMMARY.md`
+  - `.planning/phases/16-promote-api-spec-tooling-into-the-primary-package/16-VERIFICATION.md`
+- Normalized milestone continuity so Phase 16 is now marked completed in:
+  - `.planning/ROADMAP.md`
+  - `.planning/STATE.md`
+- Verification evidence for this slice:
+  - `python -m py_compile docapi_runtime_bridge.py scripts\docapi.py scripts\docapi_cli.py scripts\build_api_config_from_analysis.py scripts\export_api_spec.py scripts\generate_api_spec.py scripts\validate_api_workbook.py scripts\extract_project_glossary.py scripts\project_glossary.py scripts\runtime_support.py`
+  - `python -m pytest tests\test_phase16_primary_docapi_wrapper.py tests\test_build_api_config_from_analysis.py tests\test_extract_project_glossary.py tests\test_api_workbook_validation.py tests\test_docapi_generate_smoke.py -q`
+
+- Executed Phase 20 `Product-grade AI agent team and workflow specification`.
+- Added the canonical product contract:
+  - `docs/ai-team-product-spec.md`
+- Froze the product-level AI team/workflow specification around:
+  - canonical actors and role boundaries
+  - normalized workflow states
+  - operator surface boundaries
+  - feedback intake schema and classification outputs
+  - product-to-runtime traceability
+  - downstream hooks for Phases 17-19
+- Aligned the existing supporting docs to that contract:
+  - `docs/ai-team-workflow.md`
+  - `docs/feedback-learning-loop.md`
+- Preserved the key product gap explicitly in the shipped spec:
+  - feedback intake and classification exist today through CLI/file-based surfaces
+  - portal-native feedback intake still does not exist
+- Added the Phase 20 execution summary:
+  - `.planning/phases/20-product-grade-ai-agent-team-and-workflow-specification/20-01-SUMMARY.md`
+- Verification evidence for this slice:
+  - `rg -n "## Canonical Actors and Role Boundaries|## Workflow State Contract|## Operator Surface Contract|## Feedback Intake Contract|## Product-to-Runtime Traceability Matrix|## End-to-End Scenario Walkthrough|## Explicit Gaps and Deferred Items|## Downstream Hooks for Phases 17-19|not_started|ready|running|passed|review|failed|missing|completed|feedback_id|recommended_actions|portal-native feedback intake|Entry criteria|Exit criteria|Typical handoff artifacts" docs/ai-team-product-spec.md`
+  - `rg -n "docs/ai-team-product-spec.md|CLI/file-based|portal-native|recommended_actions|review|repair_current_run_only|tighten_gate_rules|add_regression_coverage|Canonical State Vocabulary|Operator Surface Boundary" docs/ai-team-workflow.md docs/feedback-learning-loop.md`
+  - `rg -n "docs/ai-team-product-spec.md|portal-native feedback|feedback_id|recommended_actions|not_started|completed|Phase 17|Phase 18|Phase 19|traceability matrix|scenario walkthrough|test_phase16_primary_docapi_wrapper|test_plan_docapi_batch|operator journey" .planning/phases/20-product-grade-ai-agent-team-and-workflow-specification/20-VALIDATION.md`
+  - `python -m pytest tests/test_phase16_primary_docapi_wrapper.py skills/docapi-batch-runner/tests/test_plan_docapi_batch.py -q`
+
+- Planned Phase 20 `Product-grade AI agent team and workflow specification` into one executable plan:
+  - `.planning/phases/20-product-grade-ai-agent-team-and-workflow-specification/20-01-PLAN.md`
+- Corrected roadmap/state metadata so Phase 20 is now tracked as a planned phase instead of an uncounted roadmap placeholder.
+- Locked the intended canonical product-spec surface for execution:
+  - `docs/ai-team-product-spec.md`
+  - this doc is now the planned contract target for product roles, workflow states, operator surface, feedback intake schema, traceability, and downstream hooks
+- Kept the key gap explicit in the plan itself:
+  - feedback ingestion/classification already exist
+  - portal-native feedback intake still does not exist and remains a product gap to be implemented later
+- Positioned later phases to build against the product contract instead of inventing workflow semantics ad hoc:
+  - Phase 17 consumes operator-surface clauses
+  - Phase 18 consumes feedback intake and follow-up ownership clauses
+  - Phase 19 consumes accepted-workbook comparison entrypoints
+
+- Re-centered the milestone thread on the actual product goal: a product-grade AI agent team / workflow, not only Phase 16 implementation mechanics.
+- Added Phase 20 `Product-grade AI agent team and workflow specification` to the active roadmap.
+- Added requirement `PROD-05` so the new phase is traceable instead of floating as an unowned roadmap item.
+- Recorded the current product gap explicitly: there is feedback ingestion/classification logic, but there is not yet a formal portal-native feedback collection surface for operators.
+
+- Started Phase 16 execution with a non-regression guard instead of changing promoted code first.
+- Added fixture-backed workbook parity coverage for the current `aplAprList/show` API-spec output:
+  - `web-ui-spec-unpacked-20260327/tests/test_api_workbook_validation.py`
+- Added a repo-root API-spec command surface for Phase 16:
+  - `scripts/docapi.py`
+  - `tests/test_phase16_primary_docapi_wrapper.py`
+- Verified the promoted surface can now run `docapi run` from the repository root without using `web-ui-spec-unpacked-20260327/` as the execution root.
+- Kept the implementation deliberately thin:
+  - the repo-root wrapper imports the existing snapshot runtime
+  - the tuned workbook generator/export/validation code path remains unchanged
+- Switched the batch/team planning layer to the same promoted operator surface:
+  - `skills/docapi-batch-runner/scripts/plan_docapi_batch.py` now emits repo-root `python scripts/docapi.py generate ...` commands
+  - `skills/docapi-batch-runner/SKILL.md` now treats the repo-root wrapper as the default execution surface and the snapshot as the reference runtime underneath
+  - `skills/docapi-batch-runner/tests/test_plan_docapi_batch.py` now locks that planner contract
+- Added a shared runtime/path bridge so Phase 16 no longer hardcodes snapshot and fixture paths in multiple places:
+  - `docapi_runtime_bridge.py`
+  - `scripts/docapi.py`
+  - `skills/docapi-batch-runner/scripts/plan_docapi_batch.py`
+  - `skills/docapi-batch-runner/scripts/validate_workbook_patterns.py`
+  - `skills/docapi-batch-runner/scripts/enrich_project_glossary.py`
+  - related tests now resolve repo root, snapshot root, and phase1 fixture root through the same bridge
+- Locked the current snapshot baseline across the sheets/cells most likely to regress during promotion:
+  - `表紙!C8`
+  - `APIシーケンス&DFD!C9:C16`, `A10`
+  - `リクエストAPIパラメーター!A8`, `B8`, `J8`, `L8`, `C12:H13`
+  - `レスポンスAPIパラメーター!A8`, `C13:L14`
+- Normalized `.planning/STATE.md` so the active milestone metadata now correctly points at `v0.4` and records Phase 16 as in progress behind the new parity gate.
+- Verification evidence for this slice:
+  - `python -m pytest tests/test_phase16_primary_docapi_wrapper.py web-ui-spec-unpacked-20260327/tests/test_api_workbook_validation.py -q`
+  - `python -m py_compile scripts/docapi.py`
+  - `python -m pytest skills/docapi-batch-runner/tests/test_plan_docapi_batch.py tests/test_phase16_primary_docapi_wrapper.py web-ui-spec-unpacked-20260327/tests/test_api_workbook_validation.py -q`
+  - `python -m py_compile skills/docapi-batch-runner/scripts/plan_docapi_batch.py scripts/docapi.py`
+  - `python -m pytest skills/docapi-batch-runner/tests/test_plan_docapi_batch.py skills/docapi-batch-runner/tests/test_validate_workbook_patterns.py skills/docapi-batch-runner/tests/test_enrich_project_glossary.py tests/test_phase16_primary_docapi_wrapper.py web-ui-spec-unpacked-20260327/tests/test_api_workbook_validation.py -q`
+  - `python -m py_compile docapi_runtime_bridge.py scripts/docapi.py skills/docapi-batch-runner/scripts/plan_docapi_batch.py skills/docapi-batch-runner/scripts/validate_workbook_patterns.py skills/docapi-batch-runner/scripts/enrich_project_glossary.py`
 
 - Started milestone `v0.4 Promotion & Historical Quality Intelligence`.
 - Reset the active planning surface for the next cycle:

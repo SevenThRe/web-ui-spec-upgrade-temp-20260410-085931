@@ -2,15 +2,241 @@
 
 ## Current State
 
+- Phase 30 Wave 1 is now complete:
+  - `.planning/phases/30-controlled-self-learning-upgrade-surface-for-docapi/30-01-SUMMARY.md`
+- `QUAL-05` is now implemented in the promoted repo-root runtime:
+  - strict proposal/runtime models: `scripts/learning_models.py`
+  - local SQLite registry and audit trail: `scripts/learning_registry.py`
+  - immutable snapshot promotion / activation / rollback: `scripts/learning_promotions.py`
+  - checked-in schemas: `schemas/learning/proposal-envelope.schema.json`, `schemas/learning/rule-pack-version.schema.json`
+  - explicit CLI verbs: `learning-submit`, `learning-list`, `learning-validate`, `learning-approve`, `learning-promote`, `learning-activate`, `learning-rollback`, `learning-list-active`
+- Active rule-pack alias metadata is now bootstrapped in the repo:
+  - `rule-packs/writer/active.json`
+  - `rule-packs/gate/active.json`
+- The next concrete action is no longer the full execute command. It is:
+  - execute Phase 30 Wave 2 / `30-02`
+  - keep scope on curated accepted-baseline family storage and automatic family resolution for `accepted-compare` and `gate`
+- Preserve the Wave 1 safety guarantees in later work:
+  - promotion alone must remain non-activating
+  - only explicit activate / rollback may rewrite `rule-packs/*/active.json`
+  - baseline-family work must stay separate from rule-pack mutation logic
+
+- Phase 30 research is now complete:
+  - `.planning/phases/30-controlled-self-learning-upgrade-surface-for-docapi/30-RESEARCH.md`
+- Phase 30 planning is now complete:
+  - `.planning/phases/30-controlled-self-learning-upgrade-surface-for-docapi/30-VALIDATION.md`
+  - `.planning/phases/30-controlled-self-learning-upgrade-surface-for-docapi/30-01-PLAN.md`
+  - `.planning/phases/30-controlled-self-learning-upgrade-surface-for-docapi/30-02-PLAN.md`
+- The next action is now concrete:
+  - run `/gsd-execute-phase 30`
+  - keep the implementation scope on governed rule-pack promotion and curated accepted-baseline families
+- Keep the Phase 30 boundary explicit:
+  - do not add portal-native feedback UI in this phase
+  - do not allow autonomous runtime/code mutation
+  - keep learning behind proposal/approval/promotion controls
+- The final planning gate passed with override:
+  - `0 blockers`
+  - `2 warnings`
+  - both warnings are file-density warnings on `30-01` and `30-02`
+  - if execution context pressure becomes a problem, split the plans before or during execution rather than relaxing the safety boundaries
+
+- Global Codex GSD was updated on 2026-04-09:
+  - from `1.25.1`
+  - to `1.34.2`
+  - install root: `C:\Users\ISI202502\.codex`
+- The update was a clean reinstall and backed up 4 locally modified GSD-managed files to:
+  - `C:\Users\ISI202502\.codex\gsd-local-patches\`
+- The saved local customizations were then reapplied selectively into the live `1.34.2` install:
+  - the active `plan-phase` / `execute-phase` skill files now use shell reads instead of `@path` resource loading
+  - the active `plan-phase` / `execute-phase` workflow files now again surface Codex-facing `$gsd-*` commands in user guidance
+- `C:\Users\ISI202502\.codex\gsd-local-patches\` was kept for reference and has not been deleted.
+- If a later GSD update overwrites these same files again, recheck the same 4 targets first:
+  - `C:\Users\ISI202502\.codex\skills\gsd-plan-phase\SKILL.md`
+  - `C:\Users\ISI202502\.codex\skills\gsd-execute-phase\SKILL.md`
+  - `C:\Users\ISI202502\.codex\get-shit-done\workflows\plan-phase.md`
+  - `C:\Users\ISI202502\.codex\get-shit-done\workflows\execute-phase.md`
+
+- The promoted `web-ui-spec/` package now has a real UI layout-generation path instead of only a sheet-renaming stub.
+- `web-ui-spec/scripts/generate_from_template.py` now writes:
+  - layout screen metadata
+  - initial-display blocks
+  - per-object definition rows for `種類`, `属性`, `動作`, `表示制御`, `API`, and `エラー`
+- The promoted UI smoke path is verified again:
+  - `python web-ui-spec/scripts/generate_from_template.py web-ui-spec/samples/comprehensive_sample.json -o tmp_harness_smoke.xlsx`
+  - `python web-ui-spec/scripts/validate_spec.py tmp_harness_smoke.xlsx`
+  - result: `status=pass`
+- Windows console execution for the UI generator no longer fails on `cp932` because the non-ASCII status markers were removed.
+- Unused blank `別紙-*` sheets are now pruned automatically when the config does not define appendices, so optional blank template sheets no longer create validation errors by themselves.
+- A dedicated regression test now exists at:
+  - `tests/test_ui_template_generation.py`
+- The clearest remaining maintainability problem in the promoted package is now `scripts/docapi_cli.py`:
+  - behavior is working
+  - structure is still too monolithic
+  - if the user wants API-code cleanup next, that file should be the first refactor target
+- The first safe cleanup slice against that CLI file is now complete:
+  - `scripts/docapi_cli_config.py`
+  - `scripts/docapi_cli_runs.py`
+  were extracted as helper modules
+- That cleanup thread has now advanced one more small step:
+  - `resolve_run_dir_for_gate(...)` is now delegated through `scripts/docapi_cli_runs.py`
+  - helper tests now cover both explicit run-dir selection and latest discovered run selection
+- Current cleanup boundary is still intentionally narrow:
+  - `scripts/docapi_cli.py` remains the entrypoint
+  - workbook generation logic was not changed
+  - API/UI template generators remain separate codepaths
+- Verified non-regression for this slice with:
+  - `python -m pytest tests/test_docapi_cli_helpers.py tests/test_docapi_generate_smoke.py tests/test_phase16_primary_docapi_wrapper.py -q`
+  - result: `16 passed`
+
+- The live operator app in `C:\Users\ISI202502\Desktop\docapi-tools\portal-web` has been simplified again after the earlier full-chain wiring work.
+- `/app` now follows the intended operator information hierarchy:
+  - left: task creation
+  - middle: queue/history
+  - right: current task with XLSX delivery as the primary surface
+- The no-workspace empty state is now explicitly handled:
+  - if `workspaces = 0`, the left panel no longer shows a broken-looking disabled select
+  - it switches to a setup state with the publish command and refresh guidance
+- Secondary operator features are still live but no longer dominate the page:
+  - progress is folded
+  - review / safe repair is folded
+  - feedback is folded
+  - technical attachments and timing metadata are folded
+- The relevant live files for this slice are:
+  - `C:\Users\ISI202502\Desktop\docapi-tools\portal-web\src\pages\AppPage.tsx`
+  - `C:\Users\ISI202502\Desktop\docapi-tools\portal-web\src\lib\i18n.ts`
+- Latest verification for this operator simplification slice:
+  - `npm run build` in `C:\Users\ISI202502\Desktop\docapi-tools\portal-web`
+  - `python -m pytest tests\test_docapi_portal.py -q` in `C:\Users\ISI202502\Desktop\docapi-tools`
+  - browser verification on `http://127.0.0.1:7790/app`
+- If the user continues this thread, the next useful frontend move is not new feature addition but further content tightening:
+  - shorten the create-task helper copy
+  - reduce the runtime brief copy
+  - decide whether expired but downloadable XLSX tasks should read as `Expired` or a more delivery-centric state label
+
+- The repo now has a first-class cleanup surface for iteration garbage:
+  - `python -m scripts.docapi_cli cleanup`
+  - underlying implementation: `scripts/workspace_cleanup.py`
+- The current cleanup policy is intentionally conservative:
+  - deletes root transient directories such as `tmp_*`, `.pytest_cache`, and `__pycache__`
+  - deletes timestamped raw run directories under `output/`
+  - can prune older versioned output directories such as `team_demo_*_<n>` while keeping the latest version
+  - can prune loose top-level output garbage such as one-off batch plan files and duplicate root-published workbooks when canonical structured copies already exist
+  - does not delete final artifact packages, retained screenshots, or the project glossary
+  - reports locked Windows files as `blocked` and continues instead of aborting
+- A real cleanup pass has already been executed in this workspace.
+  Current dry-run result for:
+  - `python -m scripts.docapi_cli cleanup --prune-versioned-output-dirs --json`
+  is now `candidate_count = 0`
+- A real loose-file cleanup pass has also been executed.
+  Current known blocked files are:
+  - `output/API設計書-外部データ取込(社員項目)-条件詳細読込.xlsx`
+  - `output/API設計書-外部データ取込(社員項目)-条件詳細読込_v2.xlsx`
+  These are duplicate root workbooks that still have canonical copies below structured output directories, but they were locked by another process during cleanup.
+
+- A formatting hotfix for the shared API parameter-sheet builder is now complete.
+- The repaired outputs are:
+  - `output/team_demo_configload_20260408_3/API設計書-外部データ取込(社員項目)-条件詳細読込.xlsx`
+  - `output/team_demo_show_20260408_2/API設計書-外部データ取込(社員項目)-表示.xlsx`
+- The repaired final artifact package is:
+  - `output/final_agent_team_artifact_20260408_v2/`
+  - summary: `output/final_agent_team_artifact_20260408_v2/FINAL-REPORT.md`
+  - manifest: `output/final_agent_team_artifact_20260408_v2/artifact-manifest.json`
+- The hotfix behavior is intentionally narrow:
+  - `scripts/generate_api_spec.py` no longer auto-loads `reference/22.API設計書-*.xlsx` as an implicit request/response sheet donor
+  - request/response parameter sheets now return to the tuned shared old-layout shape
+  - row 10 is cleared again, so the visible header is a single row on row 11 instead of the broken double-header state
+- Current gate state for the repaired package:
+  - workbook validation: `pass`
+  - review: `pass`
+  - approval gate: `pass`
+  - postcheck gate: `pass`
+  - accepted comparison: `review` for both flows because the current comparison baselines still expect the intermediate row-10 header layout
+
+- The live frontend execution track is now complete through Phases 26-29.
+- The authoritative product surface is the real SPA in `C:\Users\ISI202502\Desktop\docapi-tools\portal-web`, not the earlier `product-surface/` prototype thread.
+- The live homepage and operator app were verified through the real `docapi server` path:
+  - homepage screenshot: `output/phase29-homepage.png`
+  - operator app screenshot: `output/phase29-app.png`
+- The live frontend phase artifacts now exist on disk:
+  - `.planning/phases/26-live-product-homepage-implementation-in-the-real-frontend/26-01-SUMMARY.md`
+  - `.planning/phases/26-live-product-homepage-implementation-in-the-real-frontend/26-VERIFICATION.md`
+  - `.planning/phases/27-live-operator-app-refactor-in-the-production-routes/27-01-SUMMARY.md`
+  - `.planning/phases/27-live-operator-app-refactor-in-the-production-routes/27-VERIFICATION.md`
+  - `.planning/phases/28-production-design-system-and-bilingual-content-integration/28-01-SUMMARY.md`
+  - `.planning/phases/28-production-design-system-and-bilingual-content-integration/28-VERIFICATION.md`
+  - `.planning/phases/29-production-acceptance-cutover-and-removal-of-prototype-drift/29-01-SUMMARY.md`
+  - `.planning/phases/29-production-acceptance-cutover-and-removal-of-prototype-drift/29-VERIFICATION.md`
+- `ROADMAP.md`, `STATE.md`, `REQUIREMENTS.md`, and `harness/progress.md` now point future work at the shipped SPA instead of the prototype thread.
+- Remaining next action is milestone closeout if the user wants to archive v0.4; phase execution itself is no longer blocked.
+
 - Milestone `v0.4 Promotion & Historical Quality Intelligence` is now active.
-- The current execution entrypoint is Phase 16: `Promote API-spec tooling into the primary package`.
+- Phase 16 `Promote API-spec tooling into the primary package` is now complete and verified.
+- The requested autonomous window through Phase 20 is now complete:
+  - Phase 17 `Operator-facing batch workflow surface`
+  - Phase 18 `Feedback-driven hardening work item automation`
+  - Phase 19 `Historical accepted-workbook comparison`
+  - Phase 20 `Product-grade AI agent team and workflow specification`
+- The product-led correction thread has completed Phase 20: `Product-grade AI agent team and workflow specification`.
+- The appended product-surface thread is now also complete for Phases 21-25:
+  - `docs/product-surface-ia.md`
+  - `docs/product-language-system.md`
+  - `docs/product-surface-acceptance.md`
+  - `README.md`
+  - `product-surface/index.html`
+  - `product-surface/app/index.html`
+  - `product-surface/styles.css`
+  - `product-surface/main.js`
+- The product-surface prototype now proves:
+  - `/` is a flow-centric homepage with local-first trust framing
+  - `/app` is an operator workspace organized by workflow stage, queue, evidence, and next action
+  - English/Japanese paired terminology is normalized across both routes
+  - the prototype can be launched locally with `python -m http.server 4173 --directory product-surface`
 - `REQUIREMENTS.md`, `ROADMAP.md`, `PROJECT.md`, `MILESTONES.md`, and `STATE.md` now reflect the v0.4 planning scope.
-- Phase 16 already has context and a first executable plan:
+- Phase 16 now has full execution artifacts:
   - `.planning/phases/16-promote-api-spec-tooling-into-the-primary-package/16-CONTEXT.md`
   - `.planning/phases/16-promote-api-spec-tooling-into-the-primary-package/16-01-PLAN.md`
+  - `.planning/phases/16-promote-api-spec-tooling-into-the-primary-package/16-01-SUMMARY.md`
+  - `.planning/phases/16-promote-api-spec-tooling-into-the-primary-package/16-VERIFICATION.md`
+- Phase 20 now exists as the product-thread correction and is now executed:
+  - `.planning/phases/20-product-grade-ai-agent-team-and-workflow-specification/`
+  - `.planning/phases/20-product-grade-ai-agent-team-and-workflow-specification/20-01-PLAN.md`
+  - `.planning/phases/20-product-grade-ai-agent-team-and-workflow-specification/20-01-SUMMARY.md`
+  - this phase defines the product-grade AI team/workflow and the operator-facing feedback intake contract
+  - `docs/ai-team-product-spec.md` is now the canonical product contract
+- Phase 16 now also has a first execution guardrail:
+  - `web-ui-spec-unpacked-20260327/tests/test_api_workbook_validation.py` now locks the current `aplAprList/show` workbook cells before any primary-package promotion changes land.
+- Phase 16 also now has a repo-root primary command surface:
+  - `scripts/docapi.py` runs the current `docapi` flow from repo root while keeping the snapshot runtime as the underlying implementation.
+  - `tests/test_phase16_primary_docapi_wrapper.py` verifies the repo-root wrapper now prefers `scripts/docapi_cli.py` and can execute `docapi run` successfully against the Phase 1 fixture.
+- The batch/team layer now defaults to that same promoted operator surface:
+  - `skills/docapi-batch-runner/scripts/plan_docapi_batch.py` now emits repo-root `python scripts/docapi.py generate ...` commands
+  - `skills/docapi-batch-runner/tests/test_plan_docapi_batch.py` locks `execution_root = repo root` and the wrapper-based command template
+- Phase 17 promoted those batch capabilities into the main CLI:
+  - `docapi batch-plan`
+  - `docapi batch-execute`
+  - `docapi batch-status`
+  - `docapi batch-route`
+  - `docapi batch-summary`
+- Phase 18 promoted deterministic feedback hardening work items:
+  - `scripts/feedback_work_items.py`
+  - `docapi feedback-work`
+  - `docapi work-items`
+- Phase 19 promoted accepted baseline comparison into the main evidence path:
+  - `scripts/accepted_workbook_compare.py`
+  - `docapi accepted-compare`
+  - `docapi gate --accepted-baseline ...`
+  - `accepted_comparison.json`
+- Phase 16 now also has one shared runtime/path bridge:
+  - `docapi_runtime_bridge.py` is now the single place for repo-root, snapshot-root, phase1-fixture-root, and primary-wrapper command helpers
+  - `scripts/docapi.py`, batch planning, workbook-pattern validation, glossary enrichment, and related tests now use that bridge instead of each hardcoding snapshot paths
+- Phase 16 is now closed with explicit non-regression evidence:
+  - promoted runtime modules, configs, assets, and tests live in repo root
+  - `python -m py_compile ...` passed for the promoted runtime spine
+  - `python -m pytest tests\test_phase16_primary_docapi_wrapper.py tests\test_build_api_config_from_analysis.py tests\test_extract_project_glossary.py tests\test_api_workbook_validation.py tests\test_docapi_generate_smoke.py -q` passed with `23 passed`
 - GSD phases 10 and 11 are complete, and phases 12-15 are now also complete on disk.
 - `docs/ai-team-workflow.md` is the repository-level canonical AI team flow.
 - `docs/feedback-learning-loop.md` is the repository-level canonical feedback-hardening flow.
+- `docs/ai-team-product-spec.md` is now the canonical product-spec source that supersedes scattered workflow interpretation.
 - `.planning/milestones/v0.3-MILESTONE-AUDIT.md` records a passed milestone audit for v0.3.
 - v0.3 archive files and local git tag/commit now exist.
 - v0.4 was initialized directly from the current active scope in `PROJECT.md` without a separate research pass.
@@ -30,7 +256,7 @@
 - `web-ui-spec/` remains the primary domain package for UI-spec generation.
 - `docapi` now has two layers:
   - engineering-stage commands such as `scan`, `analyze`, `draft`, `generate`, `review`, `repair`
-  - user-facing commands `init`, `config`, `run`, `runs`, and `gate`
+  - user-facing commands `init`, `config`, `run`, `runs`, `gate`, the batch operator commands, and feedback/work-item tracking commands
 - Top-level `docapi --help` now presents a product-style entrypoint:
   - recommended user flow is shown first
   - command groups are separated into user-facing, advanced, and maintenance sections
@@ -105,6 +331,28 @@
   `A10` = client component,
   `C10` = API title,
   and step rows begin at 11.
+- The current promotion parity baseline for `aplAprList/show` is now explicitly locked in tests, including:
+  - `表紙!C8 = api/aplAprList/show`
+  - `APIシーケンス&DFD!C9 = aplAprList/show`
+  - `APIシーケンス&DFD!A10 = 呼出元画面`
+  - `APIシーケンス&DFD!C10 = API処理（申請詳細を表示する）`
+  - `APIシーケンス&DFD!C11 = POST /api/aplAprList/show`
+  - request/response parameter sheet key rows for `functionId`, `menuId`, `syainApplicationsList`, and `status`
+- The current promotion stance is intentionally conservative:
+  - operators can now invoke the flow from repo root
+  - batch planning now also targets that same repo-root surface
+  - runtime/path coupling is now centralized in one bridge instead of repeated in several scripts
+  - the tuned generator/export/validation semantics were preserved during promotion instead of being rewritten
+  - the unpacked snapshot remains available as a fallback/reference surface
+  - deeper promotion should only copy modules that are still too snapshot-coupled for later phase goals
+- Current product gap to keep in mind:
+  - feedback ingestion and classification exist as scripts
+  - there is still no formal portal-native feedback collection entrypoint for operators
+- Phase 20 froze that gap as a product contract boundary instead of solving it in the same phase.
+- The product-surface thread now implements that contract as a static prototype rather than leaving the homepage/operator experience as roadmap-only prose.
+- Render verification for the static routes was captured with Playwright screenshots:
+  - `tmp_homepage_v2.png`
+  - `tmp_app_v2.png`
 - The latest verified 社員項目 workbook is `output/API設計書-外部データ取込(社員項目)-表示.xlsx`, published from run dir `output/20260408-051305_post_api_gaibudatatorikomisyainkoumoku_show`.
 - That latest run remains fully script-driven. Evidence: `manifest.json` records `engine: heuristic` and `provider.name: none`, so the produced XLSX quality is currently coming from code/heuristics, not an active LLM provider.
 - A phase-1 dual-judge gate architecture now exists:
@@ -157,13 +405,24 @@
 - A real OpenAI-backed approval gate has now been verified on this machine without exporting `OPENAI_API_KEY`:
   - command: `python -m scripts.docapi_cli approve --run-dir C:\Users\ISI202502\Desktop\web-ui-spec-upgrade\output\20260408-054624_post_api_gaibudatatorikomisyainkoumoku_show --provider openai`
   - result: `status=review findings=1`
+- A controller-targeted `config/load` preview workbook now exists for review:
+  - raw run dir: `output/20260408-120658_post_api_gaibudatatorikomisyainkoumoku_config_load`
+  - raw workbook: `output/20260408-120658_post_api_gaibudatatorikomisyainkoumoku_config_load/api_spec.xlsx`
+  - refined workbook: `output/20260408-120658_post_api_gaibudatatorikomisyainkoumoku_config_load/api_spec_refined.xlsx`
+  - refined config: `output/20260408-120658_post_api_gaibudatatorikomisyainkoumoku_config_load/api_config_refined.json`
+- This `config/load` slice proved a current analyzer gap:
+  - structural export is stable
+  - workbook validation passes
+  - content auto-draft for dynamic-route controller families still over-collects unrelated request/response fields unless a human narrows the config
 
 ## Open Decisions
 
-- Whether Phase 16 should promote only the stable API-spec core, or also fold in some v0.3 repo-local orchestration helpers immediately.
-- Whether Phase 17 should present the operator-facing surface as a promoted CLI command family, a wrapper command, or a thin workflow shell over existing artifacts.
-- Whether Phase 18 should emit work items as JSON queue files, markdown todo artifacts, or both.
-- Whether Phase 19 should use a curated accepted-output registry first, or infer family baselines from directory conventions.
+- Whether the two remaining blocked root workbooks should be deleted automatically on the next cleanup run once the external file lock is gone, or whether root-published baseline workbooks should be preserved intentionally for operator convenience.
+- Whether to promote the repaired `final_agent_team_artifact_20260408_v2` workbook shape as the new accepted baseline for the `gaibuDataTorikomiSyainKoumoku` `show` and `config/load` family.
+- Whether accepted comparison should treat row-10 parameter-header drift as ignorable once the single-header row-11 layout is re-established as canonical.
+- Whether the next explicit slice should continue the live frontend phases 26-29 or return to deeper runtime/operator hardening.
+- Whether work-item tracking should later gain a portal-native queue surface instead of staying CLI/file-based.
+- Whether accepted baseline comparison should later use a curated family registry instead of explicit baseline workbook input.
 
 - Whether to promote API-spec tooling from `web-ui-spec-unpacked-20260327/` into the primary package.
 - Whether to install repo skills globally into `C:\Users\ISI202502\.codex\skills\`.
@@ -189,19 +448,30 @@
 - Whether heuristic analysis should later distinguish “backend project root” and “frontend discovery root” explicitly in function signatures instead of inferring a single `project` root.
 - Whether the same fail-fast policy should be extended beyond `gaibuDataTorikomi*/show` to other high-risk API families where a generic fallback workbook is worse than a hard error.
 - Whether additional concrete gaibudata variants (`gaibuDataTorikomiPayment`, `gaibuDataTorikomiSyugyoKinmu`, and future function IDs) should get further branch-specific narrowing instead of the current “shared specialized builder + per-branch pruning” level.
+- Whether `config/show|load|save` for `GaiBuDataTorikomiController` should get dedicated analyzer narrowing based on request DTO + called service method, so dynamic-route condition APIs stop inheriting broad family-level parameters.
+- A new active follow-up phase now exists in the milestone:
+  - Phase 30 `Controlled self-learning upgrade surface for docapi`
+  - directory: `.planning/phases/30-controlled-self-learning-upgrade-surface-for-docapi/`
+  - immediate next action: `/gsd-plan-phase 30`
 
 ## Resume Checklist
 
 1. Run `powershell -File scripts/init-harness.ps1`
 2. Read `harness/progress.md`
 3. Read `.planning/PROJECT.md`, `.planning/REQUIREMENTS.md`, and `.planning/ROADMAP.md`
-4. Start with `Phase 16: Promote API-spec tooling into the primary package`
-5. Read `.planning/phases/16-promote-api-spec-tooling-into-the-primary-package/16-CONTEXT.md`
-6. Read `.planning/phases/16-promote-api-spec-tooling-into-the-primary-package/16-01-PLAN.md`
-7. Pick one track from `harness/feature-list.json`
-8. Verify whether the next task should stay in repo-local `skills/docapi-batch-runner/` or promote selected snapshot files into the primary package
-9. If continuing CLI productization, build on the published public repo `https://github.com/SevenThRe/docapi-tools`; the current public baseline is release `v0.1.1`
-10. If continuing multi-API throughput or quality hardening, start from `skills/docapi-batch-runner/SKILL.md`, then use:
+4. Read the Phase 16-19 summaries and verifications to preserve the current operator/runtime boundary:
+   - `.planning/phases/16-promote-api-spec-tooling-into-the-primary-package/16-01-SUMMARY.md`
+   - `.planning/phases/16-promote-api-spec-tooling-into-the-primary-package/16-VERIFICATION.md`
+   - `.planning/phases/17-operator-facing-batch-workflow-surface/17-01-SUMMARY.md`
+   - `.planning/phases/17-operator-facing-batch-workflow-surface/17-VERIFICATION.md`
+   - `.planning/phases/18-feedback-driven-hardening-work-item-automation/18-01-SUMMARY.md`
+   - `.planning/phases/18-feedback-driven-hardening-work-item-automation/18-VERIFICATION.md`
+   - `.planning/phases/19-historical-accepted-workbook-comparison/19-01-SUMMARY.md`
+   - `.planning/phases/19-historical-accepted-workbook-comparison/19-VERIFICATION.md`
+5. Pick one track from `harness/feature-list.json`
+6. Read `docs/ai-team-product-spec.md`, `docs/product-surface-ia.md`, and `docs/product-language-system.md` before changing operator surface, feedback automation, historical comparison, or later product-surface behavior, and treat them as the canonical product contract + UX references
+7. If continuing CLI productization, build on the published public repo `https://github.com/SevenThRe/docapi-tools`; the current public baseline is release `v0.1.1`
+8. If continuing multi-API throughput or quality hardening, start from `skills/docapi-batch-runner/SKILL.md`, then use:
    - `skills/docapi-batch-runner/references/ai-team-role-contracts.md`
    - `skills/docapi-batch-runner/references/batch-control-plane.md`
    - `skills/docapi-batch-runner/references/stage-owned-workflow.md`
@@ -209,10 +479,10 @@
    - `skills/docapi-batch-runner/references/glossary-enrichment.md`
    - `docs/ai-team-workflow.md`
    - `docs/feedback-learning-loop.md`
-11. If the next step is feedback-driven hardening, inspect the verified example artifacts:
+9. If the next step is feedback-driven hardening, inspect the verified example artifacts:
    - `tmp_cli_runs/phase11-feedback-record.json`
    - `tmp_cli_runs/phase11-feedback-classification.json`
-12. If the next step is v0.3 follow-up validation, inspect:
+10. If the next step is v0.3 follow-up validation, inspect:
    - `tmp_cli_runs/phase9/batch-control-plane.json`
    - `tmp_cli_runs/phase9/batch-stage-workflow.json`
    - `tmp_cli_runs/phase14/multi-pattern-validation.json`
