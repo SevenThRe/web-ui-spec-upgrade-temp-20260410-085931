@@ -1,0 +1,115 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "family_id": {
+      "minLength": 1,
+      "title": "Family Id",
+      "type": "string"
+    },
+    "entry_revision": {
+      "minimum": 1,
+      "title": "Entry Revision",
+      "type": "integer"
+    },
+    "baseline_id": {
+      "minLength": 1,
+      "title": "Baseline Id",
+      "type": "string"
+    },
+    "sha256": {
+      "maxLength": 64,
+      "minLength": 64,
+      "title": "Sha256",
+      "type": "string"
+    },
+    "source_run_dir": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Source Run Dir"
+    },
+    "source_workbook_path": {
+      "title": "Source Workbook Path",
+      "type": "string"
+    },
+    "copied_workbook_path": {
+      "title": "Copied Workbook Path",
+      "type": "string"
+    },
+    "accepted_by": {
+      "minLength": 1,
+      "title": "Accepted By",
+      "type": "string"
+    },
+    "accepted_at": {
+      "minLength": 1,
+      "title": "Accepted At",
+      "type": "string"
+    },
+    "acceptance_reason": {
+      "minLength": 1,
+      "title": "Acceptance Reason",
+      "type": "string"
+    },
+    "source_artifact_kind": {
+      "minLength": 1,
+      "title": "Source Artifact Kind",
+      "type": "string"
+    },
+    "approved": {
+      "title": "Approved",
+      "type": "boolean"
+    },
+    "resolution_enabled": {
+      "default": true,
+      "title": "Resolution Enabled",
+      "type": "boolean"
+    },
+    "proposal_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Proposal Id"
+    },
+    "work_item_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Work Item Id"
+    }
+  },
+  "required": [
+    "family_id",
+    "entry_revision",
+    "baseline_id",
+    "sha256",
+    "source_workbook_path",
+    "copied_workbook_path",
+    "accepted_by",
+    "accepted_at",
+    "acceptance_reason",
+    "source_artifact_kind",
+    "approved"
+  ],
+  "title": "BaselineFamilyEntry",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}
