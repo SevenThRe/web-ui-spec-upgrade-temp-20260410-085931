@@ -27,6 +27,8 @@ from openpyxl import load_workbook
 from openpyxl.styles import Font, Alignment, Border, Side, PatternFill
 from openpyxl.utils import get_column_letter, column_index_from_string
 
+from docgraph_contract import compile_doc_contract
+
 
 # ============================================================================
 # プロトタイプ行マッピング（template_clean.xlsx の行番号）
@@ -635,8 +637,9 @@ class TemplateGenerator:
             if isinstance(value, dict):
                 api_name = value.get("name") or value.get("id") or ""
                 api_id = value.get("id")
-                if api_name and api_id and api_id not in api_name:
-                    value = f"{api_name}(id:{api_id})"
+                api_id_text = str(api_id) if api_id not in (None, "") else ""
+                if api_name and api_id_text and api_id_text not in str(api_name):
+                    value = f"{api_name}(id:{api_id_text})"
                 else:
                     value = api_name
             lines.append({"label": "API" if idx == 0 else None, "value": value})
@@ -1302,6 +1305,8 @@ def main():
                         help="出力ファイルパス (デフォルト: output.xlsx)")
     parser.add_argument("-t", "--template", default=None,
                         help="テンプレートファイルのパス（省略時は自動検索）")
+    parser.add_argument("--emit-compiled-json", default=None,
+                        help="正規化した doc contract を JSON 出力するパス")
     args = parser.parse_args()
 
     config_path = Path(args.config)
@@ -1310,7 +1315,14 @@ def main():
         sys.exit(1)
 
     with open(config_path, encoding="utf-8") as f:
-        config = json.load(f)
+        raw_config = json.load(f)
+
+    config = compile_doc_contract(raw_config)
+
+    if args.emit_compiled_json:
+        compiled_path = Path(args.emit_compiled_json)
+        compiled_path.parent.mkdir(parents=True, exist_ok=True)
+        compiled_path.write_text(json.dumps(config, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     gen = TemplateGenerator(config, template_path=args.template)
     gen.generate(args.output)

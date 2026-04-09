@@ -1,6 +1,90 @@
 # Harness Progress
 
+## 2026-04-10
+
+- Started the first `docgraph` contract layer so workbook generation no longer consumes raw config directly.
+- Added new canonical contract tooling under `web-ui-spec/scripts/`:
+  - `docgraph_contract.py`
+  - `compile_doc_contract.py`
+- Added the first schema artifact for the compiled workbook contract:
+  - `web-ui-spec/schemas/doc-contract.schema.json`
+- `web-ui-spec/scripts/generate_from_template.py` now compiles raw config into a normalized doc contract before writing any workbook content.
+- Current docgraph contract behavior:
+  - infers missing `cover.function_name` / `cover.function_id`
+  - infers missing `overview.description`, `overview.screens`, and `overview.flow_description`
+  - infers missing `screen_layouts`
+  - normalizes `processing.apis` and `component_contract`
+  - auto-links layout objects to processing APIs when `action_number` / object number matches
+  - emits `docgraph` and `prompt_context` sections for downstream AI/stability work
+- Added regression coverage for the new contract compiler:
+  - `tests/test_docgraph_contract.py`
+  - verifies sparse standard config compilation
+  - verifies generation from sparse raw config succeeds through the compiled contract path
+- Verification evidence for this docgraph compiler slice:
+  - `python -m py_compile web-ui-spec/scripts/docgraph_contract.py web-ui-spec/scripts/compile_doc_contract.py web-ui-spec/scripts/generate_from_template.py tests/test_docgraph_contract.py`
+  - `python -m pytest tests/test_docgraph_contract.py tests/test_component_contract_analysis.py tests/test_component_template_generation.py tests/test_component_spec_validation.py tests/test_ui_template_generation.py -q`
+  - result: `11 passed`
+  - `python web-ui-spec/scripts/generate_from_template.py web-ui-spec/samples/sample_config.json -o tmp_harness_smoke.xlsx --emit-compiled-json tmp_harness_smoke_contract.json`
+  - `python web-ui-spec/scripts/validate_spec.py tmp_harness_smoke.xlsx`
+  - `python web-ui-spec/scripts/compile_doc_contract.py tmp_sparse_docgraph_config.json -o tmp_sparse_docgraph_contract.json`
+
+- Continued the `validation-gate` lane to add a graphified quality layer for workbook validation instead of only cell-by-cell checks.
+- `web-ui-spec/scripts/analyze_code.py` now emits a `graphify` section for both standard analysis and shared-component analysis:
+  - component graphs include component / prop / event / usage-line / alias nodes
+  - standard graphs include discovered file / API call / request-param / response-param nodes
+  - the output now carries node and edge summaries that downstream validators can consume deterministically
+- `web-ui-spec/scripts/validate_spec.py` now builds workbook graphs and uses them to detect disconnected workbook contracts:
+  - standard-mode `内部-処理詳細` now fails when an API block is missing its API name
+  - standard-mode `内部-処理詳細` now warns when request or response parameter rows are missing from an API block
+  - standard-mode processing actions now error if they point at a layout object number that does not exist
+  - component-mode validation now checks usage-example `:props` / `@events` against workbook declarations and, when available, code analysis
+  - component-mode usage validation now accepts drift-style aliases such as `repeatDrag` vs `repeatDragFlag` through normalized/alias graph resolution
+  - validation JSON now reports `graphify.workbook` and `graphify.analysis` summaries
+- Extended regression coverage:
+  - `tests/test_component_contract_analysis.py` now locks the presence of `graphify` output and alias edges
+  - `tests/test_component_spec_validation.py` now fails when usage examples reference an unknown prop
+  - `tests/test_ui_template_generation.py` now fails when a processing API name cell is cleared
+- Verification evidence for this graphify hardening slice:
+  - `powershell -File C:\Users\ISI202502\.codex\scripts\skills-routing-audit.ps1`
+  - `powershell -File scripts/init-harness.ps1`
+  - `python -m py_compile web-ui-spec/scripts/analyze_code.py web-ui-spec/scripts/validate_spec.py tests/test_component_contract_analysis.py tests/test_component_spec_validation.py tests/test_ui_template_generation.py`
+  - `python -m pytest tests/test_component_contract_analysis.py tests/test_component_spec_validation.py tests/test_ui_template_generation.py -q`
+  - result: `7 passed`
+  - `python web-ui-spec/scripts/generate_from_template.py web-ui-spec/samples/sample_config.json -o tmp_harness_smoke.xlsx`
+  - `python web-ui-spec/scripts/validate_spec.py tmp_harness_smoke.xlsx`
+  - `python web-ui-spec/scripts/analyze_code.py --component-file tests/fixtures/components/itembox.vue --component-id itemBox -o tmp_component_graphify_analysis.json`
+  - `python web-ui-spec/scripts/generate_from_template.py web-ui-spec/samples/component_itembox_sample.json -o tmp_component_graphify.xlsx`
+  - `python web-ui-spec/scripts/validate_spec.py tmp_component_graphify.xlsx --analysis-json tmp_component_graphify_analysis.json`
+  - `git diff --check -- web-ui-spec/scripts/analyze_code.py web-ui-spec/scripts/validate_spec.py tests/test_component_contract_analysis.py tests/test_component_spec_validation.py tests/test_ui_template_generation.py`
+
 ## 2026-04-09
+
+- Added a repo-grounded DocAPI architecture explainer for operator handoff and technical onboarding:
+  - `docs/docapi-technical-roadmap.md`
+- The new document freezes the current runtime shape into one readable path:
+  - package/entrypoints (`docapi` CLI + `docapi server` portal)
+  - shared backend orchestration via `discover_scan_candidates()` + `run_generate_pipeline()`
+  - scan -> analysis -> `api_config.json` -> workbook export -> workbook validation -> gate/review/repair/baseline/feedback loop
+  - portal worker model (`PortalRuntime` + `PortalStore`) and SQLite-backed task/artifact/feedback persistence
+  - current product evolution path from deterministic generator to operator surface and learning loop
+- Verification evidence for this documentation slice:
+  - `powershell -File scripts/init-harness.ps1`
+  - `Get-Content README.md`
+  - `Get-Content pyproject.toml`
+  - `Get-Content scripts/docapi_cli.py`
+  - `Get-Content scripts/docapi_service_layer.py`
+  - `Get-Content scripts/docapi_portal.py`
+  - `Get-Content scripts/docapi_portal_store.py`
+  - `Get-Content scripts/extract_api_inventory.py`
+  - `Get-Content scripts/analyze_code.py`
+  - `Get-Content scripts/build_api_config_from_analysis.py`
+  - `Get-Content scripts/export_api_spec.py`
+  - `Get-Content scripts/generate_api_spec.py`
+  - `Get-Content scripts/validate_api_workbook.py`
+  - `Get-Content scripts/api_gate.py`
+  - `Get-Content docs/ai-team-product-spec.md`
+  - `Get-Content tests/test_docapi_portal.py`
+  - `git diff --check -- docs/docapi-technical-roadmap.md harness/progress.md harness/session-handoff.md`
 
 - Completed managed-surface physical convergence for the DocAPI mirrors:
   - `scripts/docapi_live_sync.ps1` now supports `-PurgeExtras`, but only within manifest-managed destination trees under the declared target root

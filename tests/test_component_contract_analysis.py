@@ -63,6 +63,10 @@ def test_component_analysis_emits_contract_and_helper_hints(tmp_path: Path) -> N
 
     drift = payload["drift_candidates"]
     assert any(item["workbook_name"] == "repeatDrag" and item["code_name"] == "repeatDragFlag" for item in drift)
+    graphify = payload["graphify"]
+    assert graphify["summary"]["node_count"] > 0
+    assert graphify["summary"]["by_type"]["component_prop"] >= len(prop_names)
+    assert any(edge["type"] == "aliases_prop" for edge in graphify["edges"])
 
 
 def test_component_sample_locks_shared_component_surface() -> None:

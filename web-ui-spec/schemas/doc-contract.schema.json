@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "UISpecDocContract",
+  "type": "object",
+  "required": ["cover", "overview", "screens", "screen_layouts", "docgraph", "prompt_context"],
+  "properties": {
+    "cover": {
+      "type": "object",
+      "required": ["function_name", "function_id", "create_date", "update_date"],
+      "properties": {
+        "company": { "type": "string" },
+        "project": { "type": "string" },
+        "system": { "type": "string" },
+        "function_name": { "type": "string" },
+        "function_id": { "type": "string" },
+        "author": { "type": "string" },
+        "create_date": { "type": "string" },
+        "update_date": { "type": "string" },
+        "update_author": { "type": "string" },
+        "mode": { "type": "string", "enum": ["ui_feature", "shared_component"] }
+      }
+    },
+    "overview": {
+      "type": "object",
+      "required": ["description", "screens", "flow_description"],
+      "properties": {
+        "description": { "type": "string" },
+        "flow_description": { "type": "string" },
+        "screens": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "descriptions"],
+            "properties": {
+              "name": { "type": "string" },
+              "descriptions": {
+                "type": "array",
+                "items": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "screens": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "objects"],
+        "properties": {
+          "name": { "type": "string" },
+          "objects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["no", "name", "type", "actions"],
+              "properties": {
+                "no": {},
+                "name": { "type": "string" },
+                "type": { "type": "string" },
+                "attributes": { "type": "array", "items": { "type": "string" } },
+                "actions": { "type": "array", "items": { "type": "string" } },
+                "display_controls": { "type": "array", "items": { "type": "string" } },
+                "apis": { "type": "array" },
+                "error_definitions": { "type": "array" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "screen_layouts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["template_sheet", "output_name"],
+        "properties": {
+          "template_sheet": { "type": "string" },
+          "output_name": { "type": "string" }
+        }
+      }
+    },
+    "processing": {
+      "type": "object",
+      "properties": {
+        "component_name": { "type": "string" },
+        "apis": { "type": "array" }
+      }
+    },
+    "component_contract": {
+      "type": "object",
+      "properties": {
+        "mode": { "type": "string", "const": "shared_component" },
+        "component_id": { "type": "string" },
+        "component_name": { "type": "string" },
+        "summary": { "type": "string" },
+        "props": { "type": "array" },
+        "events": { "type": "array" }
+      }
+    },
+    "docgraph": {
+      "type": "object",
+      "required": ["nodes", "edges", "summary"],
+      "properties": {
+        "nodes": { "type": "array" },
+        "edges": { "type": "array" },
+        "summary": {
+          "type": "object",
+          "required": ["node_count", "edge_count", "by_type"],
+          "properties": {
+            "node_count": { "type": "integer" },
+            "edge_count": { "type": "integer" },
+            "by_type": { "type": "object" }
+          }
+        }
+      }
+    },
+    "prompt_context": {
+      "type": "object",
+      "required": ["feature_name", "feature_id", "mode", "quality_focus"],
+      "properties": {
+        "feature_name": { "type": "string" },
+        "feature_id": { "type": "string" },
+        "mode": { "type": "string" },
+        "overview_description": { "type": "string" },
+        "screen_names": { "type": "array", "items": { "type": "string" } },
+        "quality_focus": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

@@ -40,6 +40,8 @@ DOCBLOCK_PROPERTY_PATTERN = re.compile(r'@property\s+(\w+)\s+(.+)')
 COMPONENT_NAME_PATTERN = re.compile(r'name\s*:\s*["\']([^"\']+)["\']')
 HEADER_SUMMARY_PATTERN = re.compile(r'機能要約\s*:\s*(.+)')
 EMIT_USAGE_PATTERN = re.compile(r'emit\s*\(\s*["\']([^"\']+)["\']\s*(?:,\s*(.*?))?\)', re.DOTALL)
+USAGE_PROP_PATTERN = re.compile(r':([A-Za-z_]\w*)\s*=')
+USAGE_EVENT_PATTERN = re.compile(r'@([A-Za-z_]\w*)\s*=')
 KNOWN_COMPONENT_HELPERS = {
     "getItemBgType": "項目グループ区分・マルチ項目・タイル区分に応じた背景色種別を決定する",
     "widthBoxes": "12分割の配置状態を算出し、利用可否と色分けを決定する",
@@ -674,6 +676,134 @@ def _build_llm_context_priority(xmls: List[Path], mappers: List[Path], services:
     return sorted(items, key=lambda item: item["priority"])
 
 
+def _graphify_result(result: Dict) -> Dict:
+    nodes: List[Dict] = []
+    edges: List[Dict] = []
+    seen_nodes = set()
+    seen_edges = set()
+
+    def add_node(node_id: str, node_type: str, label: str, **extra) -> None:
+        key = (node_id, node_type)
+        if key in seen_nodes:
+            return
+        seen_nodes.add(key)
+        payload = {"id": node_id, "type": node_type, "label": label}
+        payload.update(extra)
+        nodes.append(payload)
+
+    def add_edge(source: str, target: str, edge_type: str, **extra) -> None:
+        key = (source, target, edge_type)
+        if key in seen_edges:
+            return
+        seen_edges.add(key)
+        payload = {"from": source, "to": target, "type": edge_type}
+        payload.update(extra)
+        edges.append(payload)
+
+    if "component_contract" in result:
+        contract = result.get("component_contract", {}) or {}
+        component_id = contract.get("component_id") or "component"
+        component_node = f"component:{component_id}"
+        add_node(component_node, "component", component_id, mode=contract.get("mode", "shared_component"))
+
+        for prop in contract.get("props", []):
+            prop_name = prop.get("name", "")
+            if not prop_name:
+                continue
+            prop_node = f"component_prop:{prop_name}"
+            add_node(prop_node, "component_prop", prop_name)
+            add_edge(component_node, prop_node, "declares_prop")
+
+        for event in contract.get("events", []):
+            event_name = event.get("name", "")
+            if not event_name:
+                continue
+            event_node = f"component_event:{event_name}"
+            add_node(event_node, "component_event", event_name)
+            add_edge(component_node, event_node, "declares_event")
+
+        usage_lines = (contract.get("usage_example", {}) or {}).get("lines", [])
+        for index, line in enumerate(usage_lines, start=1):
+            usage_node = f"usage_line:{index}"
+            add_node(usage_node, "usage_line", str(line), row=index)
+            add_edge(component_node, usage_node, "documents_usage_line")
+
+            for prop_name in USAGE_PROP_PATTERN.findall(str(line)):
+                usage_prop_node = f"usage_prop:{prop_name}"
+                add_node(usage_prop_node, "usage_prop", prop_name)
+                add_edge(usage_node, usage_prop_node, "binds_prop")
+                add_edge(usage_prop_node, f"component_prop:{prop_name}", "references_prop")
+
+            for event_name in USAGE_EVENT_PATTERN.findall(str(line)):
+                usage_event_node = f"usage_event:{event_name}"
+                add_node(usage_event_node, "usage_event", event_name)
+                add_edge(usage_node, usage_event_node, "subscribes_event")
+                add_edge(usage_event_node, f"component_event:{event_name}", "references_event")
+
+        for candidate in result.get("drift_candidates", []):
+            workbook_name = candidate.get("workbook_name")
+            code_name = candidate.get("code_name")
+            if not workbook_name or not code_name:
+                continue
+            alias_node = f"prop_alias:{workbook_name}"
+            prop_node = f"component_prop:{code_name}"
+            add_node(alias_node, "prop_alias", workbook_name)
+            add_edge(alias_node, prop_node, "aliases_prop", reason=candidate.get("reason", ""))
+    else:
+        for bucket, paths in (result.get("discovered_files", {}) or {}).items():
+            for raw_path in paths:
+                path = str(raw_path)
+                file_node = f"file:{path}"
+                add_node(file_node, "file", Path(path).name, bucket=bucket, path=path)
+
+        for api_call in result.get("api_calls", []):
+            method = api_call.get("method", "GET")
+            url = api_call.get("url", "")
+            api_node = f"api_call:{method}:{url}"
+            add_node(api_node, "api_call", f"{method} {url}", method=method, url=url)
+
+            source_file = api_call.get("source_file")
+            if source_file:
+                add_edge(f"file:{source_file}", api_node, "issues_api_call")
+
+            for key in api_call.get("request_keys_vue", []):
+                param_node = f"request_param:{key}"
+                add_node(param_node, "request_param", key)
+                add_edge(api_node, param_node, "requires_request_param")
+
+            for key in api_call.get("response_keys_vue", []):
+                param_node = f"response_param:{key}"
+                add_node(param_node, "response_param", key)
+                add_edge(api_node, param_node, "returns_response_param")
+
+        for param in result.get("request_params", []):
+            param_name = param.get("name", "")
+            if not param_name:
+                continue
+            add_node(f"request_param:{param_name}", "request_param", param_name)
+
+        for param in result.get("response_params", []):
+            param_name = param.get("name", "")
+            if not param_name:
+                continue
+            add_node(f"response_param:{param_name}", "response_param", param_name)
+
+    by_type: Dict[str, int] = {}
+    for node in nodes:
+        by_type[node["type"]] = by_type.get(node["type"], 0) + 1
+
+    result["graphify"] = {
+        "nodes": nodes,
+        "edges": edges,
+        "summary": {
+            "node_count": len(nodes),
+            "edge_count": len(edges),
+            "by_type": by_type,
+        },
+    }
+    return result
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Spring Boot + Vue analysis tool for UI-spec generation")
     parser.add_argument("--project", help="プロジェクトルートディレクトリ")
@@ -699,6 +829,8 @@ def main() -> int:
             print("エラー: --feature または --url のどちらかを指定してください", file=sys.stderr)
             return 1
         result = analyze_feature(args.project, args.feature) if args.feature else analyze_by_url(args.project, args.url)
+
+    result = _graphify_result(result)
 
     with open(args.output, "w", encoding="utf-8") as handle:
         json.dump(result, handle, ensure_ascii=False, indent=2)

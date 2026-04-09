@@ -2,6 +2,56 @@
 
 ## Current State
 
+- The first `docgraph` contract layer now exists for UI-spec workbook generation:
+  - `web-ui-spec/scripts/docgraph_contract.py`
+  - `web-ui-spec/scripts/compile_doc_contract.py`
+  - schema artifact: `web-ui-spec/schemas/doc-contract.schema.json`
+- `web-ui-spec/scripts/generate_from_template.py` no longer writes from raw config directly; it first compiles a normalized doc contract.
+- Current docgraph compile guarantees:
+  - missing `cover.function_name` / `cover.function_id` are inferred
+  - missing `overview.description`, `overview.screens`, and `overview.flow_description` are inferred
+  - missing `screen_layouts` are synthesized
+  - `processing.apis` and `component_contract` are normalized
+  - screen objects inherit API links from matching processing actions when possible
+  - compiled output now carries both `docgraph` and `prompt_context`
+- New regression coverage for this path:
+  - `tests/test_docgraph_contract.py`
+  - current combined targeted suite result: `11 passed`
+- Latest verification evidence for the docgraph compiler slice:
+  - `python -m py_compile web-ui-spec/scripts/docgraph_contract.py web-ui-spec/scripts/compile_doc_contract.py web-ui-spec/scripts/generate_from_template.py tests/test_docgraph_contract.py`
+  - `python -m pytest tests/test_docgraph_contract.py tests/test_component_contract_analysis.py tests/test_component_template_generation.py tests/test_component_spec_validation.py tests/test_ui_template_generation.py -q`
+  - `python web-ui-spec/scripts/generate_from_template.py web-ui-spec/samples/sample_config.json -o tmp_harness_smoke.xlsx --emit-compiled-json tmp_harness_smoke_contract.json`
+  - `python web-ui-spec/scripts/validate_spec.py tmp_harness_smoke.xlsx`
+  - `python web-ui-spec/scripts/compile_doc_contract.py tmp_sparse_docgraph_config.json -o tmp_sparse_docgraph_contract.json`
+
+- The workbook validation surface has a new graphified quality layer in the promoted `web-ui-spec` path:
+  - `web-ui-spec/scripts/analyze_code.py` now emits `graphify` nodes/edges/summaries for both shared-component and standard analysis output
+  - `web-ui-spec/scripts/validate_spec.py` now builds workbook graphs and reports `graphify.workbook` / `graphify.analysis`
+  - standard-mode validation now catches missing processing API names and disconnected processing object numbers
+  - component-mode validation now checks usage-example `:props` / `@events` against workbook declarations and optional code analysis, with alias support for known drift such as `repeatDrag` vs `repeatDragFlag`
+- The new regression locks for this graphify slice are:
+  - `tests/test_component_contract_analysis.py`
+  - `tests/test_component_spec_validation.py`
+  - `tests/test_ui_template_generation.py`
+- Latest verification evidence for the graphify hardening slice:
+  - `python -m py_compile web-ui-spec/scripts/analyze_code.py web-ui-spec/scripts/validate_spec.py tests/test_component_contract_analysis.py tests/test_component_spec_validation.py tests/test_ui_template_generation.py`
+  - `python -m pytest tests/test_component_contract_analysis.py tests/test_component_spec_validation.py tests/test_ui_template_generation.py -q`
+  - result: `7 passed`
+  - `python web-ui-spec/scripts/generate_from_template.py web-ui-spec/samples/sample_config.json -o tmp_harness_smoke.xlsx`
+  - `python web-ui-spec/scripts/validate_spec.py tmp_harness_smoke.xlsx`
+  - `python web-ui-spec/scripts/analyze_code.py --component-file tests/fixtures/components/itembox.vue --component-id itemBox -o tmp_component_graphify_analysis.json`
+  - `python web-ui-spec/scripts/generate_from_template.py web-ui-spec/samples/component_itembox_sample.json -o tmp_component_graphify.xlsx`
+  - `python web-ui-spec/scripts/validate_spec.py tmp_component_graphify.xlsx --analysis-json tmp_component_graphify_analysis.json`
+  - `git diff --check -- web-ui-spec/scripts/analyze_code.py web-ui-spec/scripts/validate_spec.py tests/test_component_contract_analysis.py tests/test_component_spec_validation.py tests/test_ui_template_generation.py`
+
+- A new repo-grounded DocAPI architecture explainer now exists at:
+  - `docs/docapi-technical-roadmap.md`
+- That document is the fastest current entrypoint when someone asks:
+  - what `docapi` actually is
+  - how CLI and portal share the same backend
+  - what the real run-dir / artifact-centered execution model is
+  - which layers own scan, analysis, config build, export, validation, gate, review, repair, and feedback
+
 - This repository is now the canonical DocAPI source and the two managed mirrors are physically converged, not just logically aligned:
   - `C:\Users\ISI202502\Desktop\docapi-tools`
   - `C:\Users\ISI202502\.docapi\runtime\Lib\site-packages`
@@ -632,8 +682,10 @@
    - `reference/21.UI設計書-共通部品(項目表示ボックス).xlsx`
    - `E:\WorkSpace\socia2026\front\front\src\view\components\itembox.vue`
 7. Read `docs/ai-team-product-spec.md`, `docs/product-surface-ia.md`, and `docs/product-language-system.md` before changing operator surface, feedback automation, historical comparison, or later product-surface behavior, and treat them as the canonical product contract + UX references
-8. If continuing CLI productization, build on the published public repo `https://github.com/SevenThRe/docapi-tools`; the current public baseline is release `v0.1.1`
-9. If continuing multi-API throughput or quality hardening, start from `skills/docapi-batch-runner/SKILL.md`, then use:
+8. If the task is “explain how DocAPI works today”, read:
+   - `docs/docapi-technical-roadmap.md`
+9. If continuing CLI productization, build on the published public repo `https://github.com/SevenThRe/docapi-tools`; the current public baseline is release `v0.1.1`
+10. If continuing multi-API throughput or quality hardening, start from `skills/docapi-batch-runner/SKILL.md`, then use:
    - `skills/docapi-batch-runner/references/ai-team-role-contracts.md`
    - `skills/docapi-batch-runner/references/batch-control-plane.md`
    - `skills/docapi-batch-runner/references/stage-owned-workflow.md`
@@ -641,10 +693,10 @@
    - `skills/docapi-batch-runner/references/glossary-enrichment.md`
    - `docs/ai-team-workflow.md`
    - `docs/feedback-learning-loop.md`
-10. If the next step is feedback-driven hardening, inspect the verified example artifacts:
+11. If the next step is feedback-driven hardening, inspect the verified example artifacts:
    - `tmp_cli_runs/phase11-feedback-record.json`
    - `tmp_cli_runs/phase11-feedback-classification.json`
-11. If the next step is v0.3 follow-up validation, inspect:
+12. If the next step is v0.3 follow-up validation, inspect:
    - `tmp_cli_runs/phase9/batch-control-plane.json`
    - `tmp_cli_runs/phase9/batch-stage-workflow.json`
    - `tmp_cli_runs/phase14/multi-pattern-validation.json`
