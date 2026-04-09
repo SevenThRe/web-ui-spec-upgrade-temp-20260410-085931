@@ -101,6 +101,8 @@ ROOT_EPILOG = """User-facing commands:
   learning-activate    Update active alias metadata for a promoted proposal
   learning-rollback    Restore a prior promoted revision for a family/global target
   learning-list-active Inspect current active rule-pack aliases
+  baseline-adopt       Copy an approved accepted workbook into curated family storage
+  baseline-list        Inspect curated accepted-baseline families
   feedback-work  Open durable hardening work items from classified feedback
   work-items     Inspect or update queued hardening work items
 
@@ -131,6 +133,8 @@ USER_FACING_COMMANDS = {
     "learning-activate",
     "learning-rollback",
     "learning-list-active",
+    "baseline-adopt",
+    "baseline-list",
     "feedback-work",
     "work-items",
     "cleanup",
@@ -1508,7 +1512,56 @@ def run_draft_stage(args: argparse.Namespace) -> int:
     return 0
 
 
-def execute_accepted_comparison(run_dir: Path, baselines: Sequence[str], *, max_findings: int = 50) -> dict[str, Any]:
+def _manual_baseline_records(baselines: Sequence[str]) -> list[dict[str, Any]]:
+    records: list[dict[str, Any]] = []
+    for value in baselines:
+        baseline_path = Path(value).expanduser().resolve()
+        records.append(
+            {
+                "baseline_path": str(baseline_path),
+                "resolved_workbook_path": str(baseline_path),
+            }
+        )
+    return records
+
+
+def resolve_accepted_baseline_inputs(args: argparse.Namespace, run_dir: Path) -> tuple[list[Path], list[dict[str, Any]], str, str | None]:
+    explicit_values = list(getattr(args, "accepted_baseline", []) or getattr(args, "baseline", []) or [])
+    if explicit_values:
+        return (
+            [Path(value).expanduser().resolve() for value in explicit_values],
+            _manual_baseline_records(explicit_values),
+            "explicit_paths",
+            getattr(args, "baseline_family", None),
+        )
+
+    from scripts.baseline_family_registry import infer_family_id_from_run, resolve_baseline_family_entries
+
+    family_id = getattr(args, "baseline_family", None) or infer_family_id_from_run(run_dir)
+    if not family_id:
+        return ([], [], "family_registry_missing_family", None)
+
+    resolved = resolve_baseline_family_entries(
+        family_id,
+        learning_root=resolve_learning_root_arg(args),
+    )
+    return (
+        [Path(entry["resolved_workbook_path"]).expanduser().resolve() for entry in resolved["entries"]],
+        resolved["entries"],
+        "family_registry",
+        family_id,
+    )
+
+
+def execute_accepted_comparison(
+    run_dir: Path,
+    baselines: Sequence[str] | Sequence[Path],
+    *,
+    max_findings: int = 50,
+    resolution_mode: str = "explicit_paths",
+    family_id: str | None = None,
+    baseline_records: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     from scripts.accepted_workbook_compare import build_report, resolve_candidate_workbook
 
     baseline_paths = [Path(value).expanduser().resolve() for value in baselines]
@@ -1518,6 +1571,9 @@ def execute_accepted_comparison(run_dir: Path, baselines: Sequence[str], *, max_
         baselines=baseline_paths,
         run_dir=run_dir,
         max_findings=max_findings,
+        resolution_mode=resolution_mode,
+        family_id=family_id,
+        baseline_records=baseline_records,
     )
     report_path = run_dir / ACCEPTED_COMPARISON_ARTIFACT
     write_json(report_path, report)
@@ -1691,12 +1747,63 @@ def run_learning_list_active_stage(args: argparse.Namespace) -> int:
     return 0
 
 
+def run_baseline_adopt_stage(args: argparse.Namespace) -> int:
+    from scripts.baseline_family_registry import adopt_baseline_workbook
+    from scripts.learning_registry import iso_timestamp
+
+    payload = adopt_baseline_workbook(
+        family_id=args.family_id,
+        learning_root=resolve_learning_root_arg(args),
+        accepted_by=args.accepted_by,
+        acceptance_reason=args.reason,
+        approved=bool(args.approved),
+        run_dir=getattr(args, "run_dir", None),
+        workbook=getattr(args, "workbook", None),
+        source_artifact_kind=getattr(args, "source_artifact_kind", "accepted_workbook"),
+        proposal_id=getattr(args, "proposal_id", None),
+        work_item_id=getattr(args, "work_item_id", None),
+        accepted_at=iso_timestamp(),
+    )
+    if getattr(args, "json", False):
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+    else:
+        print(
+            f"baseline_adopted: {payload['baseline_id']} "
+            f"family={payload['family_id']} copied={payload['copied_workbook_path']}"
+        )
+    return 0
+
+
+def run_baseline_list_stage(args: argparse.Namespace) -> int:
+    from scripts.baseline_family_registry import list_baseline_entries
+
+    payload = list_baseline_entries(
+        resolve_learning_root_arg(args),
+        family_id=getattr(args, "family_id", None),
+    )
+    if getattr(args, "json", False):
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+    else:
+        print(f"learning_root: {payload['learning_root']}")
+        print(f"count: {payload['count']}")
+        for item in payload.get("items", []):
+            print(
+                f"- {item.get('family_id')} r{item.get('entry_revision')} "
+                f"approved={item.get('approved')} copied={item.get('copied_workbook_path')}"
+            )
+    return 0
+
+
 def run_accepted_compare_stage(args: argparse.Namespace) -> int:
     run_dir = resolve_run_dir_for_gate(args)
+    baselines, baseline_records, resolution_mode, family_id = resolve_accepted_baseline_inputs(args, run_dir)
     result = execute_accepted_comparison(
         run_dir,
-        list(getattr(args, "accepted_baseline", []) or getattr(args, "baseline", []) or []),
+        baselines,
         max_findings=int(getattr(args, "max_findings", 50)),
+        resolution_mode=resolution_mode,
+        family_id=family_id,
+        baseline_records=baseline_records,
     )
     payload = result["report"]
     if getattr(args, "json", False):
@@ -2013,15 +2120,19 @@ def run_gate_stage(args: argparse.Namespace) -> int:
         payload["postcheck"] = postcheck["report"]["aggregate"]
         statuses.append(str(postcheck["report"]["aggregate"]["status"]))
 
-    accepted_baselines = list(getattr(args, "accepted_baseline", []) or [])
-    if accepted_baselines:
+    baselines, baseline_records, resolution_mode, family_id = resolve_accepted_baseline_inputs(args, run_dir)
+    if baselines or resolution_mode.startswith("family_registry"):
         accepted = execute_accepted_comparison(
             run_dir,
-            accepted_baselines,
+            baselines,
             max_findings=int(getattr(args, "max_findings", 50)),
+            resolution_mode=resolution_mode,
+            family_id=family_id,
+            baseline_records=baseline_records,
         )
         payload["accepted_comparison"] = accepted["report"]
-        statuses.append(str(accepted["report"]["status"]))
+        if accepted["report"]["status"] in {"fail", "review", "pass"}:
+            statuses.append(str(accepted["report"]["status"]))
 
     payload["status"] = "fail" if "fail" in statuses else ("review" if "review" in statuses else "pass")
     if getattr(args, "json", False):
@@ -2604,6 +2715,32 @@ def build_parser() -> argparse.ArgumentParser:
     learning_list_active_parser.add_argument("--json", action="store_true", help="Render the active alias list as JSON")
     learning_list_active_parser.set_defaults(handler=run_learning_list_active_stage, command_name="learning-list-active")
 
+    baseline_adopt_parser = subparsers.add_parser(
+        "baseline-adopt",
+        help="Adopt an approved workbook into curated baseline-family storage",
+    )
+    baseline_adopt_parser.add_argument("--family-id", required=True, help="Baseline family identifier")
+    baseline_adopt_parser.add_argument("--run-dir", default=None, help="Run directory that owns the workbook")
+    baseline_adopt_parser.add_argument("--workbook", default=None, help="Explicit workbook path under the provided run directory")
+    baseline_adopt_parser.add_argument("--accepted-by", required=True, help="Operator approving the curated baseline")
+    baseline_adopt_parser.add_argument("--reason", required=True, help="Acceptance rationale")
+    baseline_adopt_parser.add_argument("--approved", action="store_true", help="Required explicit approval flag for curated adoption")
+    baseline_adopt_parser.add_argument("--source-artifact-kind", default="accepted_workbook", help="Artifact kind label recorded in provenance")
+    baseline_adopt_parser.add_argument("--proposal-id", default=None, help="Optional linked learning proposal ID")
+    baseline_adopt_parser.add_argument("--work-item-id", default=None, help="Optional linked work item ID")
+    baseline_adopt_parser.add_argument("--learning-root", default=None, help="Local root for baseline-family storage")
+    baseline_adopt_parser.add_argument("--json", action="store_true", help="Render the adopted entry as JSON")
+    baseline_adopt_parser.set_defaults(handler=run_baseline_adopt_stage, command_name="baseline-adopt")
+
+    baseline_list_parser = subparsers.add_parser(
+        "baseline-list",
+        help="List curated accepted-baseline family entries",
+    )
+    baseline_list_parser.add_argument("--family-id", default=None, help="Optional family filter")
+    baseline_list_parser.add_argument("--learning-root", default=None, help="Local root for baseline-family storage")
+    baseline_list_parser.add_argument("--json", action="store_true", help="Render the baseline-family entries as JSON")
+    baseline_list_parser.set_defaults(handler=run_baseline_list_stage, command_name="baseline-list")
+
     gate_parser = subparsers.add_parser(
         "gate",
         help="Run approval and/or postcheck on a run directory",
@@ -2628,6 +2765,8 @@ def build_parser() -> argparse.ArgumentParser:
         help="Path to provider_config.json (defaults to bundled config).",
     )
     gate_parser.add_argument("--accepted-baseline", action="append", default=[], help="Accepted historical workbook baseline. Repeatable.")
+    gate_parser.add_argument("--baseline-family", default=None, help="Optional curated baseline family override")
+    gate_parser.add_argument("--learning-root", default=None, help="Local root for baseline-family storage")
     gate_parser.add_argument("--max-findings", type=int, default=50, help="Maximum accepted-comparison findings to store")
     gate_parser.add_argument("--json", action="store_true", help="Render the gate summary as JSON")
     gate_parser.set_defaults(handler=run_gate_stage, command_name="gate")
@@ -2638,6 +2777,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     add_gate_target_arguments(accepted_compare_parser)
     accepted_compare_parser.add_argument("--baseline", action="append", default=[], dest="accepted_baseline", help="Accepted baseline workbook path. Repeatable.")
+    accepted_compare_parser.add_argument("--baseline-family", default=None, help="Optional curated baseline family override")
+    accepted_compare_parser.add_argument("--learning-root", default=None, help="Local root for baseline-family storage")
     accepted_compare_parser.add_argument("--max-findings", type=int, default=50, help="Maximum findings to store")
     accepted_compare_parser.add_argument("--json", action="store_true", help="Render the accepted-comparison report as JSON")
     accepted_compare_parser.set_defaults(handler=run_accepted_compare_stage, command_name="accepted-compare")

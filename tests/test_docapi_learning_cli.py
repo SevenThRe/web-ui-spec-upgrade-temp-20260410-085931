@@ -217,3 +217,52 @@ def test_learning_promote_before_approval_fails_without_state_change(tmp_path: P
     assert list_result.returncode == 0, list_result.stderr
     list_payload = json.loads(list_result.stdout)
     assert list_payload["items"][0]["state"] == "submitted"
+
+
+def test_baseline_adopt_and_list_surface(tmp_path: Path) -> None:
+    from openpyxl import Workbook
+
+    learning_root = tmp_path / "learning-root"
+    run_dir = tmp_path / "run-1"
+    run_dir.mkdir()
+    workbook_path = run_dir / "api_spec.xlsx"
+    workbook = Workbook()
+    worksheet = workbook.active
+    worksheet.title = "表紙"
+    worksheet["C8"] = "api/aplAprList/show"
+    workbook.save(workbook_path)
+    workbook.close()
+
+    adopt_result = _run_docapi(
+        tmp_path,
+        "baseline-adopt",
+        "--family-id",
+        "api/aplAprList/show",
+        "--run-dir",
+        str(run_dir),
+        "--accepted-by",
+        "reviewer-a",
+        "--reason",
+        "known good baseline",
+        "--approved",
+        "--learning-root",
+        str(learning_root),
+        "--json",
+    )
+    assert adopt_result.returncode == 0, adopt_result.stderr
+    adopt_payload = json.loads(adopt_result.stdout)
+    assert adopt_payload["family_id"] == "api/aplAprList/show"
+
+    list_result = _run_docapi(
+        tmp_path,
+        "baseline-list",
+        "--family-id",
+        "api/aplAprList/show",
+        "--learning-root",
+        str(learning_root),
+        "--json",
+    )
+    assert list_result.returncode == 0, list_result.stderr
+    list_payload = json.loads(list_result.stdout)
+    assert list_payload["count"] == 1
+    assert list_payload["items"][0]["accepted_by"] == "reviewer-a"
