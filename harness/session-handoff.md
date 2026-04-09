@@ -2,6 +2,20 @@
 
 ## Current State
 
+- Phase 30 is now fully executed and marked complete:
+  - `.planning/phases/30-controlled-self-learning-upgrade-surface-for-docapi/30-01-SUMMARY.md`
+  - `.planning/phases/30-controlled-self-learning-upgrade-surface-for-docapi/30-02-SUMMARY.md`
+  - `.planning/phases/30-controlled-self-learning-upgrade-surface-for-docapi/30-VERIFICATION.md`
+- `QUAL-05` and `QUAL-06` are both now implemented in the promoted repo-root runtime:
+  - governed writer/gate proposal lifecycle with immutable snapshots and explicit alias activation
+  - curated accepted-baseline family storage with copied workbooks, provenance, and automatic compare/gate resolution
+- The next concrete action after Phase 30 is Phase 31:
+  - `reference-workbook UI-spec standardization for shared Vue components`
+  - continue with `$gsd-plan-phase 31` if the UI-spec standardization track stays active
+- One non-blocking workflow note from closeout:
+  - `node ... gsd-tools.cjs phase complete 30` advanced the phase successfully, but warned that `STATE.md` is missing the expected field names `Current Phase Name` and `Last Activity Description`
+  - if later GSD state automation behaves oddly, inspect the current `STATE.md` structure before assuming the Phase 30 metadata is wrong
+
 - Phase 31 `Reference-workbook UI-spec standardization for shared Vue components` has been added as a queued follow-up after the current Phase 30 execution track.
 - The phase context artifact now exists at:
   - `.planning/phases/31-reference-workbook-ui-spec-standardization-for-shared-vue-co/31-CONTEXT.md`

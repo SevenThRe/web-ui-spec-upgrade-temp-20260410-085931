@@ -2,6 +2,36 @@
 
 ## 2026-04-09
 
+- Completed Phase 30 `Controlled self-learning upgrade surface for docapi`.
+- Added Phase 30 Wave 2 / `30-02` `QUAL-06` deliverables:
+  - `scripts/baseline_family_registry.py`
+  - `schemas/learning/baseline-family-entry.schema.json`
+  - `schemas/learning/baseline-family-registry.schema.json`
+  - `accepted-baselines/families/.gitkeep`
+  - `.planning/phases/30-controlled-self-learning-upgrade-surface-for-docapi/30-02-SUMMARY.md`
+  - `.planning/phases/30-controlled-self-learning-upgrade-surface-for-docapi/30-VERIFICATION.md`
+- Extended the promoted CLI and compare/gate surfaces for curated family memory:
+  - `baseline-adopt`
+  - `baseline-list`
+  - `accepted-compare --baseline-family`
+  - `gate --baseline-family`
+- Phase 30 Wave 2 task commits:
+  - `e7b7034` `feat(30-02): add curated baseline family registry`
+  - `625d9cd` `feat(30-02): wire curated baseline family resolution`
+- Phase 30 verification + completion evidence:
+  - `python -m py_compile scripts\docapi_cli.py scripts\accepted_workbook_compare.py scripts\baseline_family_registry.py scripts\learning_models.py scripts\learning_registry.py scripts\learning_promotions.py`
+  - `python -m pytest tests\test_baseline_family_registry.py tests\test_docapi_learning_cli.py tests\test_accepted_workbook_compare.py -q`
+  - `python -m pytest tests\test_baseline_family_registry.py tests\test_docapi_learning_cli.py tests\test_accepted_workbook_compare.py tests\test_feedback_work_items.py tests\test_docapi_cli_helpers.py tests\test_learning_rule_promotions.py -q`
+  - `python -m pytest tests -q`
+  - `python -m scripts.docapi_cli baseline-list --help`
+  - `python -m scripts.docapi_cli accepted-compare --help`
+  - `node C:\Users\ISI202502\.codex\get-shit-done\bin\gsd-tools.cjs phase complete 30`
+- Phase 30 completion result:
+  - next phase: `31`
+  - next phase name: `reference-workbook-ui-spec-standardization-for-shared-vue-co`
+  - no completion warnings were reported by `gsd-tools`
+  - `gsd-tools` did emit two non-blocking `STATE.md` field-name warnings during completion; Phase 30 metadata still advanced, but future state automation should be treated carefully if those field names keep drifting
+
 - Added Phase 31 `Reference-workbook UI-spec standardization for shared Vue components`.
 - Created the initial phase context artifact:
   - `.planning/phases/31-reference-workbook-ui-spec-standardization-for-shared-vue-co/31-CONTEXT.md`

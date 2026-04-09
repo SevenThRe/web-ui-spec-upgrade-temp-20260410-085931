@@ -1,16 +1,17 @@
 ---
 gsd_state_version: 1.0
-milestone: v0.3
+milestone: v0.4
 milestone_name: Promotion & Historical Quality Intelligence
-status: planning
-stopped_at: Ready to execute or refine plan `16-01`
-last_updated: "2026-04-08T18:08:00+09:00"
-last_activity: 2026-04-08 — Created Phase 16 context and first promotion plan
+status: executing
+stopped_at: Phase 30 planning is complete; next action is `/gsd-execute-phase 30`
+last_updated: "2026-04-09T01:24:13.487Z"
+last_activity: 2026-04-09
 progress:
-  total_phases: 4
-  completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
+  total_phases: 16
+  completed_phases: 15
+  total_plans: 16
+  completed_plans: 16
+  percent: 100
 ---
 
 # State
@@ -20,18 +21,18 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-04-08)
 
 **Core value:** Generate trustworthy, reviewable API and UI design documents from real code and real templates without leaking sensitive source data to the cloud.
-**Current focus:** v0.4 is initialized; next step is to promote API-spec capabilities and historical quality intelligence starting with Phase 16
+**Current focus:** Phase 30 — controlled-self-learning-upgrade-surface-for-docapi
 
 ## Current Position
 
-Phase: 16 - Promote API-spec tooling into the primary package
-Plan: 16-01 planned
-Status: Milestone initialized; Phase 16 context and first plan are ready
-Last activity: 2026-04-08 — Defined Phase 16 promotion boundary and execution objective
+Phase: 31
+Plan: Not started
+Status: Executing Phase 30
+Last activity: 2026-04-09
 
 ## Session State
 
-Stopped at: Ready to run `gsd-execute-phase 16` or refine the 16-01 plan
+Stopped at: Phase 30 planning is complete; next action is `/gsd-execute-phase 30`
 Resume file: `None`
 
 ## Accumulated Context
@@ -59,6 +60,9 @@ Resume file: `None`
 - Generate and repair stages now both persist `workbook_validation.json` so workbook fidelity can be assessed without opening Excel manually.
 - Workbook lifecycle handling now closes `openpyxl` objects explicitly, eliminating the Windows/Python 3.13 access violation that previously hit `docapi repair`.
 - Full API-spec regression suite is green: `30 passed`.
+- A queued Phase 31 now targets shared-component UI-spec standardization using `reference/21.UI設計書-共通部品(項目表示ボックス).xlsx` and `E:\WorkSpace\socia2026\front\front\src\view\components\itembox.vue` as the first canonical pair.
+- That reference pair shows a component-spec pattern distinct from API sheets: cover/header linkage, external overview, object-level layout contract, prop/event contract, usage snippet, visual-rule prose, and embedded example images.
+- The first explicit extraction hazard is source drift between workbook parameter `repeatDrag` and the live Vue prop `repeatDragFlag`; the future generator/gate should report this instead of silently aliasing it.
 
 ### Roadmap Evolution
 
@@ -72,3 +76,32 @@ Resume file: `None`
 - Phase 13 completed with durable owner routing and handoff artifacts for reviewer/repairer and other stage owners
 - Phase 14 completed with a multi-pattern workbook validation layer that keeps gate-compatible `status/issues` output
 - Phase 15 completed with glossary enrichment that merges base glossary JSON, docs, and workbook terminology into one lookup contract
+- Phase 16 completed: the API-spec runtime spine, assets/config, and core regression coverage were promoted into the repo root, and `scripts/docapi.py` now prefers the promoted `scripts/docapi_cli.py`
+- Phase 17 completed: the main `docapi` CLI now exposes batch planning, execution, control-plane refresh, owner routing, and batch summary over the promoted repo-root execution surface
+- Phase 18 completed: classified feedback now opens durable writer/gate/regression work items and operators can track them through `docapi feedback-work` and `docapi work-items`
+- Phase 19 completed: accepted baseline comparison now emits `accepted_comparison.json` and can run directly or as part of `docapi gate --accepted-baseline ...`
+- Phase 20 added: Product-grade AI agent team and workflow specification
+- Phase 20 planned: canonical product-spec doc under `docs/ai-team-product-spec.md`, aligned supporting workflow docs, and a validation contract that checks roles, states, operator surface, feedback schema, portal-gap wording, and downstream hooks
+- Phase 20 executed: `docs/ai-team-product-spec.md` is now the canonical product contract, `docs/ai-team-workflow.md` and `docs/feedback-learning-loop.md` now defer to it, and later implementation synced the operator surface, work-item loop, and accepted-baseline evidence back into those canonical docs
+- Phase 21 added: Product homepage information architecture and positioning
+- Phase 22 added: Flow-centric landing hero and visual narrative system
+- Phase 23 added: Operator app information architecture and workflow refactor
+- Phase 24 added: Shared terminology, bilingual content, and design-system hardening
+- Phase 25 added: End-to-end product polish, acceptance, and operator rollout
+- Corrected a phase-number race after parallel phase-add attempts so appended product phases now occupy 21-25 deterministically
+- Phase 21 executed: `docs/product-surface-ia.md` now defines the homepage/app route split, audience model, and shared content structure for the product surface
+- Phase 22 executed: `product-surface/index.html` plus shared CSS/JS now provide a flow-centric homepage prototype under `/`
+- Phase 23 executed: `product-surface/app/index.html` now provides an operator workspace organized around workflow rail, queue, evidence, routing, and a lower-priority admin shelf
+- Phase 24 executed: `docs/product-language-system.md` plus shared UI updates now normalize English/Japanese paired terminology and reusable component patterns across `/` and `/app`
+- Phase 25 executed: `README.md` and `docs/product-surface-acceptance.md` now document launch, acceptance, and prototype limits, and render verification was captured with Playwright screenshots
+- Phase 26 added: Live product homepage implementation in the real frontend
+- Phase 27 added: Live operator app refactor in the production routes
+- Phase 28 added: Production design system and bilingual content integration
+- Phase 29 added: Production acceptance, cutover, and removal of prototype drift
+- Phase 30 added: Controlled self-learning upgrade surface for docapi
+- Phase 30 planned: `30-01` governs writer/gate learning proposal lifecycle and immutable rule-pack activation boundaries, and `30-02` adds curated accepted-baseline family adoption plus automatic family resolution for compare/gate flows
+- Phase 26 executed: the real homepage in `docapi-tools/portal-web/src/pages/LandingPage.tsx` now serves as the product portal with live summary data, interactive hero flow, bilingual copy, and a useful launch strip
+- Phase 27 executed: `docapi-tools/portal-web/src/pages/AppPage.tsx` now presents task creation, queue/history, task inspection, retry, and artifact delivery in a clearer operator layout
+- Phase 28 executed: `docapi-tools/portal-web/src/lib/i18n.ts` and shared route components now align homepage and operator app around one bilingual product language and visual system
+- Phase 29 executed: the real SPA was built, tested, browser-validated through `docapi server`, documented as the frontend source of truth, and recorded as the authoritative surface instead of the prototype thread
+- Phase 31 added: Reference-workbook UI-spec standardization for shared Vue components
